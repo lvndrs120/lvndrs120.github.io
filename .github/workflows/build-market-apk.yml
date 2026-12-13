@@ -23,8 +23,8 @@ concurrency:
   group: apk-${{ inputs.app_id }}
   cancel-in-progress: false
 env:
-  WORKER_URL: https://lavndr.omssolutionorders.workers.dev
-  STORE_BASE: https://lavndrs120.github.io/market.html?b=
+  WORKER_URL: https://weathered-rice-9b91.omsomer1.workers.dev
+  STORE_BASE: https://lvndrs120.github.io/market.html?b=
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -98,7 +98,7 @@ jobs:
               url = home + '?app=1&sch=' + pkg + '&v=' + str(vc)
           else:
               url = os.environ['STORE_BASE'] + urllib.parse.quote(os.environ['BACKEND_URL'], safe='') + '&app=1&sch=' + pkg + '&v=' + str(vc)
-          host = urllib.parse.urlparse(url).hostname or 'lavndrs120.github.io'
+          host = urllib.parse.urlparse(url).hostname or 'lvndrs120.github.io'
           root = os.path.join(os.environ['RUNNER_TEMP'], 'proj')
           FB_KEY = os.environ.get('FB_API_KEY', '').strip()
           if not re.fullmatch(r'AIza[0-9A-Za-z_-]{30,60}', FB_KEY): raise SystemExit('FIREBASE_API_KEY secret missing or invalid')
@@ -171,8 +171,8 @@ jobs:
                   try {
                       if (!FirebaseApp.getApps(ctx).isEmpty()) return true;
                       FirebaseOptions o = new FirebaseOptions.Builder()
-                          .setApplicationId("1:69681499733:android:e3dd242400fa10697e0edc").setApiKey("__FB_KEY__")
-                          .setProjectId("lavndr120-35bfd").setGcmSenderId("69681499733").build();
+                          .setApplicationId("1:80961964082:android:b6df1381e024a03e19542b").setApiKey("__FB_KEY__")
+                          .setProjectId("lvndrs120-3bd3e").setGcmSenderId("80961964082").build();
                       FirebaseApp.initializeApp(ctx, o);
                       return true;
                   } catch (Exception e) { return false; }
@@ -295,7 +295,7 @@ jobs:
                   });
                   if (b == null) { String d = deepUrl(getIntent()); web.loadUrl(d != null ? d : HOME); } else web.restoreState(b);
               }
-              private static boolean ok(String h) { return HOST.equals(h) || "lavndrs120.github.io".equals(h); }
+              private static boolean ok(String h) { return HOST.equals(h) || "lvndrs120.github.io".equals(h); }
               private String deepUrl(Intent i) {
                   try {
                       Uri d = i == null ? null : i.getData();
