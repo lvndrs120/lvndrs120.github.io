@@ -1,9 +1,9 @@
 /* Lavenders (LAVNDR120) live index card widget. Read-only, no cookies, no tracking.
-   Usage: <div data-lavenders-index data-lang="en"></div><script async src="https://lavndrs120.github.io/widget.js"></script>
+   Usage: <div data-lavenders-index data-lang="en"></div><script async src="https://lvndrs120.github.io/widget.js"></script>
    Informational only. Not investment advice. No promise of returns. No trading of shares on the platform. */
 (function () {
-  var API = 'https://lavndr.omssolutionorders.workers.dev/api/index';
-  var SITE = 'https://lavndrs120.github.io/';
+  var API = 'https://weathered-rice-9b91.omsomer1.workers.dev/api/index';
+  var SITE = 'https://lvndrs120.github.io/';
   var T = {
     en: { title: 'LAVNDR120 · Live consumer index', nav: 'Index value (USD)', chg: 'Change', asof: 'As of', open: 'Open the live card', note: 'Informational only. Not investment advice.', by: 'Powered by Lavenders', dir: 'ltr', path: 'en/consumer-index.html', na: 'The live card is temporarily unavailable.' },
     ar: { title: 'LAVNDR120 · المؤشر الاستهلاكي الحي', nav: 'قيمة المؤشر (دولار)', chg: 'التغيّر', asof: 'حتى', open: 'افتح البطاقة الحية', note: 'معلومات تعريفية فقط وليست نصيحة استثمارية.', by: 'بدعم من لاڤندرز', dir: 'rtl', path: 'consumer-index.html', na: 'البطاقة الحية غير متاحة مؤقتاً.' }

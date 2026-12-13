@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 
 ROOT = os.environ.get("AIO_ROOT") or os.path.dirname(os.path.abspath(__file__))
-SITE = "https://lavndrs120.github.io"
+SITE = "https://lvndrs120.github.io"
 MODEL = "llama-3.3-70b-versatile"
 DRY = "--dry" in sys.argv
 
@@ -93,7 +93,7 @@ def call_llm(topic, facts, lang="en"):
     else:
         # Lavenders Worker /ai (Cloudflare Workers AI). The secret holds the Worker's GAS_API_KEY.
         payload = {"system": sysmsg + "\n\n" + facts_txt, "user": question}
-        base = os.environ.get("LAVENDERS_AI_URL", "https://lavndr.omssolutionorders.workers.dev/ai")
+        base = os.environ.get("LAVENDERS_AI_URL", "https://weathered-rice-9b91.omsomer1.workers.dev/ai")
         req = urllib.request.Request(base, data=json.dumps(payload).encode(),
                                      headers={"x-api-key": key, "Content-Type": "application/json", "User-Agent": "lavenders-aio-agent"})
         with urllib.request.urlopen(req, timeout=120) as r:

@@ -11,8 +11,8 @@
 <div id="gsi"></div>
 <div id="out"></div>
 <script>
-const WORKER_URL='https://lavndr.omssolutionorders.workers.dev';
-const CID='776097955989-go2bsq8e7c1umei4vj984jtabve49m32.apps.googleusercontent.com';
+const WORKER_URL='https://weathered-rice-9b91.omsomer1.workers.dev';
+const CID='166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 const out=document.getElementById('out');
 function log(t,o){const h=document.createElement('div');h.innerHTML='<b>'+t+'</b><pre></pre>';h.querySelector('pre').textContent=typeof o==='string'?o:JSON.stringify(o,null,1);out.appendChild(h)}
 async function get(action,tok,extra){try{const r=await fetch(WORKER_URL+'?'+new URLSearchParams(Object.assign({action:action,token:tok},extra||{})));const t=await r.text();return 'HTTP '+r.status+' → '+t.slice(0,300)}catch(e){return 'FETCH ERROR '+e.message}}

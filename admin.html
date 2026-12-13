@@ -134,9 +134,6 @@ button {
     <pre id="pushTestOut" style="white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.7;margin-top:10px;direction:ltr;text-align:left;"></pre>
   </div>
 
-  <div class="glass section">
-    <h2>🏷️ حافز الـAP التراكمي (رمزي)</h2>
-    <div id="apEarningsList"><div class="empty">جاري التحميل...</div></div>
   </div>
 
   <!-- ✅ جديد: تقدّم بناء السوق (عدد الأنشطة الجاهزة من أصل 120) + قائمة انتظار
@@ -306,8 +303,8 @@ button {
 <script src="agreement-form.js"></script>
 <script>
 // ⚠️ نفس القيمتين بالظبط اللي في dashboard.html — عدّلهم بعد النشر
-const WORKER_URL    = 'https://lavndr.omssolutionorders.workers.dev';
-const GSI_CLIENT_ID = '776097955989-go2bsq8e7c1umei4vj984jtabve49m32.apps.googleusercontent.com';
+const WORKER_URL    = 'https://weathered-rice-9b91.omsomer1.workers.dev';
+const GSI_CLIENT_ID = '166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 
 let AUTH_TOKEN = sessionStorage.getItem('lavndr_token') || '';
 let USER_EMAIL = sessionStorage.getItem('lavndr_email') || '';
@@ -393,7 +390,7 @@ async function boot() {
       const j = await res.json(); m.textContent = j.error ? ('❌ ' + j.error) : ('✅ ' + (j.message || 'تم'));
     } catch (e) { m.textContent = '❌ تعذّر الاتصال'; }
   };
-  setTimeout(() => { loadAuditLog(); loadApEarnings(); loadCapacity(); loadWaitlist(); loadFranchises(); loadOmsMembers(); loadMovementRequests(); loadFranchiseBiz(); loadResellerReqs(); loadVerification(); loadVerifyReqs(); loadUserNotes(); loadBusinessRequests(); loadAppSheetReqs(); loadAppBuilds(); loadDonations(); loadFundingForms(); loadActiveSubs(); loadCancelReqs(); loadStageVal(); }, 1500);
+  setTimeout(() => { loadAuditLog(); loadCapacity(); loadWaitlist(); loadFranchises(); loadOmsMembers(); loadMovementRequests(); loadFranchiseBiz(); loadResellerReqs(); loadVerification(); loadVerifyReqs(); loadUserNotes(); loadBusinessRequests(); loadAppSheetReqs(); loadAppBuilds(); loadDonations(); loadFundingForms(); loadActiveSubs(); loadCancelReqs(); loadStageVal(); }, 1500);
 }
 function redirectToDashboard(msg) {
   try { sessionStorage.setItem('lavndr_flash', msg || ''); sessionStorage.removeItem('lavndr_stay_dash'); } catch (e) {}
@@ -406,31 +403,6 @@ function showGateError(msg) {
 }
 
 // ✅ جديد: عرض حافز الـAP التراكمي
-async function loadApEarnings() {
-  const el = document.getElementById('apEarningsList');
-  try {
-    const data = await authGet('ap_earnings');
-    const rows = data.rows || [];
-    if (!rows.length) { el.innerHTML = '<div class="empty">لا يوجد AP مسجّل</div>'; return; }
-    el.innerHTML = rows.map(r => `
-      <div class="row">
-        <div class="info">
-          <div class="email">${esc(r.name)} (${esc(r.code)})</div>
-          <div class="meta">حافز تراكمي: $${r.earnings.toFixed(2)}</div>
-        </div>
-      </div>
-    `).join('');
-  } catch(e) { /* clearSessionAndReset already handled it */ }
-}
-
-// ✅ جديد: الطاقة الاستيعابية لكل باقات الاشتراك — بتتقرأ ديناميكيًا من رد الباك
-// اند (أي باقة تتضاف مستقبلاً في TIER_CONFIG هتظهر هنا تلقائيًا من غير أي تعديل).
-// "max" هنا هو السقف *الفعلي* بعد خصم حجز ڤندكس من لافا (يومي/سنوي) — لو أقل من
-// السقف الخام (baseMax)، بنوضح السبب تحت الشريط.
-// ── ترقيم البطاقات: كل بطاقة تعرض 6 صفوف، وأي زيادة تُقسَّم على صفحات (أزرار أرقام أسفل البطاقة) ──
-const PAGE_SIZE = 6;
-const PAGED_LISTS = ['stageValList', 'waitlistList', 'omsList', 'brList', 'asrList', 'abList', 'fundList', 'activeSubList', 'subsList', 'franchiseList', 'participantsList', 'auditLogList', 'businessListEl', 'entitlementsList'];
-const pageState = {};
 function renderPager(id) {
   const el = document.getElementById(id); if (!el) return;
   const rows = Array.from(el.children).filter(c => c.classList.contains('row'));
@@ -521,7 +493,7 @@ function fmtDate(v) {
 function scopeLabel(tier) { return tier === 'tycoon' ? 'المجال' : tier === 'tycoon_sector' ? 'القطاع الجغرافي' : 'الدولة'; }
 const TIER_LABELS_AR = {
   lava: 'لافا (يومي)', annual: 'الباقة السنوية', fendex: '🔮 ڤندكس', magma: '🌋 ماقما',
-  oms_services: 'OMS خدمات', oms_products: 'OMS منتجات', oms_vip: '⭐ OMS VIP',
+  oms_services: 'OMS خدمات', oms_products: 'OMS منتجات',
   reseller: '🧩 ريسيلر', franchise: '🏛️ فرانشايز', tycoon: '👑 تايكون المجال', tycoon_sector: '👑 تايكون القطاع',
   franchise_installment: 'دفعة فرانشايز'
 };
@@ -529,7 +501,7 @@ async function loadCapacity() {
   const el = document.getElementById('capacityList');
   try {
     const data = await authGet('subscriber_capacity');
-    const order = ['fendex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'oms_vip', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
+    const order = ['fendex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
     const keys = order.filter(k => data[k]).concat(Object.keys(data).filter(k => !order.includes(k)));
     el.innerHTML = keys.map(key => {
       const info = data[key] || { active: 0, max: 0, baseMax: 0 };

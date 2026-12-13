@@ -198,7 +198,7 @@ for fn in RENAME_FILES:
 try:
     sm = open("sitemap.xml", encoding="utf-8").read()
     for page, freq, pr in (("en/terms.html", "yearly", "0.4"), ("embed.html", "monthly", "0.7")):
-        loc = "https://lavndrs120.github.io/" + page
+        loc = "https://lvndrs120.github.io/" + page
         if os.path.exists(page) and loc not in sm and "</urlset>" in sm:
             ent = ("  <url>\n    <loc>" + loc + "</loc>\n    <lastmod>2026-11-05</lastmod>\n    <changefreq>" + freq +
                    "</changefreq>\n    <priority>" + pr + "</priority>\n  </url>\n")

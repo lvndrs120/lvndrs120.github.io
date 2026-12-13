@@ -16,9 +16,9 @@ import sys
 import urllib.error
 import urllib.request
 
-SITE = os.environ.get("MON_SITE", "https://lavndrs120.github.io")
-WORKER = os.environ.get("MON_WORKER", "https://lavndr.omssolutionorders.workers.dev")
-REGISTRY = os.environ.get("MON_REGISTRY", "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lavndrs120/lavenders")
+SITE = os.environ.get("MON_SITE", "https://lvndrs120.github.io")
+WORKER = os.environ.get("MON_WORKER", "https://weathered-rice-9b91.omsomer1.workers.dev")
+REGISTRY = os.environ.get("MON_REGISTRY", "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lvndrs120/lavenders")
 LOCAL = "--local-report" in sys.argv
 UA = {"User-Agent": "lavenders-monitor/1.0"}
 
@@ -102,7 +102,7 @@ st, body = get(REGISTRY)
 found = False
 try:
     j = json.loads(body)
-    found = "io.github.lavndrs120/lavenders" in json.dumps(j)
+    found = "io.github.lvndrs120/lavenders" in json.dumps(j)
 except Exception:  # noqa
     pass
 check("Official MCP Registry entry", st == 200 and found, "status %s" % st, warn=True)

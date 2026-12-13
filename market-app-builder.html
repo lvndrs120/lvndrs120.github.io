@@ -39,7 +39,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     theme(c); brand(c.name); unhide(); return c;
   }).catch(function () { note(B ? 'تعذّر الاتصال بخلفية المؤشر. تأكد أن النشر «أي شخص» وأن التحديث تم.' : 'رابط المؤشر ناقص: لا يوجد عنوان خلفية (b).'); return (CFG = {}); });
   function theme(c) {
-    var d = 'https://lavndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
+    var d = 'https://lvndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
     if (/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]{10,80}&sz=w\d{3,4}$/.test(c.bizImage || '')) { m = dk = c.bizImage; }
     if (/^#[0-9A-Fa-f]{6}$/.test(c.accent || '')) ac = c.accent;
     var el = document.createElement('style'), css = '';
@@ -62,7 +62,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   }
   /* الروابط: صفحات المؤشر الثلاث + صفحات لاڤندرز المعلوماتية (مطلقة) + إخفاء ما هو خارج نطاق المؤشر */
   var INFO_ = ['about','faq','packages','press','privacy','lava','magma','vindex','oms','tycoon','franchise','reseller','businesses','golden-certificate','consumer-index','embed','app-builder'];
-  var PUB = 'https://lavndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
+  var PUB = 'https://lvndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
   function hideA(a) {
     a.style.display = 'none';
     if (a.getAttribute('data-hid')) return; a.setAttribute('data-hid', '1');
@@ -163,7 +163,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   function rnd() { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function startHs() {
     var id = rnd(); try { localStorage.setItem('mkv2_hs', id + ':' + Date.now()); } catch (e) {}
-    var u = 'https://lavndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
+    var u = 'https://lvndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
     try { if (window.LavndrMkt && typeof LavndrMkt.open === 'function') LavndrMkt.open(u); else window.open(u, '_blank'); } catch (e) { window.open(u, '_blank'); }
     pollHs();
   }
@@ -183,7 +183,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     (function go() {
       tries++; var t = '', s = ''; try { t = String(LavndrMkt.fcm() || ''); s = sessionStorage.getItem('mkv2_token') || ''; } catch (e) {}
       if (t && s) { var key = 'mkv2_pushreg'; try { if (localStorage.getItem(key) === s.slice(-24) + t.slice(-24)) return; } catch (e) {}
-        fetch('https://lavndr.omssolutionorders.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
+        fetch('https://weathered-rice-9b91.omsomer1.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
         return; }
       if (tries < 40) setTimeout(go, 3000);
     })();
@@ -292,7 +292,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
 
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://lavndrs120.github.io/og-card.jpg">
+<meta name="twitter:image" content="https://lvndrs120.github.io/og-card.jpg">
 
 <style>
 

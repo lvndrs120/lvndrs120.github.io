@@ -62,8 +62,8 @@ textarea{resize:vertical;min-height:60px}select option{background:#12121c}
 </div>
 <script>
 
-const WORKER_URL='https://lavndr.omssolutionorders.workers.dev';
-const GSI_CLIENT_ID='776097955989-go2bsq8e7c1umei4vj984jtabve49m32.apps.googleusercontent.com';
+const WORKER_URL='https://weathered-rice-9b91.omsomer1.workers.dev';
+const GSI_CLIENT_ID='166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 const G_SCOPES='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
 function mkTier(){const t=S.tiers||[];return t.some(x=>x==='tycoon'||x==='tycoon_sector')?'tycoon':(t.indexOf('franchise')>-1?'franchise':'')}
 const LIMITS={franchise:1,tycoon:20,tycoon_sector:400};
@@ -79,11 +79,11 @@ function copyTxt(t){
   try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
 }
 function chromeLink(){
-  const u='https://lavndrs120.github.io/market-builder.html';
+  const u='https://lvndrs120.github.io/market-builder.html';
   const ok=copyTxt(u),i=$('clink');if(i){i.style.display='block';i.focus();i.select();try{i.setSelectionRange(0,u.length)}catch(e){}}
   showMsg('m0',ok?'تم نسخ الرابط. افتح Chrome والصقه في شريط العنوان.':'اضغط مطولاً على الرابط المحدّد أعلاه واختر «نسخ»، ثم الصقه في Chrome.','info');
 }
-function shareLink(){const u='https://lavndrs120.github.io/market-builder.html';if(navigator.share){navigator.share({title:'LAVNDR120',url:u}).catch(()=>{})}else chromeLink()}
+function shareLink(){const u='https://lvndrs120.github.io/market-builder.html';if(navigator.share){navigator.share({title:'LAVNDR120',url:u}).catch(()=>{})}else chromeLink()}
 async function api(action,params,post){
   try{let r;if(post)r=await fetch(WORKER_URL+'?action='+action,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},params||{},{action:action,token:TOKEN}))});else r=await fetch(WORKER_URL+'?'+new URLSearchParams(Object.assign({},params||{},{action:action,token:TOKEN})));const j=await r.json();
     if(j&&(j.code===401||j.error==='Invalid token')){logout();return {error:'انتهت الجلسة'}}return j||{error:'رد فارغ'}}
@@ -191,7 +191,7 @@ function homeHead(){return '<h1>مؤشر سوقك</h1><p class="sub">أنشئ ن
 async function renderHome(){
   const h=homeHead();
   if(!S.listed)loadCached();
-  if(!S.listed){$('app').innerHTML=h+'<div class="card"><b>الحد المسموح لعضويتك: '+S.allowed+' مؤشر</b><div class="small" style="margin:8px 0 12px;line-height:1.9">لعرض مؤشراتك الحالية وإنشاء جديدة نحتاج موافقتك على الاتصال بحسابك في جوجل (تُطلب مرة واحدة).</div><button class="btn" onclick="loadMarkets()">الاتصال بحسابي في جوجل</button>'+(window.LavndrApp?'<div class="small" style="margin-top:10px;line-height:1.9">إن لم تفتح نافذة جوجل داخل التطبيق، أكمل الموافقة من Chrome:</div><input id="clink" dir="ltr" readonly value="https://lavndrs120.github.io/market-builder.html" style="display:none;margin-top:6px" onclick="this.select()"><button class="btn sec" style="margin-top:8px" onclick="chromeLink()">نسخ رابط الصفحة</button><button class="btn sec" style="margin-top:8px" onclick="shareLink()">مشاركة الرابط (لفتحه في Chrome)</button>':'')+'<div id="m0" class="msg"></div></div>';return}
+  if(!S.listed){$('app').innerHTML=h+'<div class="card"><b>الحد المسموح لعضويتك: '+S.allowed+' مؤشر</b><div class="small" style="margin:8px 0 12px;line-height:1.9">لعرض مؤشراتك الحالية وإنشاء جديدة نحتاج موافقتك على الاتصال بحسابك في جوجل (تُطلب مرة واحدة).</div><button class="btn" onclick="loadMarkets()">الاتصال بحسابي في جوجل</button>'+(window.LavndrApp?'<div class="small" style="margin-top:10px;line-height:1.9">إن لم تفتح نافذة جوجل داخل التطبيق، أكمل الموافقة من Chrome:</div><input id="clink" dir="ltr" readonly value="https://lvndrs120.github.io/market-builder.html" style="display:none;margin-top:6px" onclick="this.select()"><button class="btn sec" style="margin-top:8px" onclick="chromeLink()">نسخ رابط الصفحة</button><button class="btn sec" style="margin-top:8px" onclick="shareLink()">مشاركة الرابط (لفتحه في Chrome)</button>':'')+'<div id="m0" class="msg"></div></div>';return}
   drawHome(h)
 }
 async function loadMarkets(){
@@ -488,11 +488,11 @@ async function hostMarket(){
     await ghPut(user,repo,'admin.html',b64u(apage),'Lavenders: admin board');
     await ghPut(user,repo,'business.html',b64u(bpage),'Lavenders: business portal');
     try{const bj=JSON.parse(await gt('market-bundle.json','تعذّر تحميل صفحات النسخة الإنجليزية'));let bi=0;const bk=Object.keys(bj);for(const f of bk){bi++;try{await ghPut(user,repo,f,b64u(bj[f]),'Lavenders: '+f)}catch(e){}}}catch(e){}
-    for(const pf of ['agreement.pdf','franchise-agreement.pdf','funding.pdf','roadmap.pdf']){try{const ex=await ghApi('/repos/'+user+'/'+repo+'/contents/'+pf);if(ex.status===200)continue;const r=await fetch('https://lavndrs120.github.io/'+pf);if(!r.ok)continue;await ghPut(user,repo,pf,b64buf(await r.arrayBuffer()),'Lavenders: '+pf)}catch(e){}}
+    for(const pf of ['agreement.pdf','franchise-agreement.pdf','funding.pdf','roadmap.pdf']){try{const ex=await ghApi('/repos/'+user+'/'+repo+'/contents/'+pf);if(ex.status===200)continue;const r=await fetch('https://lvndrs120.github.io/'+pf);if(!r.ok)continue;await ghPut(user,repo,pf,b64buf(await r.arrayBuffer()),'Lavenders: '+pf)}catch(e){}}
     try{const wj=await gt('market-widget.js','تعذّر تحميل الودجت');await ghPut(user,repo,'widget.js',b64u(wj.split('__MKT_BACK__').join(m.cfg.url)),'Lavenders: widget')}catch(e){}
     for(const n of INFO_PAGES){try{const t=await gt('market-'+n+'.html','تعذّر تحميل صفحة '+n);await ghPut(user,repo,n+'.html',b64u(fx(t)),'Lavenders: '+n)}catch(e){if(/GitHub|token|401|403/.test(String(e&&e.message)))throw e}}
     await ghPut(user,repo,'README.md',b64u(readme),'Lavenders: README');
-    await ghPut(user,repo,'market.json',b64u(JSON.stringify({name:m.name,backend:m.cfg.url,generator:'https://lavndrs120.github.io/'},null,1)),'Lavenders: market info');
+    await ghPut(user,repo,'market.json',b64u(JSON.stringify({name:m.name,backend:m.cfg.url,generator:'https://lvndrs120.github.io/'},null,1)),'Lavenders: market info');
     try{await ghApi('/repos/'+user+'/'+repo+'/pages',{method:'POST',body:JSON.stringify({source:{branch:'main',path:'/'}})})}catch(e){}
     await putVals(m.sheetId,'Config!C1',[[short]]);m.home=short;HOSTING=false;
     renderMarket();checkHealth();loadMApk();mktTrialUI();showMsg('m7','تم ✓ بطاقتك في حسابك. قد يستغرق ظهور الرابط دقيقة. أعد بناء التطبيق ليفتح بطاقتك.','good');

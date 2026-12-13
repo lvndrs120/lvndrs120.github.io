@@ -1,7 +1,7 @@
 /* كتالوج الأسعار: الأرقام مصدرها الخلفية (public_catalog) والواجهة تعرضها فقط.
    القيم المكتوبة في الصفحة = احتياطي إن تعذّر الاتصال. الدفع يُحسب في الخلفية من اسم الباقة وحده. */
 (function () {
-  var W = 'https://lavndr.omssolutionorders.workers.dev/?action=public_catalog', K = 'lavndr_catalog_v1';
+  var W = 'https://weathered-rice-9b91.omsomer1.workers.dev/?action=public_catalog', K = 'lavndr_catalog_v1';
   function fmt(n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function load() { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } }
   function swap(s, oldP, newP) { // يستبدل $السعر أو السعر$ فقط، حتى لا يمسّ أرقاماً أخرى في النص

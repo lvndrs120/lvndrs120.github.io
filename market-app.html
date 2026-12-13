@@ -39,7 +39,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     theme(c); brand(c.name); unhide(); return c;
   }).catch(function () { note(B ? 'تعذّر الاتصال بخلفية المؤشر. تأكد أن النشر «أي شخص» وأن التحديث تم.' : 'رابط المؤشر ناقص: لا يوجد عنوان خلفية (b).'); return (CFG = {}); });
   function theme(c) {
-    var d = 'https://lavndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
+    var d = 'https://lvndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
     if (/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]{10,80}&sz=w\d{3,4}$/.test(c.bizImage || '')) { m = dk = c.bizImage; }
     if (/^#[0-9A-Fa-f]{6}$/.test(c.accent || '')) ac = c.accent;
     var el = document.createElement('style'), css = '';
@@ -62,7 +62,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   }
   /* الروابط: صفحات المؤشر الثلاث + صفحات لاڤندرز المعلوماتية (مطلقة) + إخفاء ما هو خارج نطاق المؤشر */
   var INFO_ = ['about','faq','packages','press','privacy','lava','magma','vindex','oms','tycoon','franchise','reseller','businesses','golden-certificate','consumer-index','embed','app-builder'];
-  var PUB = 'https://lavndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
+  var PUB = 'https://lvndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
   function hideA(a) {
     a.style.display = 'none';
     if (a.getAttribute('data-hid')) return; a.setAttribute('data-hid', '1');
@@ -163,7 +163,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   function rnd() { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function startHs() {
     var id = rnd(); try { localStorage.setItem('mkv2_hs', id + ':' + Date.now()); } catch (e) {}
-    var u = 'https://lavndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
+    var u = 'https://lvndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
     try { if (window.LavndrMkt && typeof LavndrMkt.open === 'function') LavndrMkt.open(u); else window.open(u, '_blank'); } catch (e) { window.open(u, '_blank'); }
     pollHs();
   }
@@ -183,7 +183,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     (function go() {
       tries++; var t = '', s = ''; try { t = String(LavndrMkt.fcm() || ''); s = sessionStorage.getItem('mkv2_token') || ''; } catch (e) {}
       if (t && s) { var key = 'mkv2_pushreg'; try { if (localStorage.getItem(key) === s.slice(-24) + t.slice(-24)) return; } catch (e) {}
-        fetch('https://lavndr.omssolutionorders.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
+        fetch('https://weathered-rice-9b91.omsomer1.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
         return; }
       if (tries < 40) setTimeout(go, 3000);
     })();
@@ -296,7 +296,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
 })();
 
 </script>
-<script src="https://lavndrs120.github.io/lavndr-en.js"></script>
+<script src="https://lvndrs120.github.io/lavndr-en.js"></script>
 
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin">
@@ -305,7 +305,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
 <title>LAVNDR120</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://lavndrs120.github.io/catalog.js"></script>
+<script src="https://lvndrs120.github.io/catalog.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 
@@ -319,7 +319,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LAVNDR120 — قيمة الأصول لحظة بلحظة">
 <meta name="twitter:description" content="لاڤندرز — منظومة سوق من 120 بزنس وبراند.">
-<meta name="twitter:image" content="https://lavndrs120.github.io/og-card.jpg">
+<meta name="twitter:image" content="https://lvndrs120.github.io/og-card.jpg">
 <style>
 :root {
   --void:       #04040A;
@@ -1129,8 +1129,8 @@ input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select
 <script>
 // ── Config ──
 // ⚠️ عدّل القيمتين دول بعد نشر الـ Cloudflare Worker وإنشاء Google OAuth Client ID (شوف دليل النشر)
-const WORKER_URL    = 'https://lavndr.omssolutionorders.workers.dev'; // رابط الـ Cloudflare Worker (مو GAS مباشرة)
-const GSI_CLIENT_ID = '776097955989-go2bsq8e7c1umei4vj984jtabve49m32.apps.googleusercontent.com'; // Web application Client ID
+const WORKER_URL    = 'https://weathered-rice-9b91.omsomer1.workers.dev'; // رابط الـ Cloudflare Worker (مو GAS مباشرة)
+const GSI_CLIENT_ID = '166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com'; // Web application Client ID
 
 // ✅ ما فيش API_KEY هنا نهائياً — الـ Worker هو اللي يضيفه سيرفرياً قبل ما يوصل لـ GAS.
 // ✅ ما فيش أي توكن محقون من السيرفر — التوكن بييجي فقط بعد تسجيل دخول Google حقيقي والتحقق منه.
@@ -1543,7 +1543,7 @@ async function bhSave(kind, idx) {
 }
 // ريسيلر/فرانشايز (بلا تايكون): بناؤون لا دخل لهم بالداتا — تُخفى الرئيسية والمكونات والأرشيف ويرون عضويتهم فقط
 let _bmAt = 0;
-const OT_TIERS = ['tycoon', 'tycoon_sector', 'oms_services', 'oms_products', 'oms_vip'];   // يرون المؤشر
+const OT_TIERS = ['tycoon', 'tycoon_sector', 'oms_services', 'oms_products'];   // يرون المؤشر
 const PATH2_TIERS = OT_TIERS.concat(['reseller', 'franchise']);
 const DATA_ONLY_TIERS = ['lava', 'annual', 'fendex', 'magma'];
 let _actTiers = [];
@@ -2245,7 +2245,7 @@ let currentSubCtx = { tier: '', country: '' }; // الاشتراك الذي يع
 function routeSubscriptionStatus(status) {
   if (status.tier) currentSubCtx = { tier: status.tier, country: status.country || '' };
   if (status.stage === 'franchise') return renderFranchiseScreen(status.franchise);
-  if (status.stage === 'active' && currentRole === 'participant' && ['oms_services', 'oms_products', 'oms_vip'].indexOf(status.tier) !== -1) { setSpace('market'); closeSubscribeGateModal(); applySpace(); return; }
+  if (status.stage === 'active' && currentRole === 'participant' && ['oms_services', 'oms_products'].indexOf(status.tier) !== -1) { setSpace('market'); closeSubscribeGateModal(); applySpace(); return; }
   if (status.stage === 'active' && tierInfoIsMovementLike(status.tier)) return renderMembershipActiveScreen(status);
   if (status.stage === 'active') { closeSubscribeGateModal(); return; } // اشتراك مطالعة فعّال: لوحته هي الداشبورد نفسه
   if (status.stage === 'awaiting_otp') return renderSubscribeOtpScreen(status);
@@ -2422,7 +2422,7 @@ async function pickSubscription(it) {
   if (it.tier === '__business') { setSpace('market'); closeSubscribeGateModal(); applySpace(); return; }
   currentSubCtx = { tier: it.tier, country: it.country || '' };
   if (currentRole === 'participant' && it.stage === 'active') {
-    setSpace(['oms_services', 'oms_products', 'oms_vip'].indexOf(it.tier) !== -1 ? 'market' : 'data');
+    setSpace(['oms_services', 'oms_products'].indexOf(it.tier) !== -1 ? 'market' : 'data');
     closeSubscribeGateModal(); applySpace(); return;
   }
   document.getElementById('subscribeGateModalBody').innerHTML =
@@ -2460,7 +2460,7 @@ async function maybeShowSubscriptionChooser() {
   } catch (e) {}
 }
 function tierInfoIsMovementLike(tier) {
-  return ['reseller', 'tycoon', 'tycoon_sector', 'oms_services', 'oms_products', 'oms_vip'].indexOf(tier) !== -1;
+  return ['reseller', 'tycoon', 'tycoon_sector', 'oms_services', 'oms_products'].indexOf(tier) !== -1;
 }
 
 // ✅ إصلاح جوهري: بقت بتحقن جوه مودال قابل للإغلاق (#subscribeGateModalBody) بدل ما
@@ -2702,7 +2702,7 @@ function gateFormsBox(tier, noBuild) {
       <a href="franchise-agreement.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF من الاتفاقية</a>
       <button onclick="openFundingForm('franchise')" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع اتفاقية الامتياز هنا</button></div>`;
   const isFund = tier === 'tycoon' || tier === 'tycoon_sector';
-  const isOms = ['oms_services', 'oms_products', 'oms_vip'].indexOf(tier) !== -1;
+  const isOms = ['oms_services', 'oms_products'].indexOf(tier) !== -1;
   if (!isFund && !isOms) return '';
   const btn = 'margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;';
   if (isFund) return `<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;">
@@ -2951,7 +2951,6 @@ const TIER_META = {
   magma:  { nameAr: 'ماقما',                      badge: '🌋' },
   oms_services: { nameAr: 'OMS — براند خدمات', badge: '📲' },
   oms_products: { nameAr: 'OMS — براند منتجات', badge: '📲' },
-  oms_vip:      { nameAr: 'OMS VIP',            badge: '⭐' },
   reseller:     { nameAr: 'RESELLER',           badge: '🧩' },
   franchise:    { nameAr: 'FRANCHISE (دفعة الحجز)', badge: '🏛️' },
   franchise_installment: { nameAr: 'FRANCHISE — دفعة', badge: '🏛️' },
@@ -3955,8 +3954,8 @@ window.addEventListener('load', function() {
 });
 </script>
 
-<script src="https://lavndrs120.github.io/agreement-form.js"></script>
-<script src="https://lavndrs120.github.io/demo-data.js"></script>
+<script src="https://lvndrs120.github.io/agreement-form.js"></script>
+<script src="https://lvndrs120.github.io/demo-data.js"></script>
 <script>
 /* تطبيق الأندرويد: Google تمنع تسجيل الدخول داخل WebView، فيُستبدل زر Google بزر يستدعي الدخول الأصلي ثم يمرّر النتيجة إلى handleCredentialResponse */
 (function(){
@@ -4018,7 +4017,7 @@ window.addEventListener('load', function() {
    يعمل في أي صفحة داخلية بإضافة . لا يظهر لغير المسجّلين. */
 (function () {
   if (window.__lvnBell) return; window.__lvnBell = 1;
-  var W = 'https://lavndr.omssolutionorders.workers.dev', timer = null, open = false;
+  var W = 'https://weathered-rice-9b91.omsomer1.workers.dev', timer = null, open = false;
   function tok() { try { return sessionStorage.getItem('mkv2_token') || sessionStorage.getItem('appb_token') || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var css = document.createElement('style');

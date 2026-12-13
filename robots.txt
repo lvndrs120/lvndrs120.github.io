@@ -98,4 +98,4 @@ Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /business.html
 
-Sitemap: https://lavndrs120.github.io/sitemap.xml
+Sitemap: https://lvndrs120.github.io/sitemap.xml

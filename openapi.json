@@ -7,7 +7,7 @@
  },
  "servers": [
   {
-   "url": "https://lavndr.omssolutionorders.workers.dev"
+   "url": "https://weathered-rice-9b91.omsomer1.workers.dev"
   }
  ],
  "paths": {

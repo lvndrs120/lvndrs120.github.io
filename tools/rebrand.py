@@ -2,7 +2,7 @@
 """يستبدل القيم القديمة في نسخة المستودع بالجديدة.
 معاينة:  python3 tools/rebrand.py /path/to/repo --worker https://NEW.workers.dev --oauth 123-abc.apps.googleusercontent.com --fb-app 1:123:android:abc --fb-project my-proj --fb-sender 123
 تنفيذ:   أضف --apply
-(المضيف lavndrs120.github.io ← lvndrs120.github.io يُستبدل دائماً؛ --worker و--oauth اختياريان لكن مطلوبان للعمل الفعلي)"""
+(المضيف lvndrs120.github.io ← lvndrs120.github.io يُستبدل دائماً؛ --worker و--oauth اختياريان لكن مطلوبان للعمل الفعلي)"""
 import os, re, sys, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('repo'); ap.add_argument('--worker'); ap.add_argument('--oauth'); ap.add_argument('--fb-app'); ap.add_argument('--fb-project'); ap.add_argument('--fb-sender'); ap.add_argument('--apply', action='store_true'); ap.add_argument('--skip-dir', action='append', default=[])
 a = ap.parse_args()

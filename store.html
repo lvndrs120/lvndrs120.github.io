@@ -133,7 +133,7 @@ const QP=new URLSearchParams(location.search),INAPK=QP.get('app')==='1',INSTV=pa
 async function apkBtn(id){
   if(!id||/iphone|ipad|ipod/i.test(navigator.userAgent))return;
   try{
-    const r=await fetch('https://lavndr.omssolutionorders.workers.dev?action=appb_apk_info&appId='+encodeURIComponent(id)),j=await r.json();
+    const r=await fetch('https://weathered-rice-9b91.omsomer1.workers.dev?action=appb_apk_info&appId='+encodeURIComponent(id)),j=await r.json();
     if(j.status!=='ready'||!j.url)return;
     const upd=INAPK&&j.versionCode>INSTV;if(INAPK&&!upd)return;
     const a=document.createElement('a');a.href=j.url;a.textContent=upd?'⬇ حمّل التحديث':'⬇ تنزيل تطبيق الأندرويد';

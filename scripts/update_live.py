@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """يحدّث index.html بقيمة الأصول الحالية (للبوتات ومحركات البحث). يُشغَّل من GitHub Action كل 10 دقائق."""
 import json, os, re, sys, urllib.request, html
-URL = os.environ.get('LIVE_URL', 'https://lavndr.omssolutionorders.workers.dev/?action=public_index')
-SITE = 'https://lavndrs120.github.io/'
+URL = os.environ.get('LIVE_URL', 'https://weathered-rice-9b91.omsomer1.workers.dev/?action=public_index')
+SITE = 'https://lvndrs120.github.io/'
 PATH = os.environ.get('INDEX_PATH', 'index.html')
 if os.environ.get('LIVE_JSON'):
     d = json.load(open(os.environ['LIVE_JSON']))

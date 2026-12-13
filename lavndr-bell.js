@@ -2,7 +2,7 @@
    يعمل في أي صفحة داخلية بإضافة <script src="lavndr-bell.js" defer></script>. لا يظهر لغير المسجّلين. */
 (function () {
   if (window.__lvnBell) return; window.__lvnBell = 1;
-  var W = 'https://lavndr.omssolutionorders.workers.dev', timer = null, open = false;
+  var W = 'https://weathered-rice-9b91.omsomer1.workers.dev', timer = null, open = false;
   function tok() { try { return sessionStorage.getItem('lavndr_token') || sessionStorage.getItem('appb_token') || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var css = document.createElement('style');

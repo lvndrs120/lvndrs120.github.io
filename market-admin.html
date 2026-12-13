@@ -39,7 +39,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     theme(c); brand(c.name); unhide(); return c;
   }).catch(function () { note(B ? 'تعذّر الاتصال بخلفية المؤشر. تأكد أن النشر «أي شخص» وأن التحديث تم.' : 'رابط المؤشر ناقص: لا يوجد عنوان خلفية (b).'); return (CFG = {}); });
   function theme(c) {
-    var d = 'https://lavndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
+    var d = 'https://lvndrs120.github.io/', m = d + 'bg-m.jpg', dk = d + 'bg-d.jpg', ac = '';
     if (/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]{10,80}&sz=w\d{3,4}$/.test(c.bizImage || '')) { m = dk = c.bizImage; }
     if (/^#[0-9A-Fa-f]{6}$/.test(c.accent || '')) ac = c.accent;
     var el = document.createElement('style'), css = '';
@@ -62,7 +62,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   }
   /* الروابط: صفحات المؤشر الثلاث + صفحات لاڤندرز المعلوماتية (مطلقة) + إخفاء ما هو خارج نطاق المؤشر */
   var INFO_ = ['about','faq','packages','press','privacy','lava','magma','vindex','oms','tycoon','franchise','reseller','businesses','golden-certificate','consumer-index','embed','app-builder'];
-  var PUB = 'https://lavndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
+  var PUB = 'https://lvndrs120.github.io/', OUT = /^(en\/)?(builder|market-builder|store|session-check)(\.html)?(\?|#|$)/;
   function hideA(a) {
     a.style.display = 'none';
     if (a.getAttribute('data-hid')) return; a.setAttribute('data-hid', '1');
@@ -163,7 +163,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
   function rnd() { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function startHs() {
     var id = rnd(); try { localStorage.setItem('mkv2_hs', id + ':' + Date.now()); } catch (e) {}
-    var u = 'https://lavndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
+    var u = 'https://lvndrs120.github.io/market-login.html?b=' + encodeURIComponent(B) + '&hs=' + id + (/^[a-z][a-z0-9.]{3,80}$/.test(SCH) ? '&sch=' + SCH : '');
     try { if (window.LavndrMkt && typeof LavndrMkt.open === 'function') LavndrMkt.open(u); else window.open(u, '_blank'); } catch (e) { window.open(u, '_blank'); }
     pollHs();
   }
@@ -183,7 +183,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
     (function go() {
       tries++; var t = '', s = ''; try { t = String(LavndrMkt.fcm() || ''); s = sessionStorage.getItem('mkv2_token') || ''; } catch (e) {}
       if (t && s) { var key = 'mkv2_pushreg'; try { if (localStorage.getItem(key) === s.slice(-24) + t.slice(-24)) return; } catch (e) {}
-        fetch('https://lavndr.omssolutionorders.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
+        fetch('https://weathered-rice-9b91.omsomer1.workers.dev?action=register_device', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', Authorization: 'Bearer ' + s }, body: JSON.stringify({ action: 'register_device', fcmToken: t }) }).then(function (r) { return r.json(); }).then(function (r) { if (r && !r.error) { try { localStorage.setItem(key, s.slice(-24) + t.slice(-24)); } catch (e) {} } }).catch(function () {});
         return; }
       if (tries < 40) setTimeout(go, 3000);
     })();
@@ -296,7 +296,7 @@ const BACK=(new URLSearchParams(location.search).get('b')||'').trim();
 })();
 
 </script>
-<script src="https://lavndrs120.github.io/lavndr-en.js"></script>
+<script src="https://lvndrs120.github.io/lavndr-en.js"></script>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin">
 <script>(function(){var f=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&u.indexOf('.workers.dev')>0){var m=/[?&]token=([^&]*)/.exec(u);if(m&&m[1]){u=u.replace(/([?&])token=[^&]*&?/,function(x,p){return x.slice(-1)==='&'?p:''}).replace(/[?&]$/,'');o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+decodeURIComponent(m[1])});}}}catch(e){}return f.call(this,u,o)}})();</script>
@@ -429,9 +429,6 @@ button {
     <pre id="pushTestOut" style="white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.7;margin-top:10px;direction:ltr;text-align:left;"></pre>
   </div>
 
-  <div class="glass section">
-    <h2>🏷️ حافز الـAP التراكمي (رمزي)</h2>
-    <div id="apEarningsList"><div class="empty">جاري التحميل...</div></div>
   </div>
 
   <!-- ✅ جديد: تقدّم بناء السوق (عدد الأنشطة الجاهزة من أصل 120) + قائمة انتظار
@@ -598,11 +595,11 @@ button {
 
 <div class="toast" id="toast"></div>
 
-<script src="https://lavndrs120.github.io/agreement-form.js"></script>
+<script src="https://lvndrs120.github.io/agreement-form.js"></script>
 <script>
 // ⚠️ نفس القيمتين بالظبط اللي في dashboard.html — عدّلهم بعد النشر
-const WORKER_URL    = 'https://lavndr.omssolutionorders.workers.dev';
-const GSI_CLIENT_ID = '776097955989-go2bsq8e7c1umei4vj984jtabve49m32.apps.googleusercontent.com';
+const WORKER_URL    = 'https://weathered-rice-9b91.omsomer1.workers.dev';
+const GSI_CLIENT_ID = '166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 
 let AUTH_TOKEN = sessionStorage.getItem('mkv2_token') || '';
 let USER_EMAIL = sessionStorage.getItem('mkv2_email') || '';
@@ -688,7 +685,7 @@ async function boot() {
       const j = await res.json(); m.textContent = j.error ? ('❌ ' + j.error) : ('✅ ' + (j.message || 'تم'));
     } catch (e) { m.textContent = '❌ تعذّر الاتصال'; }
   };
-  setTimeout(() => { loadAuditLog(); loadApEarnings(); loadCapacity(); loadWaitlist(); loadFranchises(); loadOmsMembers(); loadMovementRequests(); loadFranchiseBiz(); loadResellerReqs(); loadVerification(); loadVerifyReqs(); loadUserNotes(); loadBusinessRequests(); loadAppSheetReqs(); loadAppBuilds(); loadDonations(); loadFundingForms(); loadActiveSubs(); loadCancelReqs(); loadStageVal(); }, 1500);
+  setTimeout(() => { loadAuditLog(); loadCapacity(); loadWaitlist(); loadFranchises(); loadOmsMembers(); loadMovementRequests(); loadFranchiseBiz(); loadResellerReqs(); loadVerification(); loadVerifyReqs(); loadUserNotes(); loadBusinessRequests(); loadAppSheetReqs(); loadAppBuilds(); loadDonations(); loadFundingForms(); loadActiveSubs(); loadCancelReqs(); loadStageVal(); }, 1500);
 }
 function redirectToDashboard(msg) {
   try { sessionStorage.setItem('mkv2_flash', msg || ''); sessionStorage.removeItem('mkv2_stay_dash'); } catch (e) {}
@@ -701,31 +698,6 @@ function showGateError(msg) {
 }
 
 // ✅ جديد: عرض حافز الـAP التراكمي
-async function loadApEarnings() {
-  const el = document.getElementById('apEarningsList');
-  try {
-    const data = await authGet('ap_earnings');
-    const rows = data.rows || [];
-    if (!rows.length) { el.innerHTML = '<div class="empty">لا يوجد AP مسجّل</div>'; return; }
-    el.innerHTML = rows.map(r => `
-      <div class="row">
-        <div class="info">
-          <div class="email">${esc(r.name)} (${esc(r.code)})</div>
-          <div class="meta">حافز تراكمي: $${r.earnings.toFixed(2)}</div>
-        </div>
-      </div>
-    `).join('');
-  } catch(e) { /* clearSessionAndReset already handled it */ }
-}
-
-// ✅ جديد: الطاقة الاستيعابية لكل باقات الاشتراك — بتتقرأ ديناميكيًا من رد الباك
-// اند (أي باقة تتضاف مستقبلاً في TIER_CONFIG هتظهر هنا تلقائيًا من غير أي تعديل).
-// "max" هنا هو السقف *الفعلي* بعد خصم حجز ڤندكس من لافا (يومي/سنوي) — لو أقل من
-// السقف الخام (baseMax)، بنوضح السبب تحت الشريط.
-// ── ترقيم البطاقات: كل بطاقة تعرض 6 صفوف، وأي زيادة تُقسَّم على صفحات (أزرار أرقام أسفل البطاقة) ──
-const PAGE_SIZE = 6;
-const PAGED_LISTS = ['stageValList', 'waitlistList', 'omsList', 'brList', 'asrList', 'abList', 'fundList', 'activeSubList', 'subsList', 'franchiseList', 'participantsList', 'auditLogList', 'businessListEl', 'entitlementsList'];
-const pageState = {};
 function renderPager(id) {
   const el = document.getElementById(id); if (!el) return;
   const rows = Array.from(el.children).filter(c => c.classList.contains('row'));
@@ -816,7 +788,7 @@ function fmtDate(v) {
 function scopeLabel(tier) { return tier === 'tycoon' ? 'المجال' : tier === 'tycoon_sector' ? 'القطاع الجغرافي' : 'الدولة'; }
 const TIER_LABELS_AR = {
   lava: 'لافا (يومي)', annual: 'الباقة السنوية', fendex: '🔮 ڤندكس', magma: '🌋 ماقما',
-  oms_services: 'OMS خدمات', oms_products: 'OMS منتجات', oms_vip: '⭐ OMS VIP',
+  oms_services: 'OMS خدمات', oms_products: 'OMS منتجات',
   reseller: '🧩 ريسيلر', franchise: '🏛️ فرانشايز', tycoon: '👑 تايكون المجال', tycoon_sector: '👑 تايكون القطاع',
   franchise_installment: 'دفعة فرانشايز'
 };
@@ -824,7 +796,7 @@ async function loadCapacity() {
   const el = document.getElementById('capacityList');
   try {
     const data = await authGet('subscriber_capacity');
-    const order = ['fendex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'oms_vip', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
+    const order = ['fendex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
     const keys = order.filter(k => data[k]).concat(Object.keys(data).filter(k => !order.includes(k)));
     el.innerHTML = keys.map(key => {
       const info = data[key] || { active: 0, max: 0, baseMax: 0 };
