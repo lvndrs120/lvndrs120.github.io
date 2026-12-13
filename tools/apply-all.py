@@ -8,7 +8,7 @@ VAL = dict(
     fb_app='1:80961964082:android:b6df1381e024a03e19542b', fb_project='lvndrs120-3bd3e', fb_sender='80961964082')
 here = os.path.dirname(os.path.abspath(__file__))
 # 1) المضيف + الـ Worker + OAuth + سجل MCP
-subprocess.check_call([sys.executable, os.path.join(here, 'rebrand.py'), ROOT, '--worker', VAL['worker'], '--oauth', VAL['oauth'], '--apply'])
+subprocess.check_call([sys.executable, os.path.join(here, 'rebrand.py'), ROOT, '--worker', VAL['worker'], '--oauth', VAL['oauth'], '--apply'] + ([] if os.environ.get('INCLUDE_WORKFLOWS') else ['--skip-dir', '.github']))
 def rw(path, fn):
     p = os.path.join(ROOT, path)
     if not os.path.exists(p): return
@@ -34,5 +34,5 @@ def fb(s):
     s = s.replace('"1:69681499733:android:e3dd242400fa10697e0edc"', '"%s"' % VAL['fb_app']).replace('"lavndr120-35bfd"', '"%s"' % VAL['fb_project']).replace('"69681499733"', '"%s"' % VAL['fb_sender'])
     s = s.replace("if any(('__FB_' + t + '__') in txt for t in ('APP_ID', 'PROJECT_ID', 'SENDER_ID')): raise SystemExit('Fill Firebase IDs in build-market-apk.yml first')\n              ", "")
     return s
-rw('.github/workflows/build-market-apk.yml', fb)
+if os.environ.get('INCLUDE_WORKFLOWS'): rw('.github/workflows/build-market-apk.yml', fb)
 print('تم تطبيق كل التعديلات')
