@@ -19,8 +19,8 @@ concurrency:
   group: apk-${{ inputs.app_id }}
   cancel-in-progress: false
 env:
-  WORKER_URL: https://lavndr.omssolutionorders.workers.dev
-  STORE_BASE: https://lavndrs120.github.io/store.html?b=
+  WORKER_URL: https://weathered-rice-9b91.omsomer1.workers.dev
+  STORE_BASE: https://lvndrs120.github.io/store.html?b=
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -153,7 +153,7 @@ jobs:
           public class MainActivity extends Activity {
               private WebView web;
               private static final String HOME = "%s";
-              private static final String HOST = "lavndrs120.github.io";
+              private static final String HOST = "lvndrs120.github.io";
               @Override protected void onCreate(Bundle b) {
                   super.onCreate(b);
                   getWindow().setStatusBarColor(Color.parseColor("#0a0a10"));
