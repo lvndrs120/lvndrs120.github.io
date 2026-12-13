@@ -1,0 +1,17 @@
+name: apply-site-patch
+# يطبّق تعديلات الموقع (القيم الجديدة + حذف oms_vip وAP) ويحفظها في المستودع. شغّله مرة واحدة يدوياً.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/apply-all.py .
+      - run: |
+          git config user.name "lavndr-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Apply new account values and cleanup"
+          git push
