@@ -4,7 +4,7 @@
 تنفيذ:   أضف --apply
 (المضيف lavndrs120.github.io ← lvndrs120.github.io يُستبدل دائماً؛ --worker و--oauth اختياريان لكن مطلوبان للعمل الفعلي)"""
 import os, re, sys, argparse
-ap = argparse.ArgumentParser(); ap.add_argument('repo'); ap.add_argument('--worker'); ap.add_argument('--oauth'); ap.add_argument('--fb-app'); ap.add_argument('--fb-project'); ap.add_argument('--fb-sender'); ap.add_argument('--apply', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('repo'); ap.add_argument('--worker'); ap.add_argument('--oauth'); ap.add_argument('--fb-app'); ap.add_argument('--fb-project'); ap.add_argument('--fb-sender'); ap.add_argument('--apply', action='store_true'); ap.add_argument('--skip-dir', action='append', default=[])
 a = ap.parse_args()
 rules = [(re.compile(r'io\.github\.lavndrs120/'), 'io.github.lvndrs120/', 'اسم سجل MCP'), (re.compile(r'lavndrs120/lavndrs120\.github\.io'), 'lvndrs120/lvndrs120.github.io', 'اسم المستودع'), (re.compile(r'lavndrs120\.github\.io'), 'lvndrs120.github.io', 'مضيف Pages')]
 if a.worker: rules.append((re.compile(r'https://[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev'), a.worker.rstrip('/'), 'رابط الـ Worker'))
@@ -14,7 +14,7 @@ for tok, val, nm in (('__FB_APP_ID__', a.fb_app, 'Firebase App ID'), ('__FB_PROJ
 EXT = ('.html', '.js', '.yml', '.yaml', '.json', '.md', '.txt', '.xml', '.py', '.gradle', '.java', '.toml', '.webmanifest')
 tot = {}; files = 0
 for root, dirs, fs in os.walk(a.repo):
-    dirs[:] = [d for d in dirs if d != '.git']
+    dirs[:] = [d for d in dirs if d != '.git' and d not in a.skip_dir]
     for f in fs:
         if not f.lower().endswith(EXT): continue
         p = os.path.join(root, f)
