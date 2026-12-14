@@ -1,0 +1,591 @@
+# تقرير تحليل المستودع (مولَّد آلياً) — الفهرس
+الملفات المرافقة: REPO-01-main-pages.md · REPO-02-market-pages.md · REPO-03-workflows-scripts-data.md · REPO-04-marketing-articles.md · REPO-ANALYSIS.json
+
+الملفات: 184 (نصية 173) · الأوامر المستدعاة: 138
+
+
+> لم يُعثر على ملف خلفية (Code.gs) داخل المستودع؛ أضف نسخة منه في backend/Code.gs ليظهر قسم التغطية.
+
+
+## فهرس الأوامر (action ← الصفحات ← المعاملات المحتملة ← الحقول المقروءة ← حالات الخطأ)
+
+- **accept_entitlement** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error, guaranteeAmount
+  - errors: 401, 403
+- **accept_terms** ← dashboard.html, market-app.html, market-v2.html
+  - params: tier, token
+  - fields: code, error
+  - errors: 401
+- **admin_active_subscriptions** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: submitted
+- **admin_appb_delete** ← admin.html, market-admin.html
+  - params: appId
+  - fields: error
+  - errors: pending
+- **admin_appb_list** ← admin.html, market-admin.html
+  - params: appId
+  - fields: rows
+  - errors: pending
+- **admin_appb_sheet_decide** ← admin.html, market-admin.html
+  - params: decision, row
+  - fields: error
+  - errors: pending
+- **admin_appb_sheet_requests** ← admin.html, market-admin.html
+  - params: decision, row
+  - fields: error, rows
+  - errors: pending
+- **admin_audit_log** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: —
+- **admin_business_list** ← admin.html, market-admin.html
+  - params: —
+  - fields: code, error, rows
+  - errors: 401, 403
+- **admin_business_requests** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: pending, submitted
+- **admin_cancel_decide** ← admin.html, market-admin.html
+  - params: id
+  - fields: amount, error, refund, rows, summary, warnings
+  - errors: —
+- **admin_cancel_request** ← admin.html, market-admin.html
+  - params: row, token
+  - fields: cancelled, error, failed
+  - errors: —
+- **admin_cancel_requests** ← admin.html, market-admin.html
+  - params: —
+  - fields: cancelled, deleted, error, failed, getDate, getFullYear, getHours, getMinutes, getMonth, rows
+  - errors: pending
+- **admin_decide_franchise_biz** ← admin.html, market-admin.html
+  - params: decision, row, token
+  - fields: error
+  - errors: —
+- **admin_decide_movement** ← admin.html, market-admin.html
+  - params: decision, row, token
+  - fields: error
+  - errors: active
+- **admin_decide_reseller** ← admin.html, market-admin.html
+  - params: decision, row, token
+  - fields: error
+  - errors: —
+- **admin_decide_subscription** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error, rows
+  - errors: 401, 403
+- **admin_delete_franchise** ← admin.html, market-admin.html
+  - params: targetEmail, token
+  - fields: code, error, warnings
+  - errors: 401, 403
+- **admin_delete_funding_forms** ← admin.html, market-admin.html
+  - params: sheetIds
+  - fields: deleted, error, getDate, getFullYear, getHours, getMinutes, getMonth
+  - errors: —
+- **admin_donation_cancel** ← admin.html, market-admin.html
+  - params: row, token
+  - fields: error
+  - errors: pending, submitted
+- **admin_donations** ← admin.html, market-admin.html
+  - params: accepted, cancelled, completed, declined, pending, withdrawn
+  - fields: offers, openRequests, rows
+  - errors: accepted, pending, submitted
+- **admin_entitlements** ← admin.html, market-admin.html
+  - params: —
+  - fields: code, error, guaranteeAmount, rows
+  - errors: 401, 403, accepted_awaiting_guarantee, available
+- **admin_franchise_biz** ← admin.html, market-admin.html
+  - params: —
+  - fields: entryFee, platformCount, platformTotal, rows
+  - errors: —
+- **admin_franchises** ← admin.html, market-admin.html
+  - params: —
+  - fields: maxFranchise, rows
+  - errors: 401, 403, completed
+- **admin_funding_forms** ← admin.html, market-admin.html
+  - params: bank_guarantee, cheques, direct, guarantee_letter
+  - fields: rows
+  - errors: submitted
+- **admin_movement_requests** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: active
+- **admin_note_send** ← admin.html, market-admin.html
+  - params: a, el, n, t, targetEmail, title, token
+  - fields: error
+  - errors: accepted, accepted_awaiting_guarantee, active, pending, submitted
+- **admin_oms_members** ← admin.html, market-admin.html
+  - params: —
+  - fields: offers, openRequests, rows
+  - errors: accepted, active, pending
+- **admin_participants** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: —
+- **admin_pending_subscriptions** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error, rows
+  - errors: 401, 403
+- **admin_push_test** ← admin.html, market-admin.html
+  - params: token
+  - fields: error
+  - errors: completed
+- **admin_recount_orders** ← admin.html, market-admin.html
+  - params: token
+  - fields: error, message
+  - errors: —
+- **admin_reseller_requests** ← admin.html, market-admin.html
+  - params: —
+  - fields: entryFee, platformCount, platformTotal, rows
+  - errors: sold
+- **admin_revoke_subscription** ← admin.html, market-admin.html
+  - params: row, token
+  - fields: error, rows, summary, warnings
+  - errors: submitted
+- **admin_set_franchise_businesses** ← admin.html, market-admin.html
+  - params: count, targetEmail, token
+  - fields: code, error, warnings
+  - errors: 401, 403
+- **admin_set_verified** ← admin.html, market-admin.html
+  - params: sheetId, token
+  - fields: error
+  - errors: submitted
+- **admin_stage_valuations** ← admin.html, market-admin.html
+  - params: maximumFractionDigits
+  - fields: activated, error, rows, summary
+  - errors: submitted
+- **admin_unset_verified** ← admin.html, market-admin.html
+  - params: sheetId, token
+  - fields: error
+  - errors: submitted
+- **admin_user_notes** ← admin.html, market-admin.html
+  - params: length
+  - fields: offers, openRequests, rows
+  - errors: accepted, accepted_awaiting_guarantee, active, pending, submitted
+- **admin_verification** ← admin.html, market-admin.html
+  - params: —
+  - fields: rows
+  - errors: submitted, uploaded
+- **admin_verify_decide** ← admin.html, market-admin.html
+  - params: decision, note, row, token
+  - fields: error
+  - errors: accepted, accepted_awaiting_guarantee, active, pending, submitted
+- **admin_verify_requests** ← admin.html, market-admin.html
+  - params: approved, rejected, submitted, uploaded
+  - fields: rows
+  - errors: submitted, uploaded
+- **admin_waitlist** ← admin.html, market-admin.html
+  - params: —
+  - fields: code, error, readyCount, rows, targetCount
+  - errors: 401, 403
+- **agreement_form** ← agreement-form.js
+  - params: agr, close, sheetId
+  - fields: businessName, error, fields, isAdmin, kind, sigs, status, tier
+  - errors: —
+- **appb_apk_hosted** ← builder.html, market-builder.html
+  - params: about, appId, color, tag, url
+  - fields: error, message
+  - errors: locked, ok, paid, wait
+- **appb_apk_info** ← store.html
+  - params: appId, appendChild, transform
+  - fields: status, url, versionCode
+  - errors: —
+- **appb_build_apk** ← builder.html, market-builder.html
+  - params: appId, backendUrl, homeUrl, name, rebuild
+  - fields: error, message, values
+  - errors: —
+- **appb_delete** ← builder.html
+  - params: appId, trashed
+  - fields: code, error, message, note, status, url
+  - errors: building, failed, paid, ready
+- **appb_download** ← builder.html, market-builder.html
+  - params: apkUrl, appId, fmt, id, notes, url, versionCode, versionName
+  - fields: arrayBuffer, error, message, note, ok, status, url, versionCode
+  - errors: 401, building, failed, ok, ready, slow_down, wait
+- **appb_my_builds** ← builder.html, session-check.html
+  - params: appId, draft, expired, paid, trial
+  - fields: builds, entitlements, error, message, note, rules, shareWith, sheetRequests, status, url
+  - errors: building, expired, failed, paid, ready, slow_down, trial
+- **appb_notify** ← builder.html
+  - params: accent, bizImage, desc, description, id, imageUrl, items, kind, manifestFileName, name, notifyKey, notifyUrl, owner, packLabel, packQty, pay, payInfo, price, sheetId, title, trialEnds, unlockHash, versionNumber
+  - fields: —
+  - errors: expired, paid, trial
+- **appb_register** ← builder.html
+  - params: appId, backendUrl, deploymentId, kind, name, scriptId, sheetId
+  - fields: builds, entitlements, error, message
+  - errors: expired, paid, trial
+- **appb_reserve** ← builder.html
+  - params: appId, kind, name, notifyKey, slot, trialEnds, unlockHash
+  - fields: appId, error, message, notifyKey, trialEnds, unlockHash
+  - errors: —
+- **appb_submit_sheet** ← builder.html
+  - params: ack, appId, emailAddress, name, role, sendNotificationEmail, type
+  - fields: code, error, message, note, status, url
+  - errors: building, failed, paid, ready
+- **appb_unlock** ← builder.html
+  - params: _new, account, appId, bank, bban, bizImage, code, currency, desc, holder, iban, imageUrl, items, kind, name, note, packLabel, packQty, pay, price, rate, slot
+  - fields: builds, code, error, message, note, status, url
+  - errors: building, failed, paid, ready, slow_down
+- **builder_add_business** ← dashboard.html, market-app.html, market-v2.html
+  - params: ack, idx, marketId, name, placement, sheetId, token
+  - fields: error
+  - errors: completed, live
+- **builder_hub** ← dashboard.html, market-app.html, market-v2.html
+  - params: token
+  - fields: error
+  - errors: —
+- **builder_slot_save** ← dashboard.html, market-app.html, market-v2.html
+  - params: idx, kind, name, status, token
+  - fields: error
+  - errors: —
+- **builder_submit_sale** ← dashboard.html, market-app.html, market-v2.html
+  - params: idx, name, status, token, txnRef
+  - fields: error
+  - errors: approved, pending
+- **close_business** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **code_send** ← market-about.html, market-admin.html, market-app-builder.html, market-app.html, market-business.html, market-businesses.html, market-consumer-index.html, market-embed.html, market-faq.html, market-franchise.html, market-golden-certificate.html, market-lava.html, market-magma.html, market-oms.html, market-packages.html, market-press.html, market-privacy.html, market-reseller.html, market-tycoon.html, market-v2.html, market-vindex.html, market.html
+  - params: code, credential, email
+  - fields: email, error, session, status, token
+  - errors: sent
+- **code_verify** ← market-about.html, market-admin.html, market-app-builder.html, market-app.html, market-business.html, market-businesses.html, market-consumer-index.html, market-embed.html, market-faq.html, market-franchise.html, market-golden-certificate.html, market-lava.html, market-magma.html, market-oms.html, market-packages.html, market-press.html, market-privacy.html, market-reseller.html, market-tycoon.html, market-v2.html, market-vindex.html, market.html
+  - params: code, credential, email
+  - fields: email, error, session, token
+  - errors: —
+- **config** ← builder.html, market-about.html, market-admin.html, market-app-builder.html, market-app.html, market-builder.html, market-business.html, market-businesses.html, market-consumer-index.html, market-embed.html, market-faq.html, market-franchise.html, market-golden-certificate.html, market-lava.html, market-login.html, market-magma.html, market-oms.html, market-packages.html, market-press.html, market-privacy.html, market-reseller.html, market-tycoon.html, market-v2.html, market-vindex.html
+  - params: _new, account, appId, bank, bban, bizImage, code, currency, desc, holder, home, iban, id, imageUrl, items, kind, name, nonce, note, packLabel, packQty, pay, price, rate, slot, sz, text, ux_mode
+  - fields: accent, appId, bizImage, code, error, k, message, mid, status, tier, trialEnds, url, versionCode, wa
+  - errors: locked, ok, paid, sent
+- **confirm_guarantee** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **dash_data** ← market-v2.html
+  - params: active, activeCount, amount, awaiting_otp, awaiting_review, category, country, endDate, items, month, ok, period, s, stage, tier, tierName, vt
+  - fields: email, error, list, session, subs
+  - errors: active
+- **dash_month** ← market-v2.html
+  - params: active, activeCount, amount, awaiting_otp, awaiting_review, category, country, endDate, items, month, ok, period, s, stage, tier, tierName, vt
+  - fields: email, error, list, session, subs
+  - errors: active
+- **dash_oracle** ← market-v2.html
+  - params: active, activeCount, amount, awaiting_otp, awaiting_review, category, country, endDate, items, month, ok, period, s, stage, tier, tierName
+  - fields: email, error, list, session, subs
+  - errors: active
+- **dash_public** ← market-v2.html
+  - params: email, idToken, month, period, s, token, vt
+  - fields: email, error, list, session, subs
+  - errors: active
+- **data** ← dashboard.html, market-app.html, market-v2.html, session-check.html
+  - params: classList, code, country, role, tier, token
+  - fields: code, error, role
+  - errors: 401, 402, builder_scope
+- **decide_business_request** ← admin.html, market-admin.html
+  - params: row, token
+  - fields: error
+  - errors: completed
+- **decide_funding_form** ← admin.html, market-admin.html
+  - params: decision, sheetId, token
+  - fields: activated, error
+  - errors: —
+- **decided** ← builder.html
+  - params: orderId
+  - fields: error, status
+  - errors: no_email
+- **delete_business** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **directory** ← market-v2.html
+  - params: businesses, items, link, name, ok, otp, ref, s, sheetId, stage, status, ticker, tier, totalBusinesses, txnRef, viewed, viewedCount
+  - fields: email, error, list, session
+  - errors: —
+- **donation_board** ← donation.js
+  - params: token
+  - fields: businesses, linked, openRequests
+  - errors: accepted, completed
+- **donation_deal_complete** ← donation.js
+  - params: decision, offerId
+  - fields: —
+  - errors: —
+- **donation_offer_create** ← donation.js
+  - params: amount, certRow, growthPct, phone, reqId, returnDays, sheetId
+  - fields: error
+  - errors: —
+- **donation_offer_respond** ← donation.js
+  - params: decision, offerId
+  - fields: contact, error
+  - errors: —
+- **donation_offer_withdraw** ← donation.js
+  - params: decision, offerId, reqId
+  - fields: —
+  - errors: —
+- **donation_request_cancel** ← donation.js
+  - params: decision, offerId, reqId
+  - fields: —
+  - errors: —
+- **donation_request_create** ← donation.js
+  - params: decision, offerId, phone, reqId, sheetId
+  - fields: contact, error
+  - errors: —
+- **franchise_pay** ← dashboard.html, market-app.html, market-v2.html
+  - params: amount, tier, token
+  - fields: amount, code, error, stage, status, tier
+  - errors: 401, 451, completed
+- **hs_poll** ← market-about.html, market-admin.html, market-app-builder.html, market-app.html, market-business.html, market-businesses.html, market-consumer-index.html, market-embed.html, market-faq.html, market-franchise.html, market-golden-certificate.html, market-lava.html, market-magma.html, market-oms.html, market-packages.html, market-press.html, market-privacy.html, market-reseller.html, market-tycoon.html, market-vindex.html, market.html
+  - params: credential, id
+  - fields: error, token
+  - errors: —
+- **hs_put** ← market-login.html
+  - params: id, idToken, key, ok
+  - fields: error, status
+  - errors: ok
+- **link_business** ← admin.html, market-admin.html
+  - params: businessName, sheetId, targetEmail, token
+  - fields: code, error, rows
+  - errors: 401, 403, accepted, accepted_awaiting_guarantee, available, pending, submitted
+- **login** ← admin.html, builder.html, business.html, dashboard.html, market-admin.html, market-app.html, market-builder.html, market-business.html, market-v2.html, session-check.html
+  - params: email, hasToken, idToken, role, scope, token
+  - fields: email, error, items, role, token
+  - errors: 401, 403
+- **magma_directory** ← dashboard.html, market-app.html, market-v2.html
+  - params: token
+  - fields: businesses, code, error, totalBusinesses, viewedCount
+  - errors: 401
+- **magma_mark_viewed** ← dashboard.html, market-app.html, market-v2.html
+  - params: token
+  - fields: —
+  - errors: —
+- **mkt_core** ← market-builder.html
+  - params: cache, deploymentConfig, description, fields, files, id, manifestFileName, max, mid, name, orderValue, owner, properties, requests, sheetId, source, tier, timeZone, title, type, updateSpreadsheetProperties, versionNumber
+  - fields: code, entitled, error, message, scriptId, status, url, versionNumber
+  - errors: building, failed, ready
+- **mkt_handoff_new** ← market-v2.html
+  - params: appendChild, c, s
+  - fields: c
+  - errors: active
+- **mkt_handoff_use** ← market-v2.html
+  - params: app, b, c, sch
+  - fields: mid
+  - errors: —
+- **mkt_login** ← market-v2.html
+  - params: email, idToken, month, ok, period, s, token, vt
+  - fields: email, error, list, session, subs
+  - errors: active
+- **mkt_register** ← market-builder.html
+  - params: backendUrl, name
+  - fields: sec
+  - errors: building, failed, ready
+- **mkt_trial_reserve** ← market-builder.html
+  - params: description, files, id, manifestFileName, max, mid, name, orderValue, owner, sheetId, source, tier, title, type, versionNumber
+  - fields: entitled, error, scriptId, versionNumber
+  - errors: —
+- **mkt_unlock** ← market-builder.html
+  - params: code, home
+  - fields: code, status
+  - errors: locked, ok, paid
+- **month** ← dashboard.html, market-app.html, market-v2.html
+  - params: month, token
+  - fields: code, error, history
+  - errors: 401
+- **my_business_portal** ← business.html, dashboard.html, market-app.html, market-business.html, market-v2.html
+  - params: name, sheetId, ticker, token
+  - fields: barred, businesses, code, error, linked
+  - errors: 401, builder_scope
+- **my_notes** ← lavndr-bell.js, market-app.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: —
+- **my_progress** ← business.html, dashboard.html, market-app.html, market-business.html, market-v2.html
+  - params: name, sheetId, token
+  - fields: state
+  - errors: 401, builder_scope
+- **my_sub** ← market-v2.html
+  - params: active, activeCount, amount, availability, awaiting_otp, awaiting_review, category, country, endDate, items, marketComplete, ok, s, stage, tier, tierName
+  - fields: —
+  - errors: active
+- **my_subscriptions** ← builder.html, dashboard.html, index.html, market-app.html, market-builder.html, market-v2.html, market.html, session-check.html
+  - params: e, idToken, items, j, n, name, sheetId, t, token
+  - fields: email, error, items, token
+  - errors: 401
+- **note_to_admin** ← lavndr-bell.js, market-app.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: sent
+- **notes_read** ← lavndr-bell.js, market-app.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: —
+- **oracle_chat** ← dashboard.html, market-app.html, market-v2.html
+  - params: detail, h, lang, period, q, summary, t, token, x
+  - fields: detail
+  - errors: —
+- **oracle_report** ← dashboard.html, market-app.html, market-v2.html
+  - params: period, token
+  - fields: error, period
+  - errors: —
+- **ping** ← builder.html, market-builder.html
+  - params: account, appId, authuser, bank, bban, branch, cur, holder, iban, swift
+  - fields: builds, entitlements, error, rules, shareWith, sheetRequests, status
+  - errors: locked, ok
+- **plans** ← market-v2.html
+  - params: ACCOUNT_HOLDER, ACCOUNT_NUMBER, BANK_NAME, BBAN, BRANCH, CURRENCY, IBAN, SWIFT, available, remaining, s, status, tier
+  - fields: bank, tiers
+  - errors: active
+- **prepay_now** ← dashboard.html, market-app.html, market-v2.html
+  - params: amount, bank, country, tier, token
+  - fields: amount, bank, code, error, status, tier
+  - errors: 401, 451, already_active, awaiting_review, completed, waitlisted
+- **public_catalog** ← catalog.js
+  - params: data, maximumFractionDigits
+  - fields: —
+  - errors: —
+- **public_index** ← dashboard.html, index.html, market-app.html, market-v2.html, market-widget.js, market.html
+  - params: ar, asof, by, chg, dir, en, maximumFractionDigits, minimumFractionDigits, na, nav, note, open, path, title
+  - fields: index, timestamp
+  - errors: —
+- **recalc** ← market-builder.html
+  - params: b
+  - fields: businesses, index, message, orders, readable, status
+  - errors: locked, ok, paid, wait
+- **register_device** ← market-about.html, market-admin.html, market-app-builder.html, market-app.html, market-business.html, market-businesses.html, market-consumer-index.html, market-embed.html, market-faq.html, market-franchise.html, market-golden-certificate.html, market-lava.html, market-magma.html, market-oms.html, market-packages.html, market-press.html, market-privacy.html, market-reseller.html, market-tycoon.html, market-vindex.html, market.html
+  - params: fcmToken
+  - fields: clone, error, ok
+  - errors: 401
+- **reopen_business** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **request_cancel** ← dashboard.html, market-app.html
+  - params: confirm, country, scope, tier, token
+  - fields: accountDeleted, done, error, kind
+  - errors: —
+- **request_cash** ← business.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: 401, 403
+- **save_agreement_fields** ← agreement-form.js
+  - params: fields, sheetId
+  - fields: error
+  - errors: —
+- **save_agreement_sig** ← agreement-form.js
+  - params: data, key, sheetId
+  - fields: error
+  - errors: —
+- **save_progress** ← business.html, dashboard.html, market-app.html, market-business.html, market-v2.html
+  - params: keepalive, page, screen, state, token
+  - fields: —
+  - errors: builder_scope
+- **select_view_tier** ← dashboard.html, market-app.html, market-v2.html
+  - params: classList, country, tier, token, ts
+  - fields: error, ok
+  - errors: —
+- **send** ← store.html
+  - params: session, style
+  - fields: currency, error, item, localTotal, orderId, payInfo, qty, status, total
+  - errors: sent
+- **set_auto_accept** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error, rows
+  - errors: 401, 403, accepted_awaiting_guarantee, available
+- **set_business_category_link** ← admin.html, market-admin.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **set_my_auto_accept** ← business.html, market-business.html
+  - params: token
+  - fields: code, error
+  - errors: 401, 403
+- **sub_confirm** ← market-v2.html
+  - params: businesses, items, link, name, ok, otp, ref, s, sheetId, stage, status, ticker, tier, totalBusinesses, txnRef, viewed, viewedCount
+  - fields: email, error, list, session
+  - errors: —
+- **sub_start** ← market-v2.html
+  - params: amount, bank, c, s, stage, tier
+  - fields: c
+  - errors: active
+- **submit_agreement** ← business.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: 401, 403
+- **submit_agreement_form** ← agreement-form.js
+  - params: position, sheetId
+  - fields: error
+  - errors: —
+- **subscribe** ← dashboard.html, market-app.html, market-v2.html
+  - params: token
+  - fields: amount, category, code, error, message, status, tier
+  - errors: 401, 451, already_active, completed, waitlisted
+- **subscriber_capacity** ← admin.html, market-admin.html
+  - params: active, baseMax, max
+  - fields: rows
+  - errors: —
+- **subscription_prepay** ← dashboard.html, market-app.html, market-v2.html
+  - params: amount, country, tier, token
+  - fields: amount, code, error, stage, status, tier
+  - errors: 401, 451, already_active
+- **subscription_status** ← dashboard.html, market-app.html, market-v2.html, session-check.html
+  - params: country, tier, token
+  - fields: amount, availability, bank, marketComplete
+  - errors: —
+- **terms** ← dashboard.html, market-app.html, market-v2.html
+  - params: tier, token
+  - fields: code, error
+  - errors: 401
+- **unlock** ← builder.html, market-builder.html
+  - params: _new, account, appId, bank, bban, bizImage, code, currency, desc, holder, home, iban, imageUrl, items, kind, name, note, packLabel, packQty, pay, price, rate, slot
+  - fields: builds, code, error, message, note, status, url
+  - errors: building, failed, locked, ok, paid, ready, slow_down
+- **verify** ← store.html
+  - params: otp, session, style
+  - fields: currency, error, localTotal, orderId, payInfo, total
+  - errors: —
+- **verify_start** ← business.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: 401, 403
+- **verify_submit** ← business.html, market-business.html
+  - params: token
+  - fields: error
+  - errors: 401, 403
+- **verify_subscription** ← dashboard.html, market-app.html, market-v2.html
+  - params: country, tier, token
+  - fields: code, error
+  - errors: 401
+- **verify_uploaded** ← business.html, market-business.html
+  - params: —
+  - fields: error
+  - errors: 401, 403
+
+## المسارات والتنقل بين الصفحات
+
+- about.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/about.html, faq.html, franchise.html, insights/ar/index.html, lava.html, magma.html, oms.html, packages.html, privacy.html, reseller.html, tycoon.html | توجيهات: —
+- admin.html → روابط: — | توجيهات: dashboard.html
+- app-builder.html → روابط: about.html, app-builder.html, builder.html, businesses.html, consumer-index.html, faq.html, golden-certificate.html, packages.html | توجيهات: —
+- builder.html → روابط: index.html, market-builder.html | توجيهات: dashboard.html
+- business.html → روابط: dashboard.html | توجيهات: builder.html, dashboard.html
+- businesses.html → روابط: about.html, app-builder.html, business.html, businesses.html, consumer-index.html, embed.html, en/businesses.html, faq.html, franchise.html, golden-certificate.html, insights/ar/index.html, oms.html, packages.html, privacy.html, reseller.html | توجيهات: —
+- consumer-index.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/consumer-index.html, faq.html, insights/ar/index.html, oms.html, packages.html, privacy.html | توجيهات: —
+- dashboard.html → روابط: builder.html, business.html, market-builder.html | توجيهات: admin.html, builder.html, business.html
+- embed.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/consumer-index.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- faq.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/faq.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- franchise.html → روابط: about.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/franchise.html, faq.html, insights/ar/index.html, market-builder.html, packages.html, privacy.html | توجيهات: —
+- golden-certificate.html → روابط: about.html, app-builder.html, businesses.html, consumer-index.html, faq.html, golden-certificate.html, oms.html, packages.html | توجيهات: —
+- index.html → روابط: about.html, app-builder.html, builder.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/about.html, en/app-builder.html, en/businesses.html, en/golden-certificate.html, en/packages.html, faq.html, franchise.html, golden-certificate.html | توجيهات: dashboard.html
+- lava.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/lava.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- magma.html → روابط: about.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/magma.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- market-builder.html → روابط: builder.html, index.html | توجيهات: dashboard.html
+- market-v2.html → روابط: builder.html, business.html, market-builder.html | توجيهات: admin.html, builder.html, business.html
+- market.html → روابط: about.html, app-builder.html, builder.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/about.html, en/app-builder.html, en/businesses.html, en/golden-certificate.html, en/packages.html, faq.html, franchise.html, golden-certificate.html | توجيهات: —
+- oms.html → روابط: about.html, business.html, businesses.html, consumer-index.html, embed.html, en/oms.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- packages.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/packages.html, faq.html, franchise.html, insights/ar/index.html, lava.html, magma.html, oms.html, packages.html, privacy.html, reseller.html, tycoon.html | توجيهات: —
+- press.html → روابط: about.html, app-builder.html, businesses.html, consumer-index.html, embed.html, en/press.html, faq.html, golden-certificate.html, insights/ar/index.html, packages.html, press.html, privacy.html | توجيهات: —
+- privacy.html → روابط: en/privacy.html, index.html | توجيهات: —
+- reseller.html → روابط: about.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/reseller.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
+- tycoon.html → روابط: about.html, businesses.html, consumer-index.html, embed.html, en/tycoon.html, faq.html, insights/ar/index.html, market-builder.html, packages.html, privacy.html | توجيهات: —
+- vindex.html → روابط: about.html, businesses.html, consumer-index.html, dashboard.html, embed.html, en/vindex.html, faq.html, insights/ar/index.html, packages.html, privacy.html | توجيهات: —
