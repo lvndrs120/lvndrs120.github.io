@@ -1,0 +1,26 @@
+name: analyze-repo
+# يحلل كل ملفات المستودع ويحفظ تقريراً مفصلاً في reports/ (ملف repo-analysis.zip جاهز للتنزيل).
+# شغّله يدوياً: Actions ← analyze-repo ← Run workflow
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyze
+        run: python3 tools/analyze-repo.py . --out reports
+      - name: Zip
+        run: cd reports && rm -f repo-analysis.zip && zip -q repo-analysis.zip REPO-*.md REPO-ANALYSIS.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repo-analysis
+          path: reports/repo-analysis.zip
+      - name: Commit report
+        run: |
+          git config user.name "lavndr-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reports
+          git diff --cached --quiet || git commit -m "Update repo analysis report [skip ci]"
+          git push
