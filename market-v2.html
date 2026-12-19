@@ -929,7 +929,10 @@ var MKT = (function () {
       if (m.status === 'active') o.endDate = endStr(m); else { o.amount = priceOf(p, t); o.bank = bankOf(p); }
       return o;
     });
-    if (action === 'prepay_now' || action === 'subscribe' || action === 'subscription_prepay') return startSub(tok, body.tier);
+    if (action === 'terms') return api({ action: 'terms', s: tok, tier: q.get('tier') || '' });
+    if (action === 'accept_terms') return api({ action: 'accept_terms', s: tok, tier: body.tier || '' });
+    if (action === 'subscribe') return api({ action: 'subscribe', s: tok, tier: body.tier, country: body.country || '' });
+    if (action === 'prepay_now' || action === 'subscription_prepay') return startSub(tok, body.tier);
     if (action === 'verify_subscription') return api({ action: 'sub_confirm', s: tok, tier: body.tier, otp: body.otp, ref: body.txnRef }).then(function (r) { return r.error ? r : { status: 'awaiting_review', stage: 'awaiting_review' }; });
     if (action === 'magma_directory') return api({ action: 'directory', s: tok }).then(function (r) {
       if (r.error) return r; var l = r.list || [];
