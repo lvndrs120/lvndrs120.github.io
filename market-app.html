@@ -2121,7 +2121,7 @@ async function handleCredentialResponse(response) {
     }
     // حساب جديد = حالة جديدة: لا يرث اشتراكات/مقاعد/بزنسات الحساب السابق في هذه الصفحة
     invalidateSubs(); builderHub = null; builderHubEmail = '';
-    ['mkv2_role','mkv2_tier','mkv2_space','mkv2_view','mkv2_gate_pending','mkv2_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
+    ['mkv2_role','mkv2_tier','mkv2_space','mkv2_view','mkv2_gate_pending','mkv2_sub_intent','mkv2_account_type'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = data.token;
     USER_EMAIL = data.email;
     sessionStorage.setItem('mkv2_token', AUTH_TOKEN);
@@ -2164,11 +2164,11 @@ async function loadData(isRetry) {
     const res = await fetch(WORKER_URL + '?action=data&token=' + encodeURIComponent(AUTH_TOKEN));
     let data = await res.json();
     // ✅ من يريد الاشتراك (ضغط «اشترك» أو فتح بوابة الاشتراك) يبقى هنا للاشتراك ولا يُحوَّل إلى البناء
-    const subIntent = true || (function () { try { return !!sessionStorage.getItem('mkv2_gate_pending') || (Date.now() - (Number(sessionStorage.getItem('mkv2_sub_intent')) || 0) < 1800000); } catch (e) { return false; } })();
+    const subIntent = (function () { try { return !!sessionStorage.getItem('mkv2_gate_pending') || (Date.now() - (Number(sessionStorage.getItem('mkv2_sub_intent')) || 0) < 1800000); } catch (e) { return false; } })();
     // ✅ إصلاح جوهري: التوكن غير الصالح (منتهي/مزوّر) ما بيرجّعش لبوابة دخول إجبارية
     // تاني — يرجع لوضع التصفح التجريبي زي أي زائر مجهول (نفس فلسفة clearSessionAndReset)
     // حساب مسجَّل دخوله لكنه غير مشترك: لا داشبورد له — مكانه واجهة بناء التطبيقات فقط
-    if (data.error === 'builder_scope') { if (!subIntent) { location.replace(MKP.app); return; } data = { code: 402, role: 'visitor' }; }
+    if (data.error === 'builder_scope') { if (!subIntent) { try { sessionStorage.setItem('mkv2_account_type', 'visitor'); } catch (e) {} location.replace(MKP.home + '?home=1'); return; } data = { code: 402, role: 'visitor' }; }
     if (data.code === 401) {
       // جلسة صادرة قبل لحظات ثم رُفضت: نعيد المحاولة مرة واحدة قبل إنهائها
       let fresh = false; try { fresh = Date.now() - (Number(sessionStorage.getItem('mkv2_fresh_login')) || 0) < 20000; } catch (e) {}
@@ -2182,7 +2182,8 @@ async function loadData(isRetry) {
     if (data.code === 402) {
       // غير مشترك مسجّل دخوله: لا يرى الداشبورد ولا بياناته التجريبية — مكانه الوحيد واجهة بناء التطبيقات
       // (الزائر غير المسجّل يبقى يتصفح التجربة كما كان؛ هذا خاص بمن سجّل دخولًا فعليًا)
-      if (data.role !== 'movement' && !subIntent) { location.replace(MKP.app); return; }
+      if (data.role !== 'movement' && !subIntent) { try { sessionStorage.setItem('mkv2_account_type', 'visitor'); } catch (e) {} location.replace(MKP.home + '?home=1'); return; }
+      try { sessionStorage.setItem('mkv2_account_type', data.role === 'movement' ? 'subscriber' : 'visitor'); } catch (e) {}
       currentRole = (data.role === 'movement') ? 'movement' : 'visitor';
       globalData = demoData();
       document.getElementById('loadingWrap').style.display = 'none';
@@ -2214,6 +2215,7 @@ async function loadData(isRetry) {
     if (data.error) throw new Error(data.error);
     try { const pr = sessionStorage.getItem('mkv2_role'); if (pr !== null && pr !== (data.role || '')) invalidateSubs(); sessionStorage.setItem('mkv2_role', data.role || ''); } catch (e) {}
     currentRole = data.role || null;
+    try { sessionStorage.setItem('mkv2_account_type', currentRole === 'admin' ? 'admin' : (currentRole === 'participant' ? 'participant' : (currentRole === 'visitor' ? 'visitor' : 'subscriber'))); } catch (e) {}
     globalData = data;
     renderAll(data);
     updateTabVisibility();
