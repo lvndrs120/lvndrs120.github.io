@@ -377,6 +377,11 @@ async function boot() {
     if (d.code === 401) { clearSessionAndReset(d.error); return; }
     if (d.error) { showGateError(d.error); return; }
   } catch (e) { showGateError('تعذّر الاتصال بالخادم: ' + e.message); return; }
+  // تثبيت نوع الحساب بعد أن تحقّق الخادم من صلاحية الأدمن فعلياً.
+  try {
+    sessionStorage.setItem('lavndr_role', 'admin');
+    sessionStorage.setItem('lavndr_account_type', 'admin');
+  } catch (_) {}
   document.getElementById('loginOverlay').style.display = 'none';
   document.getElementById('mainWrap').style.display = 'block';
   document.getElementById('adminEmailLabel').textContent = USER_EMAIL;
