@@ -337,31 +337,35 @@ async function handleCredentialResponse(response) {
     const res = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'login', idToken: response.credential })
+      body: JSON.stringify({ action: 'login', idToken: response.credential, surface: 'main' })
     });
     const data = await res.json();
     if (data.error || !data.token) {
-      document.getElementById('loginMsg').textContent = 'غير مصرح لهذا الحساب بلوحة الأدمن';
+      document.getElementById('loginMsg').textContent = 'فشل تسجيل الدخول — حاول مرة أخرى';
       document.getElementById('gsiButtonWrap').style.display = 'block';
       return;
     }
-    // ✅ حماية: غير الأدمن لا يُحفظ له توكن ولا يرى اللوحة إطلاقاً (التحقق الحقيقي في الخادم أيضاً)
-    if (data.role !== 'admin') {
-      // حساب صالح لكنه ليس أدمن: نحفظ جلسته ونوجّهه لمكانه المسموح (الداشبورد)
-      sessionStorage.setItem('lavndr_token', data.token); sessionStorage.setItem('lavndr_email', data.email);
-      redirectToDashboard('هذه اللوحة للأدمن فقط — تم تحويلك إلى الداشبورد');
+    const destination = String(data.destination || '');
+    if (['index.html', 'dashboard.html', 'admin.html'].indexOf(destination) < 0) {
+      document.getElementById('loginMsg').textContent = 'تعذّر تحديد وجهة حسابك من الخادم. أعد المحاولة.';
+      document.getElementById('gsiButtonWrap').style.display = 'block';
       return;
     }
-    AUTH_TOKEN = data.token; USER_EMAIL = data.email;
+    AUTH_TOKEN = data.token;
+    USER_EMAIL = data.email;
     sessionStorage.setItem('lavndr_token', AUTH_TOKEN);
     sessionStorage.setItem('lavndr_email', USER_EMAIL);
+    // حتى من صفحة الأدمن، وجهة كل حساب يحددها الخادم وفق دوره واشتراكه.
+    if (destination !== 'admin.html') {
+      location.replace(destination);
+      return;
+    }
     boot();
   } catch(e) {
     document.getElementById('loginMsg').textContent = 'فشل الاتصال — حاول مرة أخرى';
     document.getElementById('gsiButtonWrap').style.display = 'block';
   }
 }
-
 async function boot() {
   // الواجهة تبقى مخفية حتى يتأكد الخادم أن هذا الحساب أدمن فعلاً
   document.getElementById('mainWrap').style.display = 'none';
