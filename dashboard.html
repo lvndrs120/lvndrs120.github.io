@@ -1578,6 +1578,11 @@ async function checkBuilderMode(force) {
     const j = await getMySubs();
     const act = ((j && j.items) || []).filter(i => i.stage === 'active').map(i => i.tier);
     _actTiers = act;
+    // Refresh Magma navigation after asynchronous subscription lookup completes.
+    const magmaNav = document.getElementById('navMagmaBtn');
+    const canSeeMagma = currentRole === 'admin' || currentRole === 'magma' || act.indexOf('magma') !== -1;
+    if (magmaNav) magmaNav.style.display = canSeeMagma ? '' : 'none';
+    if (act.indexOf('magma') !== -1 && currentRole !== 'admin' && currentRole !== 'magma' && !document.body.classList.contains('p1-mode')) loadMagmaDirectory();
     const hasP2 = act.some(t => PATH2_TIERS.indexOf(t) !== -1);
     const hasDataOnly = act.some(t => DATA_ONLY_TIERS.indexOf(t) !== -1) || currentRole === 'admin' || currentRole === 'participant';
     let pref = ''; try { pref = sessionStorage.getItem('lavndr_view') || ''; } catch (e) {}
@@ -1704,7 +1709,7 @@ function updateTabVisibility() {
   } catch (e) {}
   // ✅ جديد: تبويب "الدليل" (دليل ماقما) حصري لمشتركي باقة ماقما بس
   const magmaBtn = document.getElementById('navMagmaBtn');
-  const canSeeMagma = currentRole === 'admin';   // غيره يدخل ماقما من صفحتها الداخلية فقط // الأدمن للمراجعة والاختبار (الخادم يسمح له أصلاً)
+  const canSeeMagma = currentRole === 'admin' || currentRole === 'magma' || _actTiers.indexOf('magma') !== -1; // الأدمن أو صاحب دور/اشتراك ماقما
   magmaBtn.style.display = canSeeMagma ? '' : 'none';
   if (canSeeMagma && !document.body.classList.contains('p1-mode')) loadMagmaDirectory();
   if (!canSeeMagma && !document.body.classList.contains('p1-mode') && document.getElementById('screenMagma').classList.contains('active')) {
