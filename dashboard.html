@@ -1813,18 +1813,22 @@ async function handleCredentialResponse(response) {
   try {
     const res = await fetch(WORKER_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // ✅ يتفادى CORS preflight زيادة عن الحاجة
-      body: JSON.stringify({ action: 'login', idToken: response.credential })
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'login', idToken: response.credential, surface: 'main' })
     });
     const data = await res.json();
-    // ✅ أي حساب Google حقيقي بينجح دلوقتي (حتى لو مش مشارك/مشترك بعد) — تسجيل الدخول
-    // ما بيرفضش حد، الفلترة بتحصل بعدين حسب الدور لما نطلب البيانات
     if (data.error || !data.token) {
       document.getElementById('loginMsg').textContent = 'فشل تسجيل الدخول — حاول مرة أخرى';
       document.getElementById('gsiButtonWrap').style.display = 'block';
       return;
     }
-    // حساب جديد = حالة جديدة: لا يرث اشتراكات/مقاعد/بزنسات الحساب السابق في هذه الصفحة
+    const destination = String(data.destination || '');
+    if (['index.html', 'dashboard.html', 'admin.html'].indexOf(destination) < 0) {
+      document.getElementById('loginMsg').textContent = 'تعذّر تحديد وجهة حسابك من الخادم. أعد المحاولة.';
+      document.getElementById('gsiButtonWrap').style.display = 'block';
+      return;
+    }
+    // لا نسمح لحالة الحساب السابق بالتأثير على الحساب الذي سجّل الدخول الآن.
     invalidateSubs(); builderHub = null; builderHubEmail = '';
     ['lavndr_role','lavndr_tier','lavndr_space','lavndr_view','lavndr_gate_pending','lavndr_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = data.token;
@@ -1833,13 +1837,17 @@ async function handleCredentialResponse(response) {
     sessionStorage.setItem('lavndr_email', USER_EMAIL);
     try { sessionStorage.setItem('lavndr_login_chooser', '1'); } catch (e) {}
     try { sessionStorage.setItem('lavndr_fresh_login', String(Date.now())); } catch (e) {}
+    // وجهة الدخول مصدرها قرار الخادم بعد فحص الدور والاشتراك.
+    if (destination !== 'dashboard.html') {
+      location.replace(destination);
+      return;
+    }
     boot();
   } catch(e) {
     document.getElementById('loginMsg').textContent = 'فشل الاتصال — حاول مرة أخرى';
     document.getElementById('gsiButtonWrap').style.display = 'block';
   }
 }
-
 function showLoginUI(message) {
   document.getElementById('loginMsg').textContent = message || 'سجّل دخولك بحساب Google للمتابعة';
   document.getElementById('gsiButtonWrap').style.display = 'block';
