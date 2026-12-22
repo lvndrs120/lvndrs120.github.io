@@ -1824,20 +1824,9 @@ async function handleCredentialResponse(response) {
       document.getElementById('gsiButtonWrap').style.display = 'block';
       return;
     }
-    // الأدمن لا يحتاج اشتراكاً: بعد نجاح تسجيل الدخول يذهب مباشرة إلى لوحة الإدارة.
-    if (data.role === 'admin') {
-      AUTH_TOKEN = data.token; USER_EMAIL = data.email;
-      sessionStorage.setItem('lavndr_token', AUTH_TOKEN);
-      sessionStorage.setItem('lavndr_email', USER_EMAIL);
-      sessionStorage.setItem('lavndr_role', 'admin');
-      sessionStorage.setItem('lavndr_account_type', 'admin');
-      try { sessionStorage.removeItem('lavndr_stay_dash'); } catch (e) {}
-      location.replace('admin.html');
-      return;
-    }
     // حساب جديد = حالة جديدة: لا يرث اشتراكات/مقاعد/بزنسات الحساب السابق في هذه الصفحة
     invalidateSubs(); builderHub = null; builderHubEmail = '';
-    ['lavndr_role','lavndr_tier','lavndr_space','lavndr_view','lavndr_gate_pending','lavndr_sub_intent','lavndr_account_type'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
+    ['lavndr_role','lavndr_tier','lavndr_space','lavndr_view','lavndr_gate_pending','lavndr_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = data.token;
     USER_EMAIL = data.email;
     sessionStorage.setItem('lavndr_token', AUTH_TOKEN);
@@ -1884,7 +1873,7 @@ async function loadData(isRetry) {
     // ✅ إصلاح جوهري: التوكن غير الصالح (منتهي/مزوّر) ما بيرجّعش لبوابة دخول إجبارية
     // تاني — يرجع لوضع التصفح التجريبي زي أي زائر مجهول (نفس فلسفة clearSessionAndReset)
     // حساب مسجَّل دخوله لكنه غير مشترك: لا داشبورد له — مكانه واجهة بناء التطبيقات فقط
-    if (data.error === 'builder_scope') { if (!subIntent) { try { sessionStorage.setItem('lavndr_account_type', 'visitor'); } catch (e) {} location.replace('index.html?home=1'); return; } data = { code: 402, role: 'visitor' }; }
+    if (data.error === 'builder_scope') { if (!subIntent) { location.replace('builder.html'); return; } data = { code: 402, role: 'visitor' }; }
     if (data.code === 401) {
       // جلسة صادرة قبل لحظات ثم رُفضت: نعيد المحاولة مرة واحدة قبل إنهائها
       let fresh = false; try { fresh = Date.now() - (Number(sessionStorage.getItem('lavndr_fresh_login')) || 0) < 20000; } catch (e) {}
@@ -1898,8 +1887,7 @@ async function loadData(isRetry) {
     if (data.code === 402) {
       // غير مشترك مسجّل دخوله: لا يرى الداشبورد ولا بياناته التجريبية — مكانه الوحيد واجهة بناء التطبيقات
       // (الزائر غير المسجّل يبقى يتصفح التجربة كما كان؛ هذا خاص بمن سجّل دخولًا فعليًا)
-      if (data.role !== 'movement' && !subIntent) { try { sessionStorage.setItem('lavndr_account_type', 'visitor'); } catch (e) {} location.replace('index.html?home=1'); return; }
-      try { sessionStorage.setItem('lavndr_account_type', data.role === 'movement' ? 'subscriber' : 'visitor'); } catch (e) {}
+      if (data.role !== 'movement' && !subIntent) { location.replace('builder.html'); return; }
       currentRole = (data.role === 'movement') ? 'movement' : 'visitor';
       globalData = demoData();
       document.getElementById('loadingWrap').style.display = 'none';
@@ -1931,7 +1919,6 @@ async function loadData(isRetry) {
     if (data.error) throw new Error(data.error);
     try { const pr = sessionStorage.getItem('lavndr_role'); if (pr !== null && pr !== (data.role || '')) invalidateSubs(); sessionStorage.setItem('lavndr_role', data.role || ''); } catch (e) {}
     currentRole = data.role || null;
-    try { sessionStorage.setItem('lavndr_account_type', currentRole === 'admin' ? 'admin' : (currentRole === 'participant' ? 'participant' : (currentRole === 'visitor' ? 'visitor' : 'subscriber'))); } catch (e) {}
     globalData = data;
     renderAll(data);
     updateTabVisibility();
@@ -1940,21 +1927,6 @@ async function loadData(isRetry) {
     document.getElementById('mainWrap').style.display = 'block';
     maybeShowSubscriptionChooser();
   } catch(e) {
-    // الأدمن المصرّح له من لوحة الإدارة يستطيع فتح واجهة الداشبورد حتى لو
-    // تعذّر جلب لقطة المؤشر؛ بيانات اللقطة ليست شرطاً لصلاحية الأدمن أو لفتح الواجهة.
-    let verifiedAdmin = false;
-    try { verifiedAdmin = sessionStorage.getItem('lavndr_account_type') === 'admin' && sessionStorage.getItem('lavndr_role') === 'admin'; } catch (_) {}
-    if (verifiedAdmin && /index snapshot unavailable/i.test(String(e && e.message || e))) {
-      currentRole = 'admin';
-      globalData = demoData();
-      renderAll(globalData);
-      updateTabVisibility();
-      renderDemoBanner();
-      document.getElementById('loadingWrap').style.display = 'none';
-      document.getElementById('mainWrap').style.display = 'block';
-      loadPublicIndex();
-      return;
-    }
     // ✅ إصلاح: فشل الاتصال (مثلاً السيرفر واقع أو مفيش إنترنت) بعد ما كان المستخدم
     // شايف بيانات حقيقية أو تجريبية، ما بيمسحش الداشبورد بالكامل برسالة خطأ حمراء
     // فاضية — لو عندنا بيانات سابقة (globalData) نسيبها زي ما هي ونبلّغه بس بإشعار
