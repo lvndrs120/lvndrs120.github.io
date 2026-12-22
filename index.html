@@ -317,13 +317,7 @@ if (window.LavCatalog) { LavCatalog.apply(GATE_OFFERS); enFix(); LavCatalog.refr
 const view = document.getElementById('view');
 
 // جلسة قائمة في نفس التبويب → ادخل الداشبورد مباشرة (يستعيد مكانك الأخير)
-try {
-  if (sessionStorage.getItem('lavndr_token') && sessionStorage.getItem('lavndr_email') && !/home=1/.test(location.search)) {
-    var accountType = sessionStorage.getItem('lavndr_account_type') || '';
-    if (accountType === 'admin' || sessionStorage.getItem('lavndr_role') === 'admin') location.replace('admin.html');
-    else if (accountType !== 'visitor') location.replace('dashboard.html');
-  }
-} catch (e) {}
+try { if (sessionStorage.getItem('lavndr_token') && sessionStorage.getItem('lavndr_email') && !/home=1/.test(location.search)) location.replace('dashboard.html'); } catch (e) {}
 
 function priceFrom(o) {
   const vs = o.variants.map(v => parseFloat(String(v.price).replace(/,/g, ''))).filter(n => !isNaN(n));
@@ -499,10 +493,10 @@ function updateAcctBtn() {
   var tok = g('lavndr_token'), btok = g('appb_token'), b = document.getElementById('btnLogin'), sb = document.getElementById('btnSubs'), gb = document.querySelector('.login.guest');
   if (!b) return;
   var en = (typeof LANG !== 'undefined' && LANG === 'en');
-  if (!tok) { b.textContent = en ? 'Sign in' : 'تسجيل الدخول'; b.onclick = goLogin; if (sb) sb.style.display = 'none'; if (gb) gb.style.display = ''; return; }
+  if (!tok && !btok) { b.textContent = en ? 'Sign in' : 'تسجيل الدخول'; b.onclick = goLogin; if (sb) sb.style.display = 'none'; if (gb) gb.style.display = ''; return; }
   if (gb) gb.style.display = 'none';
   var where = g('lavndr_where');
-  // لا تُستنتج وجهة حساب المنصة من جلسة أداة البناء المنفصلة (appb_token).
+  if (!tok && btok && where !== 'market-builder.html') where = 'builder.html';
   var M = { 'builder.html': ['واجهة بناء التطبيق', 'App builder'], 'market-builder.html': ['واجهة بناء السوق', 'Market builder'], 'business.html': ['بوابة بزنسك', 'My business'], 'dashboard.html': ['واجهتي', 'My dashboard'] };
   var m = M[where] || M['dashboard.html'], target = M[where] ? where : 'dashboard.html';
   b.textContent = en ? m[1] : m[0];
