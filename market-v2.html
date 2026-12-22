@@ -934,11 +934,8 @@ var MKT = (function () {
     if (action === 'subscribe') return api({ action: 'subscribe', s: tok, tier: body.tier, country: body.country || '' });
     if (action === 'prepay_now' || action === 'subscription_prepay') return startSub(tok, body.tier);
     if (action === 'verify_subscription') return api({ action: 'sub_confirm', s: tok, tier: body.tier, otp: body.otp, ref: body.txnRef }).then(function (r) { return r.error ? r : { status: 'awaiting_review', stage: 'awaiting_review' }; });
-    if (action === 'magma_directory') return api({ action: 'directory', s: tok }).then(function (r) {
-      if (r.error) return r; var l = r.list || [];
-      return { businesses: l.map(function (x) { return { sheetId: x.name, name: x.name, ticker: '', link: x.link, viewed: false }; }), totalBusinesses: l.length, viewedCount: 0 };
-    });
-    if (action === 'magma_mark_viewed') return Promise.resolve({ ok: true });
+    if (action === 'magma_directory') return api({ action: 'magma_directory', s: tok });
+    if (action === 'magma_mark_viewed') return api({ action: 'magma_mark_viewed', s: tok, sheetId: body && body.sheetId || '' });
     if (action === 'builder_hub') return Promise.resolve({ items: [] });
     return Promise.resolve({ error: 'غير متاح في هذا المؤشر' });
   }
@@ -1759,6 +1756,11 @@ async function checkBuilderMode(force) {
     const j = await getMySubs();
     const act = ((j && j.items) || []).filter(i => i.stage === 'active').map(i => i.tier);
     _actTiers = act;
+    // Refresh the Magma tab after asynchronous subscription lookup completes.
+    const magmaNav = document.getElementById('navMagmaBtn');
+    const canSeeMagma = currentRole === 'admin' || currentRole === 'magma' || act.indexOf('magma') !== -1;
+    if (magmaNav) magmaNav.style.display = canSeeMagma ? '' : 'none';
+    if (act.indexOf('magma') !== -1 && currentRole !== 'admin' && currentRole !== 'magma' && !document.body.classList.contains('p1-mode')) loadMagmaDirectory();
     const hasP2 = act.some(t => PATH2_TIERS.indexOf(t) !== -1);
     const hasDataOnly = act.some(t => DATA_ONLY_TIERS.indexOf(t) !== -1) || currentRole === 'admin' || currentRole === 'participant';
     let pref = ''; try { pref = sessionStorage.getItem('mkv2_view') || ''; } catch (e) {}
@@ -1885,7 +1887,7 @@ function updateTabVisibility() {
   } catch (e) {}
   // ✅ جديد: تبويب "الدليل" (دليل ماقما) حصري لمشتركي باقة ماقما بس
   const magmaBtn = document.getElementById('navMagmaBtn');
-  const canSeeMagma = currentRole === 'admin';   // غيره يدخل ماقما من صفحتها الداخلية فقط // الأدمن للمراجعة والاختبار (الخادم يسمح له أصلاً)
+  const canSeeMagma = currentRole === 'admin' || currentRole === 'magma' || _actTiers.indexOf('magma') !== -1; // الأدمن أو صاحب دور/اشتراك ماقما
   magmaBtn.style.display = canSeeMagma ? '' : 'none';
   if (canSeeMagma && !document.body.classList.contains('p1-mode')) loadMagmaDirectory();
   if (!canSeeMagma && !document.body.classList.contains('p1-mode') && document.getElementById('screenMagma').classList.contains('active')) {
@@ -3482,15 +3484,21 @@ document.addEventListener('DOMContentLoaded', function() {
 // ✅ يسجّل الاطلاع (مرة واحدة تكفي) ثم يفتح رابط البزنس في تبويب جديد
 async function openMagmaBusiness(sheetId, link) {
   if (_demoKind === 'magma') { showNotif('معاينة — روابط البزنسات الفعلية متاحة للمشتركين'); return; }
+  if (!/^https?:\\/\\/[^\\s]+$/i.test(String(link || ''))) { showNotif('رابط النشاط غير صالح'); return; }
   window.open(link, '_blank', 'noopener,noreferrer');
   try {
-    await fetch(WORKER_URL, {
+    const res = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'magma_mark_viewed', sheetId, token: AUTH_TOKEN })
     });
-    loadMagmaDirectory(); // يحدّث العداد والتشيك فورًا
-  } catch(e) { /* فشل تسجيل الاطلاع مش مبرر نمنع فتح الرابط أصلاً — تم بالفعل فوق */ }
+    const result = await res.json();
+    if (!res.ok || !result || result.error || result.ok !== true || result.viewed !== true) {
+      showNotif('تعذّر تسجيل الاطلاع — ' + ((result && result.error) || 'حاول مجدداً'));
+      return;
+    }
+    await loadMagmaDirectory(); // تأكيد تحديث العداد وحالة الاطلاع من الخادم
+  } catch(e) { showNotif('فُتح رابط النشاط، لكن تعذّر تأكيد تسجيل الاطلاع'); }
 }
 
 // ── Navigation ──
