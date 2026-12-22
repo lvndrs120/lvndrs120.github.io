@@ -3656,7 +3656,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // ✅ يسجّل الاطلاع (مرة واحدة تكفي) ثم يفتح رابط البزنس في تبويب جديد
 async function openMagmaBusiness(sheetId, link) {
   if (_demoKind === 'magma') { showNotif('معاينة — روابط البزنسات الفعلية متاحة للمشتركين'); return; }
-  if (!/^https?:\\/\\/[^\\s]+$/i.test(String(link || ''))) { showNotif('رابط النشاط غير صالح'); return; }
+  if (!/^https?:\/\/[^\s]+$/i.test(String(link || ''))) { showNotif('رابط النشاط غير صالح'); return; }
   window.open(link, '_blank', 'noopener,noreferrer');
   try {
     const res = await fetch(WORKER_URL, {
