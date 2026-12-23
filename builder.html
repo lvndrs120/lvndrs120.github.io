@@ -463,9 +463,16 @@ async function sendSheet(){
   }catch(err){$('shBtn').disabled=false;showMsg('m5',err.message||'تعذّر الإرسال','err')}
 }
 async function unlock(){
-  const b=S.cur;$('unlBtn').disabled=true;showMsg('m4','جاري الفتح…','info');
+  const b=S.cur;$('unlBtn').disabled=true;showMsg('m4','جاري التحقق من أهلية النشر…','info');
   const j=await api('appb_unlock',{appId:b.appId},true);
-  if(j.error){$('unlBtn').disabled=false;showMsg('m4',j.message||j.error,'err');return}
+  if(j.error){
+    $('unlBtn').disabled=false;
+    if(j.error==='ACTIVE_PAID_MEMBERSHIP_REQUIRED'){
+      const target=j.redirectUrl==='https://lvndrs120.github.io/#p/movement'?j.redirectUrl:'https://lvndrs120.github.io/#p/movement';
+      showHtml('m4',esc(j.message||'فتح النسخة القابلة للنشر يتطلب اشتراكاً مدفوعاً في مسار البناء.')+'<a class="btn" href="'+esc(target)+'">عرض باقات الاشتراك</a>','info');
+    }else showMsg('m4',j.message||j.error,'err');
+    return;
+  }
   try{const r=await jsonp(b.backendUrl,{action:'unlock',code:j.code},15000);if(!(r&&r.status==='paid'))throw new Error((r&&r.error)||'فشل')}
   catch(err){$('unlBtn').disabled=false;showMsg('m4','تم الدفع لكن تعذّر فتح الخلفية: '+(err.message==='load'||err.message==='timeout'?'فعّل الخلفية أولاً ثم أعد المحاولة':err.message),'err');return}
   const j2=await api('appb_my_builds');if(j2.builds){S.builds=j2.builds;S.cur=S.builds.find(x=>x.appId===b.appId)||b}
