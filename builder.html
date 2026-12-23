@@ -465,11 +465,17 @@ async function sendSheet(){
 async function unlock(){
   const b=S.cur;$('unlBtn').disabled=true;showMsg('m4','جاري التحقق من أهلية النشر…','info');
   const j=await api('appb_unlock',{appId:b.appId},true);
-  if(j.error){
+  const membershipRequired=!!(j&&(
+    j.error==='ACTIVE_PAID_MEMBERSHIP_REQUIRED'||
+    Number(j.code)===403||
+    /اشتراكاً مدفوعاً في مسار البناء|فتح النسخة القابلة للنشر يتطلب اشتراك/i.test(String(j.message||j.error||''))
+  ));
+  if(j.error||membershipRequired){
     $('unlBtn').disabled=false;
-    if(j.error==='ACTIVE_PAID_MEMBERSHIP_REQUIRED'){
-      const target=j.redirectUrl==='https://lvndrs120.github.io/#p/movement'?j.redirectUrl:'https://lvndrs120.github.io/#p/movement';
-      showHtml('m4',esc(j.message||'فتح النسخة القابلة للنشر يتطلب اشتراكاً مدفوعاً في مسار البناء.')+'<a class="btn" href="'+esc(target)+'">عرض باقات الاشتراك</a>','info');
+    if(membershipRequired){
+      const target='https://lvndrs120.github.io/#p/movement';
+      const message=esc(j.message||'فتح النسخة القابلة للنشر يتطلب اشتراكاً مدفوعاً في مسار البناء. اختر الباقة المناسبة لتفعيل النشر.');
+      showHtml('m4',message+'<a class="btn" style="display:flex;visibility:visible;opacity:1" href="'+target+'">عرض باقات الاشتراك</a>','info');
     }else showMsg('m4',j.message||j.error,'err');
     return;
   }
