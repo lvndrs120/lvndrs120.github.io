@@ -139,14 +139,37 @@ function gAuth(){
     var seen=false;try{seen=localStorage.getItem('lvn_g_ok')===EMAIL&&!!EMAIL}catch(e){}gClient.requestAccessToken({prompt:seen?'':'consent'});
   });
 }
+function googleApiErrorText(e){
+  if(!e)return 'تعذّر الاتصال بخدمة جوجل.';
+  if(e.googleApi){
+    const names={drive:'Google Drive API',sheets:'Google Sheets API',script:'Google Apps Script API',unknown:'Google API'};
+    let msg='';
+    if(e.reason==='accessNotConfigured'||e.reason==='SERVICE_DISABLED'){
+      msg='خدمة '+(names[e.googleApi]||names.unknown)+' غير مفعّلة في مشروع Google المرتبط بالموافقة.';
+    }else if(e.reason==='insufficientPermissions'||e.reason==='insufficient_scope'){
+      msg='حساب جوجل لم يمنح الصلاحية المطلوبة لخدمة '+(names[e.googleApi]||names.unknown)+'. أعد الموافقة على الصلاحيات المطلوبة.';
+    }else{
+      msg='فشل طلب '+(names[e.googleApi]||names.unknown)+' (HTTP '+(e.status||'؟')+').';
+    }
+    if(e.detail)msg+=' التفاصيل: '+String(e.detail).slice(0,360);
+    if(e.reason)msg+=' [السبب: '+String(e.reason).slice(0,100)+']';
+    return msg;
+  }
+  return e.message||'تعذّر الاتصال بخدمة جوجل.';
+}
 async function gf(url,opt,retried){
   const t=await gAuth();opt=Object.assign({},opt||{});opt.headers=Object.assign({},opt.headers||{},{Authorization:'Bearer '+t});
   const r=await fetch(url,opt);let j={};try{j=await r.json()}catch(e){}
   if(r.status===401&&!retried){gTok='';gExp=0;try{sessionStorage.removeItem('lvn_gt')}catch(e){}return gf(url,opt,true)}
   if(!r.ok){
-    const m=(j.error&&j.error.message)||('خطأ '+r.status);
-    if(/Apps Script API|has not enabled|not been used in project|accessNotConfigured/i.test(m)){const e=new Error('apiOff');e.apiOff=true;e.detail=m;throw e}
-    const e=new Error(m);e.status=r.status;throw e;
+    const host=(()=>{try{return new URL(url).hostname}catch(e){return ''}})();
+    const api=host==='drive.googleapis.com'?'drive':host==='sheets.googleapis.com'?'sheets':host==='script.googleapis.com'?'script':'unknown';
+    const er=j&&j.error||{},detail=String(er.message||j.message||('HTTP '+r.status));
+    const reason=String((er.errors&&er.errors[0]&&er.errors[0].reason)||er.status||'');
+    const e=new Error(detail);e.status=r.status;e.googleApi=api;e.reason=reason;e.detail=detail;
+    // سجل تشخيصي محلي: لا نسجل عنوان الطلب أو رموز OAuth أو محتوى المستخدم.
+    try{console.error('[LAVNDR Google API error]',{api:api,status:r.status,reason:reason,message:detail.slice(0,500)})}catch(x){}
+    throw e;
   }
   return j;
 }
@@ -197,7 +220,7 @@ async function renderHome(){
 async function loadMarkets(){
   showMsg('m0','جاري الاتصال… (قد تظهر نافذة موافقة من جوجل)','info');
   try{S.markets=await listMarkets();S.listed=true;saveCount();renderHome();showMsg('m0','تم التحديث: '+S.markets.length+' مؤشر في حسابك','info')}
-  catch(e){showMsg('m0',(e.apiOff?'فعّل Apps Script API من script.google.com/home/usersettings ثم أعد المحاولة':(e.message||'تعذّر الاتصال')))}
+  catch(e){showMsg('m0',googleApiErrorText(e))}
 }
 function drawHome(h){
   h+='<div class="card"><b>مؤشراتك الآن: '+S.markets.length+' من '+S.allowed+'</b>';
@@ -318,7 +341,7 @@ async function runCreate(){
     S.newAcc='';S.pend=null;S.markets=await listMarkets();S.listed=true;saveCount();
     const i=S.markets.findIndex(x=>x.sheetId===sheetId);openMarket(i<0?0:i);
   }catch(e){
-    const msg=e.apiOff?'فعّل Apps Script API من إعدادات حسابك: script.google.com/home/usersettings ثم اضغط «إعادة المحاولة» (لن يُنشأ شيت جديد).':(e.message||'فشل غير متوقع');
+    const msg=googleApiErrorText(e);
     stepsUI(n,'fail',msg,true);
   }
 }
@@ -350,7 +373,7 @@ async function updateBackend(){
     const v=await gf('https://script.googleapis.com/v1/projects/'+sid+'/versions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:'update '+new Date().toISOString()})});
     await gf('https://script.googleapis.com/v1/projects/'+sid+'/deployments/'+m.cfg.deploymentId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deploymentConfig:{versionNumber:v.versionNumber,manifestFileName:'appsscript',description:'market'}})});
     showMsg('m3','تم التحديث ✓ افتح رابط البطاقة الآن','good');checkHealth();
-  }catch(e){showMsg('m3',e.apiOff?'فعّل Apps Script API ثم أعد المحاولة':(e.message||'تعذّر التحديث'))}
+  }catch(e){showMsg('m3',googleApiErrorText(e))}
 }
 
 let mapkPoll=null;
@@ -397,7 +420,7 @@ function pickMImg(inp){
     if(!d){showMsg('m4','تعذّرت قراءة الصورة');return}
     try{const u=await driveUpload(d,'LAVNDR Market image — '+(m.name||'').slice(0,40)+'.jpg');
       await putVals(m.sheetId,'Config!B1',[[u]]);m.img=u;renderMarket();checkHealth();loadMApk();showMsg('m4','تم حفظ الخلفية ✓ تظهر في البطاقة خلال دقائق','good')}
-    catch(e){showMsg('m4',e.apiOff?'فعّل Drive API ثم أعد المحاولة':(e.message||'تعذّر رفع الصورة'))}
+    catch(e){showMsg('m4',googleApiErrorText(e))}
   });
 }
 function mImgBox(m){
