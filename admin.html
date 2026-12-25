@@ -107,10 +107,10 @@ button {
   function clean(v){
     v=String(v==null?'':v);
     return v
-      .replace(/(Bearer\\s+)[A-Za-z0-9._~+\\/-]+=*/gi,'$1[REDACTED]')
+      .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]+=*/gi,'$1[REDACTED]')
       .replace(/([?&](?:token|key|secret|password|otp|code)=)[^&#]*/gi,'$1[REDACTED]')
-      .replace(/("(?:token|key|secret|password|otp|authorization|access_token|refresh_token)"\\s*:\\s*")[^"]*/gi,'$1[REDACTED]')
-      .replace(/(Authorization\\s*:\\s*Bearer\\s+)[^\\s,;"]+/gi,'$1[REDACTED]');
+      .replace(/("(?:token|key|secret|password|otp|authorization|access_token|refresh_token)"\s*:\s*")[^"]*/gi,'$1[REDACTED]')
+      .replace(/(Authorization\s*:\s*Bearer\s+)[^\s,;"]+/gi,'$1[REDACTED]');
   }
   function safeUrl(u){
     try { var x=new URL(typeof u==='string'?u:(u&&u.url)||String(u),location.href);
@@ -127,9 +127,9 @@ button {
     if(!body)return;
     body.textContent=logs.map(function(x){
       var s='['+x.time+'] '+x.type;
-      Object.keys(x).forEach(function(k){if(k!=='time'&&k!=='type')s+='\\n'+k+': '+(typeof x[k]==='string'?x[k]:JSON.stringify(x[k]));});
+      Object.keys(x).forEach(function(k){if(k!=='time'&&k!=='type')s+='\n'+k+': '+(typeof x[k]==='string'?x[k]:JSON.stringify(x[k]));});
       return s;
-    }).join('\\n\\n')||'لا توجد أخطاء أو طلبات مسجلة حتى الآن.';
+    }).join('\n\n')||'لا توجد أخطاء أو طلبات مسجلة حتى الآن.';
     body.scrollTop=body.scrollHeight;
   }
   function init(){
@@ -142,7 +142,7 @@ button {
     var title=document.createElement('strong');title.textContent='LAVNDR120 DIAGNOSTICS — سجّل الأخطاء وأسباب فشل الاتصال';title.style.flex='1';
     function btn(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:5px 9px;border-radius:6px;border:1px solid #9ca3af;background:#374151;color:white';b.onclick=fn;bar.appendChild(b);}
     bar.appendChild(title);
-    btn('نسخ السجل',function(){var t=logs.map(function(x){return JSON.stringify(x)}).join('\\n');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){add('clipboard_error',{message:'تعذر النسخ'});});});
+    btn('نسخ السجل',function(){var t=logs.map(function(x){return JSON.stringify(x)}).join('\n');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){add('clipboard_error',{message:'تعذر النسخ'});});});
     btn('مسح',function(){logs=[];render();});
     btn('إخفاء/إظهار',function(){body.style.display=body.style.display==='none'?'block':'none';});
     body=document.createElement('pre');
@@ -158,7 +158,7 @@ button {
     return originalFetch.apply(this,arguments).then(function(res){
       var clone=res.clone();
       clone.text().then(function(txt){
-        var relevant=/workers\\.dev|script\\.google\\.com/i.test(url);
+        var relevant=/workers\.dev|script\.google\.com/i.test(url);
         var parsed=null;try{parsed=JSON.parse(txt)}catch(e){}
         var failed=!res.ok||(parsed&&(parsed.error||parsed.ok===false||parsed.status==='error'));
         if(relevant||failed)add('fetch_response',{method:method,url:url,http_status:res.status,status_text:res.statusText,content_type:res.headers.get('content-type')||'',duration_ms:Date.now()-started,body:txt.slice(0,10000)});
