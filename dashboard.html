@@ -1849,7 +1849,13 @@ async function handleCredentialResponse(response) {
     }
     boot();
   } catch(e) {
-    document.getElementById('loginMsg').textContent = 'فشل الاتصال — حاول مرة أخرى';
+    const redact = value => String(value || '')
+      .replace(/\bBearer\s+[^\s"'<>]+/gi, 'Bearer [REDACTED]')
+      .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[REDACTED_TOKEN]')
+      .replace(/\b(idToken|access_token|refresh_token|token)\s*[:=]\s*["']?[^&\s,"'}]+/gi, '$1=[REDACTED]');
+    const errorStack = String(e && e.stack || '').split('\n').slice(0, 3).join(' / ');
+    document.getElementById('loginMsg').textContent =
+      'خطأ: ' + redact(e && e.name) + ' | ' + redact(e && e.message) + ' | ' + redact(errorStack);
     document.getElementById('gsiButtonWrap').style.display = 'block';
   }
 }
