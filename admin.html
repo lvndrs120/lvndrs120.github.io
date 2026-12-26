@@ -476,7 +476,15 @@ function showGateError(msg) {
   document.getElementById('gsiButtonWrap').style.display = 'block';
 }
 
-// ✅ جديد: عرض حافز الـAP التراكمي
+// Pagination configuration. Keep this list aligned with the actual admin result containers.
+const PAGE_SIZE = 25;
+const pageState = Object.create(null);
+const PAGED_LISTS = [
+  'waitlistList','vfList','vrList','unList','capacityList','rsList','fbList',
+  'mvList','omsList','donAdminList','brList','asrList','abList',
+  'cancelReqList','activeSubList','fundList','franchiseList','subsList',
+  'participantsList','stageValList','entitlementsList','auditLogList','businessList'
+];
 function renderPager(id) {
   const el = document.getElementById(id); if (!el) return;
   const rows = Array.from(el.children).filter(c => c.classList.contains('row'));
