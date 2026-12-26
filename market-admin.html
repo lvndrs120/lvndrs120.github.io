@@ -1521,10 +1521,18 @@ async function loadAuditLog() {
 // ✅ جديد: إدارة ربط البزنسات (SheetID) بإيميلات أصحابها — الأدمن يضيفها يدوياً
 // لما بزنس يسجّل دخول لأول مرة
 async function loadBusinessList() {
+  const el = document.getElementById('businessListEl');
+  if (!el) return;
+  el.innerHTML = '<div class="empty">جاري تحميل الأنشطة…</div>';
   try {
     const data = await authGet('admin_business_list');
-    const rows = data.rows || [];
-    const el = document.getElementById('businessListEl');
+    if (data && data.error) {
+      const detail = String(data.message || data.error);
+      el.innerHTML = '<div class="empty" style="white-space:normal;color:#F43F5E;">تعذر تحميل قائمة الأنشطة: ' + esc(detail) +
+        '<div style="margin-top:10px"><button class="approve" onclick="loadBusinessList()">إعادة المحاولة</button></div></div>';
+      return;
+    }
+    const rows = Array.isArray(data.rows) ? data.rows : [];
     if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه بزنسات مسجّلة بعد</div>'; return; }
     el.innerHTML = rows.map(r => `
       <div class="row" style="flex-direction:column;align-items:stretch;${r.closed ? 'opacity:0.55;' : ''}">
@@ -1548,7 +1556,12 @@ async function loadBusinessList() {
         </div>
       </div>
     `).join('');
-  } catch(e) { /* clearSessionAndReset already handled it */ }
+  } catch(e) {
+    if (!el.querySelector('button')) {
+      el.innerHTML = '<div class="empty" style="white-space:normal;color:#F43F5E;">تعذر تحميل قائمة الأنشطة: ' + esc(e && e.message || 'فشل الاتصال') +
+        '<div style="margin-top:10px"><button class="approve" onclick="loadBusinessList()">إعادة المحاولة</button></div></div>';
+    }
+  }
 }
 
 // ✅ جديد: تعديل سريع لفئة البزنس ورابطه الخارجي — أساس دليل الـ120 نشاط لمشترك
