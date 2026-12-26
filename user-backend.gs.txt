@@ -175,21 +175,31 @@ function notify_(o, id) {
 }
 
 function notifyAccepted_(orderId, requestRow) {
-  if (!APP.notifyUrl || !APP.notifyKey) return;
-  try {
-    var response = UrlFetchApp.fetch(APP.notifyUrl, {
-      method: 'post',
-      contentType: 'text/plain;charset=utf-8',
-      muteHttpExceptions: true,
-      payload: JSON.stringify({ action: 'appb_order_accepted', appId: APP.id,
-        key: APP.notifyKey, orderId: orderId,
-        customerName: String(requestRow[6] || ''), customerEmail: String(requestRow[8] || ''),
-        product: String(requestRow[2] || ''), quantity: Number(requestRow[3]),
-        unit: Number(requestRow[4]), total: Number(requestRow[5]),
-        timestamp: requestRow[1] instanceof Date ? requestRow[1].toISOString() : String(requestRow[1] || '') })
-    });
-    Logger.log('accepted market event: ' + response.getResponseCode());
-  } catch (e) { Logger.log('accepted market event failed: ' + e); }
+  if (!APP.notifyUrl || !APP.notifyKey) return false;
+  var payload = JSON.stringify({ action: 'appb_order_accepted', appId: APP.id,
+    key: APP.notifyKey, orderId: orderId,
+    customerName: String(requestRow[6] || ''), customerEmail: String(requestRow[8] || ''),
+    product: String(requestRow[2] || ''), quantity: Number(requestRow[3]),
+    unit: Number(requestRow[4]), total: Number(requestRow[5]),
+    timestamp: requestRow[1] instanceof Date ? requestRow[1].toISOString() : String(requestRow[1] || '') });
+  for (var attempt = 1; attempt <= 2; attempt++) {
+    try {
+      var response = UrlFetchApp.fetch(APP.notifyUrl, {
+        method: 'post', contentType: 'text/plain;charset=utf-8',
+        muteHttpExceptions: true, payload: payload
+      });
+      var body = {};
+      try { body = JSON.parse(response.getContentText() || '{}'); } catch (parseError) {}
+      if (response.getResponseCode() >= 200 && response.getResponseCode() < 300 && body.ok === true) {
+        Logger.log('accepted market event confirmed: ' + orderId);
+        return true;
+      }
+      Logger.log('accepted market event not confirmed; attempt ' + attempt +
+        ', status ' + response.getResponseCode());
+    } catch (e) { Logger.log('accepted market event failed; attempt ' + attempt + ': ' + e); }
+    if (attempt < 2) Utilities.sleep(500);
+  }
+  return false;
 }
 
 function record_(o, verified) {
