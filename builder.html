@@ -62,7 +62,7 @@ textarea{resize:vertical;min-height:60px}select option{background:#12121c}
 const WORKER_URL='https://weathered-rice-9b91.omsomer1.workers.dev';
 const GSI_CLIENT_ID='166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 const STORE_PAGE='https://lvndrs120.github.io/store.html';
-const G_SCOPES='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
+const G_SCOPES='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
 let TOKEN='',EMAIL='';try{TOKEN=sessionStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||''}catch(e){}
 let S={rules:{minValue:4.275,maxItems:9},ents:[],builds:[],cur:null,tick:null,active:{}};
 const $=id=>document.getElementById(id);
