@@ -452,14 +452,42 @@ async function deleteBuild(){
   }catch(err){alert(err.message||'تعذّر الحذف')}
 }
 let SHEETREQ={},SHAREWITH='';
+async function ensureCentralSheetReader_(sheetId,email){
+  const sid=String(sheetId||'').trim(),target=String(email||'').trim().toLowerCase();
+  if(!sid||!target||!/^\S+@\S+\.\S+$/.test(target))throw new Error('تعذّر تحديد حساب الإدارة الذي سيُمنح صلاحية القراءة. أعد تحميل الصفحة أو تواصل مع الإدارة.');
+  const base='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(sid)+'/permissions';
+  const listing=await gf(base+'?pageSize=1000&fields=permissions(id,type,emailAddress,role)');
+  const matches=(listing.permissions||[]).filter(p=>p.type==='user'&&String(p.emailAddress||'').trim().toLowerCase()===target);
+  if(matches.length>1)throw new Error('توجد صلاحيات مكررة لحساب الإدارة على هذا الشيت. أوقف الإرسال وراجع صلاحيات الملف.');
+  if(!matches.length){
+    await gf(base+'?sendNotificationEmail=false&fields=id,type,emailAddress,role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:target})});
+  }else if(matches[0].role!=='reader'&&matches[0].role!=='owner'){
+    await gf(base+'/'+encodeURIComponent(matches[0].id)+'?fields=id,type,emailAddress,role',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader'})});
+  }
+  const verify=await gf(base+'?pageSize=1000&fields=permissions(id,type,emailAddress,role)');
+  const granted=(verify.permissions||[]).some(p=>p.type==='user'&&String(p.emailAddress||'').trim().toLowerCase()===target&&['reader','writer','owner'].includes(p.role));
+  if(!granted)throw new Error('لم تؤكد Google منح حساب الإدارة صلاحية الوصول إلى الشيت. لم يُرسل الطلب.');
+  return target;
+}
 async function sendSheet(){
-  const b=S.cur;if(!$('shAck')||!$('shAck').checked){showMsg('m5','أشّر الموافقة على المشاركة أولاً','err');return}
-  $('shBtn').disabled=true;showMsg('m5','جاري الإرسال…','info');
+  const b=S.cur;
+  if(!$('shAck')||!$('shAck').checked){showMsg('m5','أشّر الموافقة على المشاركة أولاً','err');return}
+  $('shBtn').disabled=true;showMsg('m5','نتحقق من صلاحية حساب الإدارة على ملفك…','info');
   try{
-    if(SHAREWITH){await gAuth();await gf('https://www.googleapis.com/drive/v3/files/'+b.sheetId+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:SHAREWITH})})}
-    const j=await api('appb_submit_sheet',{appId:b.appId,name:b.name,ack:true},true);
-    if(j.error)throw new Error(j.message||j.error);
-    SHEETREQ[b.appId]='pending';renderDash('أُرسل الشيت إلى الإدارة.');
+    if(!SHAREWITH)throw new Error('لم يصلنا بريد حساب الإدارة الذي يجب منحه صلاحية القراءة. أعد تحميل صفحة البناء؛ لن نرسل الطلب قبل تحديد الحساب.');
+    await ensureCentralSheetReader_(b.sheetId,SHAREWITH);
+    let j=null,lastError=null;
+    for(let attempt=0;attempt<5;attempt++){
+      j=await api('appb_submit_sheet',{appId:b.appId,name:b.name,ack:true},true);
+      if(!j.error)break;
+      lastError=j;
+      if(j.error!=='BUSINESS_SHEET_ACCESS_DENIED'&&j.error!=='BUSINESS_SHEET_ACCESS_DENIED'.toLowerCase())break;
+      await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+    }
+    if(!j||j.error)throw new Error((j&&j.message)|| (j&&j.error) || (lastError&&lastError.error) || 'تعذّر تأكيد وصول الإدارة إلى الشيت.');
+    const status=String(j.status||'pending');
+    SHEETREQ[b.appId]=status;
+    renderDash(status==='accepted'?'تم تأكيد صلاحية القراءة والطلب معتمد بالفعل.':'تم تأكيد صلاحية القراءة وإرسال الشيت إلى الإدارة.');
   }catch(err){$('shBtn').disabled=false;showMsg('m5',err.message||'تعذّر الإرسال','err')}
 }
 async function unlock(){
