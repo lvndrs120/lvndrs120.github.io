@@ -1541,8 +1541,11 @@ async function loadBusinessList() {
           <div class="meta">SheetID: ${esc(r.sheetId)} · طلبات: ${r.orders || 0}</div>
           <div class="meta" style="${r.email ? '' : 'color:#F43F5E;'}">${r.email ? esc(r.email) : '⚠️ مش مربوط بإيميل'}</div>
           <div class="meta" style="${r.category || r.externalLink ? 'color:var(--gold);' : 'color:var(--text-dim);'}">
-            🌋 ${r.category ? esc(r.category) : 'بدون فئة'}${r.externalLink ? ' · رابط مُدخل ✓' : ' · بدون رابط (مش هيظهر بدليل ماقما)'}
+            🌋 الفئة: ${r.category ? esc(r.category) : 'غير محددة'} · الرابط: ${r.externalLink ? '<a href="'+esc(r.externalLink)+'" target="_blank" rel="noopener noreferrer">فتح الرابط</a>' : 'غير مضاف'}
           </div>
+          <div class="meta">${r.location ? '📍 الموقع: '+esc(r.location) : '📍 الموقع: غير مسجل'} · ${r.verified ? '✓ موثّق' : 'غير موثّق'}</div>
+          <div class="meta" style="${r.sourceStatus === 'readable' ? '' : 'color:#F43F5E;'}">${r.sourceStatus === 'readable' ? 'مصدر الطلبات متاح' : 'تنبيه مصدر الطلبات: '+esc(r.sourceStatus||'غير معروف')}</div>
+          <div class="meta" style="${r.metadataComplete ? 'color:var(--gold);' : 'color:#F43F5E;'}">${r.metadataComplete ? 'بيانات الدليل الأساسية مكتملة' : 'بيانات الدليل ناقصة — يلزم استكمال الفئة والرابط'}</div>
         </div>
         <div class="btns" style="flex-wrap:wrap;margin-top:8px;">
           ${r.email ? `<button class="${r.autoAccept ? 'approve' : 'reject'}" onclick="toggleAutoAccept('${esc(r.sheetId)}', ${!r.autoAccept}, this)">
