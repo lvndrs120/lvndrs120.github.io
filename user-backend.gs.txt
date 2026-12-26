@@ -226,8 +226,9 @@ function queueAcceptedEvent_(event) {
   if(!/^ORD-[0-9A-F]{8}$/.test(id))return false;
   var old=props.getProperty(key);
   if(old){
-    try{var saved=JSON.parse(old);return String(saved.product)===String(event.product)&&
-      Number(saved.quantity)===Number(event.quantity)&&String(saved.timestamp)===String(event.timestamp);}
+    try{var saved=JSON.parse(old);var same=String(saved.product)===String(event.product)&&
+      Number(saved.quantity)===Number(event.quantity)&&String(saved.timestamp)===String(event.timestamp);
+      if(same)ensureAcceptedRetryTrigger_();return same;}
     catch(e){return false;}
   }
   var rows=acceptedOutbox_();
@@ -246,7 +247,10 @@ function retryAcceptedDeliveries_() {
       orderId:String(x.orderId),product:String(x.product||''),quantity:Number(x.quantity),timestamp:String(x.timestamp||'')};
     if(sendAcceptedEvent_(event)){
       props.deleteProperty(ACCEPTED_OUTBOX_PREFIX_+String(x.orderId));sent++;
-    }else remaining++;
+    }else {
+      try{props.setProperty(ACCEPTED_OUTBOX_PREFIX_+String(x.orderId),JSON.stringify(x));}catch(saveError){Logger.log('accepted event retry retention failed: '+saveError);}
+      remaining++;
+    }
   });
   props.deleteProperty('ACCEPTED_EVENT_OUTBOX_V1');
   if(remaining)ensureAcceptedRetryTrigger_();
