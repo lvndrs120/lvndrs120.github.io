@@ -420,6 +420,7 @@ function renderDash(banner){
   if(b.status==='trial'||b.status==='expired')h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
   if(b.backendUrl&&b.status!=='draft'){
     h+='<div class="card" id="actv"><h2>تفعيل الخلفية</h2><div class="small">جاري الفحص…</div></div>';
+    if(b.scriptId&&b.deploymentId&&b.sheetId)h+='<div class="card"><h2>تحديث خلفية المتجر</h2><div class="small" style="line-height:1.9">يقرأ إعدادات متجرك الحالية من شيتك، ثم يحدّث كود Apps Script إلى آخر قالب متاح وينشر إصداراً جديداً على نفس رابط الخلفية. لا يغيّر الأصناف أو الأسعار أو بيانات الدفع أو الطلبات.</div><button class="btn" id="updBackendBtn" onclick="updateStoreBackend()">تحديث الخلفية الآن</button><div id="updBackendMsg" class="msg"></div></div>';
     h+='<div class="card"><h2>رابط المتجر</h2><a class="link" href="'+esc(storeLink(b))+'" target="_blank" rel="noopener">'+esc(storeLink(b))+'</a><button class="btn sec sm" style="margin-top:10px" onclick="copyTxt(\''+esc(storeLink(b))+'\')">نسخ الرابط</button></div>';
     if(b.status==='trial'||b.status==='paid')h+='<div class="card"><h2>تطبيق الأندرويد</h2><div id="apk" class="small">…</div></div>';
     if(b.status==='trial'||b.status==='paid')h+=promoCard(b);
@@ -432,6 +433,37 @@ function renderDash(banner){
   $('app').innerHTML=h;
   if(b.status==='trial'){let s=b.secondsLeft;const t=()=>{const e=$('left');if(e)e.textContent='المتبقي من التجربة: '+fmtLeft(Math.max(0,s));if(s<=0){clearInterval(S.tick);boot();return}s--};t();S.tick=setInterval(t,1000)}
   if(b.backendUrl&&b.status!=='draft'){checkActive();if(b.status==='trial'||b.status==='paid')loadApk();loadOrders()}
+}
+async function updateStoreBackend(){
+  const b=S.cur,btn=$('updBackendBtn');
+  if(!b||!b.scriptId||!b.deploymentId||!b.sheetId||!b.backendUrl){
+    showMsg('updBackendMsg','بيانات الخلفية غير مكتملة؛ لا يمكن تنفيذ التحديث.','err');return;
+  }
+  if(btn)btn.disabled=true;
+  showMsg('updBackendMsg','جاري التحقق من حساب جوجل وقراءة إعدادات المتجر…','info');
+  let deployed=false;
+  try{
+    await gAuth();
+    const cfg=await loadConfigCell(b.sheetId);
+    if(!cfg||typeof cfg!=='object')throw new Error('لم أجد إعدادات المتجر في ورقة Config.');
+    if(String(cfg.id||'')!==String(b.appId)||String(cfg.sheetId||'')!==String(b.sheetId))
+      throw new Error('تعذّر التحقق من تطابق هوية المتجر والشيت؛ أوقفنا التحديث لحماية بياناتك.');
+    const tpl=await loadTemplate();
+    const ver=await pushScript(b.scriptId,tpl,cfg);
+    await gf('https://script.googleapis.com/v1/projects/'+encodeURIComponent(b.scriptId)+'/deployments/'+encodeURIComponent(b.deploymentId),{
+      method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({deploymentConfig:{scriptId:b.scriptId,versionNumber:ver,manifestFileName:'appsscript',description:'store backend update'}})
+    });
+    deployed=true;
+    showMsg('updBackendMsg','نُشر إصدار الخلفية الجديد. جاري فحص رابط المتجر…','info');
+    const healthy=await probe(b.backendUrl);
+    if(healthy)showMsg('updBackendMsg','تم تحديث الخلفية ونشر الإصدار الجديد، ورابطها يستجيب بنجاح ✓','good');
+    else showMsg('updBackendMsg','تم نشر الإصدار الجديد، لكن فحص الاتصال لم يؤكد الاستجابة بعد. استخدم «تحقق من التفعيل» لإعادة الفحص.','info');
+  }catch(err){
+    showMsg('updBackendMsg',(deployed?'تم النشر، لكن تعذّر إكمال فحص الاتصال: ':'لم يكتمل تحديث الخلفية: ')+(err.message||'خطأ غير معروف'),'err');
+  }finally{
+    if(btn)btn.disabled=false;
+  }
 }
 async function checkActive(){
   const b=S.cur,el=$('actv');if(!el)return;
