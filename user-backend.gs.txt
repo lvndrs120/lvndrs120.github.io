@@ -174,32 +174,83 @@ function notify_(o, id) {
   } catch (e) { Logger.log('notify: ' + e); }
 }
 
+function sendAcceptedOrderEvent_(event) {
+  if (!APP.notifyUrl || !APP.notifyKey) throw new Error('INDEX_NOTIFY_NOT_CONFIGURED');
+  var payload = {
+    action: 'appb_order_accepted', appId: APP.id, key: APP.notifyKey,
+    orderId: event.orderId, customerName: event.customerName,
+    customerEmail: event.customerEmail, product: event.product,
+    quantity: event.quantity, unit: event.unit, total: event.total,
+    timestamp: event.timestamp
+  };
+  var response = UrlFetchApp.fetch(APP.notifyUrl, {
+    method: 'post', contentType: 'text/plain;charset=utf-8',
+    muteHttpExceptions: true, payload: JSON.stringify(payload)
+  });
+  var status = response.getResponseCode(), data = {};
+  try { data = JSON.parse(response.getContentText() || '{}'); } catch (e) {}
+  if (status < 200 || status >= 300 || !data || data.ok !== true || data.accepted !== true)
+    throw new Error(String(data && (data.error || data.message) || ('INDEX_NOTIFY_HTTP_' + status)));
+  return data;
+}
+function scheduleAcceptedOrderRetry_() {
+  var exists = ScriptApp.getProjectTriggers().some(function(t) {
+    return t.getHandlerFunction() === 'retryAcceptedOrderEvents_';
+  });
+  if (!exists) ScriptApp.newTrigger('retryAcceptedOrderEvents_').timeBased().after(60 * 1000).create();
+}
 function notifyAccepted_(orderId, requestRow) {
-  if (!APP.notifyUrl || !APP.notifyKey) return false;
-  var payload = JSON.stringify({ action: 'appb_order_accepted', appId: APP.id,
-    key: APP.notifyKey, orderId: orderId,
-    customerName: String(requestRow[6] || ''), customerEmail: String(requestRow[8] || ''),
+  var eventDate = requestRow[1] instanceof Date ? requestRow[1] : new Date(requestRow[1]);
+  if (!isFinite(eventDate.getTime())) eventDate = new Date();
+  var event = {
+    orderId: String(orderId), customerName: String(requestRow[6] || ''),
+    customerEmail: String(requestRow[8] || '').toLowerCase(),
     product: String(requestRow[2] || ''), quantity: Number(requestRow[3]),
     unit: Number(requestRow[4]), total: Number(requestRow[5]),
-    timestamp: requestRow[1] instanceof Date ? requestRow[1].toISOString() : String(requestRow[1] || '') });
-  for (var attempt = 1; attempt <= 2; attempt++) {
+    timestamp: eventDate.toISOString()
+  };
+  var props = PropertiesService.getScriptProperties(), key = 'IDX_ACCEPTED_' + event.orderId;
+  try {
+    sendAcceptedOrderEvent_(event);
+    props.deleteProperty(key);
+    Logger.log('accepted market event confirmed: ' + orderId);
+    return { sent: true };
+  } catch (err) {
     try {
-      var response = UrlFetchApp.fetch(APP.notifyUrl, {
-        method: 'post', contentType: 'text/plain;charset=utf-8',
-        muteHttpExceptions: true, payload: payload
-      });
-      var body = {};
-      try { body = JSON.parse(response.getContentText() || '{}'); } catch (parseError) {}
-      if (response.getResponseCode() >= 200 && response.getResponseCode() < 300 && body.ok === true) {
-        Logger.log('accepted market event confirmed: ' + orderId);
-        return true;
-      }
-      Logger.log('accepted market event not confirmed; attempt ' + attempt +
-        ', status ' + response.getResponseCode());
-    } catch (e) { Logger.log('accepted market event failed; attempt ' + attempt + ': ' + e); }
-    if (attempt < 2) Utilities.sleep(500);
+      props.setProperty(key, JSON.stringify(event));
+      scheduleAcceptedOrderRetry_();
+    } catch (queueError) {
+      Logger.log('accepted index outbox write failed: ' + queueError);
+    }
+    Logger.log('accepted market event queued for retry: ' + orderId + ' — ' + err);
+    return { sent: false, queued: true };
   }
-  return false;
+}
+function retryAcceptedOrderEvents_() {
+  var props = PropertiesService.getScriptProperties();
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === 'retryAcceptedOrderEvents_') {
+      try { ScriptApp.deleteTrigger(t); } catch (e) {}
+    }
+  });
+  var all = props.getProperties();
+  var keys = Object.keys(all).filter(function(k) { return k.indexOf('IDX_ACCEPTED_') === 0; });
+  var sent = 0, failed = 0;
+  keys.slice(0, 20).forEach(function(key) {
+    try {
+      sendAcceptedOrderEvent_(JSON.parse(all[key]));
+      props.deleteProperty(key);
+      sent++;
+    } catch (err) {
+      failed++;
+      Logger.log('accepted index retry failed: ' + key + ' — ' + err);
+    }
+  });
+  var remaining = Object.keys(props.getProperties()).some(function(k) {
+    return k.indexOf('IDX_ACCEPTED_') === 0;
+  });
+  if (remaining) scheduleAcceptedOrderRetry_();
+  return { ok: failed === 0, sent: sent, failed: failed, remaining: remaining };
 }
 
 function record_(o, verified) {
@@ -228,29 +279,54 @@ function record2_(o, verified) {
 
 // إرسال بريد قبول/رفض للزبون بعد أن يسجّل المالك قراره في الشيت (مرة واحدة لكل طلب)
 function decided_(d) {
-  var id = String(d.orderId || ''); if (!/^ORD-[0-9A-F]{8}$/.test(id)) return { error: 'رقم الطلب غير صالح' };
+  var id = String(d.orderId || '');
+  if (!/^ORD-[0-9A-F]{8}$/.test(id)) return { error: 'رقم الطلب غير صالح' };
   var lock = LockService.getScriptLock(), got = false;
-  try { got = lock.tryLock(10000); } catch (e) {}
-  if (!got) return { error: 'الخادم مشغول — حاول بعد لحظة' };
+  var result = null, acceptedRow = null;
   try {
-    var sh = sheet_('Requests', REQ_HEADERS), n = sh.getLastRow(); if (n < 2) return { error: 'الطلب غير موجود' };
+    try { got = lock.tryLock(10000); } catch (e) {}
+    if (!got) return { error: 'الخادم مشغول — حاول بعد لحظة' };
+    var sh = sheet_('Requests', REQ_HEADERS), n = sh.getLastRow();
+    if (n < 2) return { error: 'الطلب غير موجود' };
     var v = sh.getRange(2, 1, n - 1, REQ_HEADERS.length).getValues(), r = -1, i;
     for (i = 0; i < v.length; i++) if (String(v[i][0]) === id) { r = i; break; }
     if (r < 0) return { error: 'الطلب غير موجود' };
-    var x = v[r], st = String(x[15]);
+    var x = v[r], st = String(x[15] || '').trim().toLowerCase();
     if (st !== 'accepted' && st !== 'rejected') return { error: 'لم يُتخذ قرار بعد' };
-    // Forward only a decision already recorded as accepted in this business's sheet.
-    // Pending and rejected requests are never sent to the market index.
-    if (st === 'accepted') notifyAccepted_(id, x);
-    if (String(x[18]) === 'yes') return { status: 'already' };
-    var email = String(x[8] || ''); if (!email) return { status: 'no_email' };
-    if (mailLeft_() <= 2) return { error: 'حصة البريد اليومية انتهت' };
-    var ok = st === 'accepted', biz = APP.name || '';
-    var tot = '$' + x[5] + (x[20] ? ' ≈ ' + x[19] + ' ' + x[20] : '');
-    MailApp.sendEmail({ to: email, subject: (ok ? 'تم قبول طلبك ✅ — ' : 'بخصوص طلبك — ') + biz,
-      body: (ok ? 'تم قبول طلبك وسيتم التواصل معك قريباً.' : 'نعتذر، لم نتمكن من قبول طلبك هذه المرة. إن كنت قد حوّلت مبلغاً فتواصل مع المتجر لاسترجاعه.') +
-        '\n\nالمتجر: ' + biz + '\nرقم الطلب: ' + id + '\nالطلب: ' + x[2] + ' × ' + x[3] + '\nالإجمالي: ' + tot + (CFG.OWNER ? '\n\nللتواصل مع المتجر: ' + CFG.OWNER : '') });
-    sh.getRange(r + 2, 19).setValue('yes');
-    return { status: 'sent' };
-  } finally { lock.releaseLock(); }
+    if (st === 'accepted') acceptedRow = x;
+    if (String(x[18]) === 'yes') {
+      result = { status: 'already' };
+    } else {
+      var email = String(x[8] || '');
+      if (!email) {
+        result = { status: 'no_email' };
+      } else if (mailLeft_() <= 2) {
+        result = { error: 'حصة البريد اليومية انتهت' };
+      } else {
+        var ok = st === 'accepted', biz = APP.name || '';
+        var tot = '$' + x[5] + (x[20] ? ' ≈ ' + x[19] + ' ' + x[20] : '');
+        try {
+          MailApp.sendEmail({ to: email, subject: (ok ? 'تم قبول طلبك ✅ — ' : 'بخصوص طلبك — ') + biz,
+            body: (ok ? 'تم قبول طلبك وسيتم التواصل معك قريباً.' : 'نعتذر، لم نتمكن من قبول طلبك هذه المرة. إن كنت قد حوّلت مبلغاً فتواصل مع المتجر لاسترجاعه.') +
+              '\n\nالمتجر: ' + biz + '\nرقم الطلب: ' + id + '\nالطلب: ' + x[2] + ' × ' + x[3] + '\nالإجمالي: ' + tot + (CFG.OWNER ? '\n\nللتواصل مع المتجر: ' + CFG.OWNER : '') });
+          sh.getRange(r + 2, 19).setValue('yes');
+          result = { status: 'sent' };
+        } catch (mailError) {
+          result = { error: 'تعذّر إرسال بريد القرار: ' + String(mailError && mailError.message || mailError).slice(0, 120) };
+        }
+      }
+    }
+  } catch (err) {
+    result = { error: String(err && err.message || err).slice(0, 180) };
+  } finally {
+    if (got) { try { lock.releaseLock(); } catch (e) {} }
+  }
+  // Only an accepted row is forwarded, after the business sheet has been read and its lock released.
+  if (acceptedRow) {
+    var pushed = notifyAccepted_(id, acceptedRow);
+    result = result || { status: 'saved' };
+    result.marketIndex = pushed.sent ? 'sent' : 'queued_for_retry';
+  }
+  return result || { error: 'تعذّر معالجة القرار' };
 }
+
