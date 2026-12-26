@@ -174,7 +174,7 @@ function notify_(o, id) {
   } catch (e) { Logger.log('notify: ' + e); }
 }
 
-function notifyAccepted_(orderId) {
+function notifyAccepted_(orderId, requestRow) {
   if (!APP.notifyUrl || !APP.notifyKey) return;
   try {
     var response = UrlFetchApp.fetch(APP.notifyUrl, {
@@ -182,7 +182,11 @@ function notifyAccepted_(orderId) {
       contentType: 'text/plain;charset=utf-8',
       muteHttpExceptions: true,
       payload: JSON.stringify({ action: 'appb_order_accepted', appId: APP.id,
-        key: APP.notifyKey, orderId: orderId })
+        key: APP.notifyKey, orderId: orderId,
+        customerName: String(requestRow[6] || ''), customerEmail: String(requestRow[8] || ''),
+        product: String(requestRow[2] || ''), quantity: Number(requestRow[3]),
+        unit: Number(requestRow[4]), total: Number(requestRow[5]),
+        timestamp: requestRow[1] instanceof Date ? requestRow[1].toISOString() : String(requestRow[1] || '') })
     });
     Logger.log('accepted market event: ' + response.getResponseCode());
   } catch (e) { Logger.log('accepted market event failed: ' + e); }
@@ -227,7 +231,7 @@ function decided_(d) {
     if (st !== 'accepted' && st !== 'rejected') return { error: 'لم يُتخذ قرار بعد' };
     // Forward only a decision already recorded as accepted in this business's sheet.
     // Pending and rejected requests are never sent to the market index.
-    if (st === 'accepted') notifyAccepted_(id);
+    if (st === 'accepted') notifyAccepted_(id, x);
     if (String(x[18]) === 'yes') return { status: 'already' };
     var email = String(x[8] || ''); if (!email) return { status: 'no_email' };
     if (mailLeft_() <= 2) return { error: 'حصة البريد اليومية انتهت' };
