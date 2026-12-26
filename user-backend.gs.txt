@@ -197,14 +197,18 @@ function sendAcceptedEvent_(event) {
   }
   return false;
 }
+const ACCEPTED_OUTBOX_PREFIX_='ACCEPTED_EVENT_V1_';
 function acceptedOutbox_() {
-  var raw=PropertiesService.getScriptProperties().getProperty('ACCEPTED_EVENT_OUTBOX_V1')||'[]';
-  try{var rows=JSON.parse(raw);return Array.isArray(rows)?rows:[];}catch(e){return [];}
-}
-function saveAcceptedOutbox_(rows) {
-  var props=PropertiesService.getScriptProperties();
-  if(rows.length)props.setProperty('ACCEPTED_EVENT_OUTBOX_V1',JSON.stringify(rows));
-  else props.deleteProperty('ACCEPTED_EVENT_OUTBOX_V1');
+  var props=PropertiesService.getScriptProperties(),all=props.getProperties(),rows=[];
+  Object.keys(all).forEach(function(key){
+    if(key.indexOf(ACCEPTED_OUTBOX_PREFIX_)!==0)return;
+    try{var item=JSON.parse(all[key]);if(item&&/^ORD-[0-9A-F]{8}$/.test(String(item.orderId||'')))rows.push(item);}
+    catch(e){Logger.log('invalid accepted outbox item: '+key);}
+  });
+  // Read the short-lived earlier array format if a deployment was interrupted mid-update.
+  var legacy=all.ACCEPTED_EVENT_OUTBOX_V1;
+  if(legacy){try{var old=JSON.parse(legacy);if(Array.isArray(old))old.forEach(function(x){if(x&&/^ORD-[0-9A-F]{8}$/.test(String(x.orderId||''))&&!rows.some(function(y){return y.orderId===x.orderId;}))rows.push(x);});}catch(e){}}
+  return rows;
 }
 function acceptedEventQueued_(orderId) {
   return acceptedOutbox_().some(function(x){return String(x.orderId)===String(orderId);});
@@ -218,33 +222,41 @@ function ensureAcceptedRetryTrigger_() {
   } catch(e) { Logger.log('accepted event retry trigger unavailable: '+e); return false; }
 }
 function queueAcceptedEvent_(event) {
-  var rows=acceptedOutbox_(),id=String(event.orderId);
-  var old=rows.filter(function(x){return String(x.orderId)===id;});
-  if(old.length>1)return false;
-  if(old.length===1)return true;
-  if(rows.length>=250){Logger.log('accepted event outbox full; event retained nowhere: '+id);return false;}
-  rows.push({orderId:id,product:String(event.product||''),quantity:Number(event.quantity),
-    timestamp:String(event.timestamp||''),queuedAt:new Date().toISOString()});
-  try{saveAcceptedOutbox_(rows);}catch(e){Logger.log('accepted event outbox write failed: '+e);return false;}
+  var id=String(event.orderId||''),props=PropertiesService.getScriptProperties(),key=ACCEPTED_OUTBOX_PREFIX_+id;
+  if(!/^ORD-[0-9A-F]{8}$/.test(id))return false;
+  var old=props.getProperty(key);
+  if(old){
+    try{var saved=JSON.parse(old);return String(saved.product)===String(event.product)&&
+      Number(saved.quantity)===Number(event.quantity)&&String(saved.timestamp)===String(event.timestamp);}
+    catch(e){return false;}
+  }
+  var rows=acceptedOutbox_();
+  if(rows.length>=500){Logger.log('accepted event outbox capacity reached; event not queued: '+id);return false;}
+  var item={orderId:id,product:String(event.product||''),quantity:Number(event.quantity),
+    timestamp:String(event.timestamp||''),queuedAt:new Date().toISOString()};
+  try{props.setProperty(key,JSON.stringify(item));}
+  catch(e){Logger.log('accepted event outbox write failed: '+e);return false;}
   ensureAcceptedRetryTrigger_();
   return true;
 }
 function retryAcceptedDeliveries_() {
-  var rows=acceptedOutbox_(),remaining=[],sent=0;
+  var rows=acceptedOutbox_(),props=PropertiesService.getScriptProperties(),sent=0,remaining=0;
   rows.forEach(function(x){
     var event={action:'appb_order_accepted',appId:APP.id,key:APP.notifyKey,
       orderId:String(x.orderId),product:String(x.product||''),quantity:Number(x.quantity),timestamp:String(x.timestamp||'')};
-    if(sendAcceptedEvent_(event))sent++;else remaining.push(x);
+    if(sendAcceptedEvent_(event)){
+      props.deleteProperty(ACCEPTED_OUTBOX_PREFIX_+String(x.orderId));sent++;
+    }else remaining++;
   });
-  saveAcceptedOutbox_(remaining);
-  if(remaining.length)ensureAcceptedRetryTrigger_();
+  props.deleteProperty('ACCEPTED_EVENT_OUTBOX_V1');
+  if(remaining)ensureAcceptedRetryTrigger_();
   else {
     ScriptApp.getProjectTriggers().forEach(function(t){
       if(t.getHandlerFunction()==='retryAcceptedDeliveries_')ScriptApp.deleteTrigger(t);
     });
   }
-  Logger.log('accepted event retry pass: sent '+sent+', remaining '+remaining.length);
-  return {sent:sent,remaining:remaining.length};
+  Logger.log('accepted event retry pass: sent '+sent+', remaining '+remaining);
+  return {sent:sent,remaining:remaining};
 }
 function notifyAccepted_(orderId, requestRow) {
   if(!APP.notifyUrl||!APP.notifyKey){Logger.log('accepted event not sent: endpoint not configured');return false;}
