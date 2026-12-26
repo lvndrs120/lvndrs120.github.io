@@ -393,6 +393,24 @@ async function startSave(){
 // ───── لوحة المتجر ─────
 function storeLink(b){return STORE_PAGE+'?b='+encodeURIComponent(b.backendUrl)}
 function fmtLeft(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+' س '+m+' د'}
+function marketSheetStatusHtml(b){
+  const state=String(SHEETREQ[b.appId]||'');
+  if(b.status!=='paid')return '<p class="small" style="margin-top:10px">بعد فتح النسخة القابلة للنشر يمكنك اختيار إدراج بزنسك في المؤشر.</p>';
+  if(state==='accepted')return '<div class="msg good" style="display:block;margin-top:10px">بزنسك مُدرج في مؤشر لاڤندرز ✅</div>';
+  if(state==='pending')return '<div class="msg info" style="display:block;margin-top:10px">أُرسل طلب إدراج البزنس — بانتظار قرار الإدارة.</div>';
+  const recovery=state==='access_required';
+  const intro=recovery
+    ? '<div class="msg info" style="display:block;margin-top:10px">بزنسك مقبول ومدرج بالفعل. اكتشف النظام أن حساب الإدارة لا يملك حالياً صلاحية قراءة الشيت. هذه خطوة لاستعادة الوصول فقط، وليست طلب إدراج جديداً.</div><b>استعادة صلاحية القراءة</b><br>'
+    : '<b>ماذا ستشارك؟</b><br>';
+  return '<div class="small" style="margin-top:10px;line-height:1.9">'+intro+
+    '• تمنح حساب الإدارة التالي صلاحية <b>القراءة فقط على ملف Google Sheets بالكامل بكل أوراقه</b>، وليس تبويب Requests وحده: <b dir="ltr">'+esc(SHAREWITH||'غير محدد')+'</b>. لاڤندرز لا تعدّل الملف ولا تحذفه.<br>'+
+    '• يعالج النظام من تبويب Requests حقولاً محددة لبناء الإحصاءات المجمّعة: <b>التاريخ واسم الصنف وحالة الطلب</b>. لكن صلاحية Google نفسها تتيح لحساب الإدارة قراءة بقية أوراق المصنف أيضاً؛ لا نعدك بأن الوصول التقني محصور في تبويب واحد.<br>'+
+    '• طلباتك وأصنافك وصورك تبقى في حسابك. تستطيع إلغاء المشاركة متى شئت بإزالة صلاحية لاڤندرز من الشيت.<br>'+
+    (recovery?'• لن يُنشأ طلب انضمام جديد؛ سيبقى قرار القبول السابق كما هو.':'• لا يُرسل طلب الإدراج قبل موافقتك.')+
+    '</div><label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:8px;cursor:pointer"><input type="checkbox" id="shAck" style="margin-top:3px"><span>فهمت ما سأشاركه وأوافق على منح حساب الإدارة صلاحية القراءة.</span></label>'+
+    '<button class="btn ok sm" style="margin-top:8px" id="shBtn" onclick="sendSheet()">'+(recovery?'استعادة صلاحية الإدارة':'إرسال الشيت إلى الإدارة')+'</button><div id="m5" class="msg"></div>'+
+    (recovery?'':'<p class="small" style="margin-top:10px">يُرسل الشيت مع اسم البزنس إلى لوحة إدارة لاڤندرز، ويُدرج في المؤشر إذا قُبل.</p>')+'</div>';
+}
 function renderDash(banner){
   clearInterval(S.tick);const b=S.cur;
   let h='<h1>'+esc(b.name)+'</h1><p class="sub">'+statusPill(b)+'</p>';
@@ -408,7 +426,7 @@ function renderDash(banner){
     h+='<div class="card"><h2>الطلبات</h2><div id="ords" class="small">جاري التحميل…</div></div>';
     h+='<div class="card"><h2>شيت الطلبات</h2><a class="link" href="https://docs.google.com/spreadsheets/d/'+esc(b.sheetId)+'" target="_blank" rel="noopener">فتح الشيت في حسابك</a>'+
       '<div class="small" style="margin-top:14px">رمز الشيت (للانضمام إلى مؤشر لاڤندرز)</div><div class="link" dir="ltr" style="word-break:break-all;margin-top:6px">'+esc(b.sheetId)+'</div><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(b.sheetId)+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرمز</button>'+
-      (b.status!=='paid'?'<p class="small" style="margin-top:10px">بعد فتح النسخة القابلة للنشر يمكنك إرسال الشيت لإدراج بزنسك في المؤشر.</p>':SHEETREQ[b.appId]==='accepted'?'<div class="msg good" style="display:block;margin-top:10px">بزنسك مُدرج في مؤشر لاڤندرز ✅</div>':SHEETREQ[b.appId]==='pending'?'<div class="msg info" style="display:block;margin-top:10px">أُرسل الطلب — بانتظار قبول الإدارة</div>':'<div class="small" style="margin-top:10px;line-height:1.9"><b>ماذا ستشارك؟</b><br>• تمنح حساب الإدارة التالي صلاحية <b>القراءة فقط على ملف Google Sheets بالكامل بكل أوراقه</b>، وليس تبويب Requests وحده: <b dir="ltr">'+esc(SHAREWITH||'غير محدد')+'</b>. لاڤندرز لا تعدّل الملف ولا تحذفه.<br>• يعالج النظام من تبويب Requests حقولاً محددة لبناء الإحصاءات المجمّعة: <b>التاريخ واسم الصنف وحالة الطلب</b>. لكن صلاحية Google نفسها تتيح لحساب الإدارة قراءة بقية أوراق المصنف أيضاً؛ لا نعدك بأن الوصول التقني محصور في تبويب واحد.<br>• طلباتك وأصنافك وصورك تبقى في حسابك. تستطيع إلغاء المشاركة متى شئت بإزالة صلاحية لاڤندرز من الشيت.<br>• القرار لك: لا يُرسل شيء قبل موافقتك.</div><label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:8px;cursor:pointer"><input type="checkbox" id="shAck" style="margin-top:3px"><span>فهمت ما سأشاركه وأوافق على مشاركته مع لاڤندرز.</span></label><button class="btn ok sm" style="margin-top:8px" id="shBtn" onclick="sendSheet()">إرسال الشيت إلى الإدارة</button><div id="m5" class="msg"></div><p class="small" style="margin-top:10px">يُرسَل الشيت مع اسم البزنس إلى لوحة إدارة لاڤندرز، ويُدرج في المؤشر إذا قُبل.</p>')+'</div>';
+      marketSheetStatusHtml(b)+'</div>';
   }
   h+='<button class="btn sec" onclick="editBuild()">تعديل الأصناف والصور</button><button class="btn sec" style="border-color:#e05656;color:#ff9aa8" onclick="deleteBuild()">حذف المتجر</button><button class="btn sec" onclick="boot()">رجوع للقائمة</button>';
   $('app').innerHTML=h;
@@ -456,7 +474,7 @@ async function ensureCentralSheetReader_(sheetId,email){
   const sid=String(sheetId||'').trim(),target=String(email||'').trim().toLowerCase();
   if(!sid||!target||!/^\S+@\S+\.\S+$/.test(target))throw new Error('تعذّر تحديد حساب الإدارة الذي سيُمنح صلاحية القراءة. أعد تحميل الصفحة أو تواصل مع الإدارة.');
   const base='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(sid)+'/permissions';
-  const listing=await gf(base+'?pageSize=1000&fields=permissions(id,type,emailAddress,role)');
+  const listing=await gf(base+'?pageSize=100&fields=permissions(id,type,emailAddress,role)');
   const matches=(listing.permissions||[]).filter(p=>p.type==='user'&&String(p.emailAddress||'').trim().toLowerCase()===target);
   if(matches.length>1)throw new Error('توجد صلاحيات مكررة لحساب الإدارة على هذا الشيت. أوقف الإرسال وراجع صلاحيات الملف.');
   if(!matches.length){
@@ -464,7 +482,7 @@ async function ensureCentralSheetReader_(sheetId,email){
   }else if(matches[0].role!=='reader'&&matches[0].role!=='owner'){
     await gf(base+'/'+encodeURIComponent(matches[0].id)+'?fields=id,type,emailAddress,role',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader'})});
   }
-  const verify=await gf(base+'?pageSize=1000&fields=permissions(id,type,emailAddress,role)');
+  const verify=await gf(base+'?pageSize=100&fields=permissions(id,type,emailAddress,role)');
   const granted=(verify.permissions||[]).some(p=>p.type==='user'&&String(p.emailAddress||'').trim().toLowerCase()===target&&['reader','writer','owner'].includes(p.role));
   if(!granted)throw new Error('لم تؤكد Google منح حساب الإدارة صلاحية الوصول إلى الشيت. لم يُرسل الطلب.');
   return target;
@@ -472,7 +490,7 @@ async function ensureCentralSheetReader_(sheetId,email){
 async function sendSheet(){
   const b=S.cur;
   if(!$('shAck')||!$('shAck').checked){showMsg('m5','أشّر الموافقة على المشاركة أولاً','err');return}
-  $('shBtn').disabled=true;showMsg('m5','نتحقق من صلاحية حساب الإدارة على ملفك…','info');
+  $('shBtn').disabled=true;showMsg('m5',SHEETREQ[b.appId]==='access_required'?'نستعيد صلاحية القراءة للطلب المقبول سابقاً…':'نتحقق من صلاحية حساب الإدارة على ملفك…','info');
   try{
     if(!SHAREWITH)throw new Error('لم يصلنا بريد حساب الإدارة الذي يجب منحه صلاحية القراءة. أعد تحميل صفحة البناء؛ لن نرسل الطلب قبل تحديد الحساب.');
     await ensureCentralSheetReader_(b.sheetId,SHAREWITH);
@@ -487,7 +505,7 @@ async function sendSheet(){
     if(!j||j.error)throw new Error((j&&j.message)|| (j&&j.error) || (lastError&&lastError.error) || 'تعذّر تأكيد وصول الإدارة إلى الشيت.');
     const status=String(j.status||'pending');
     SHEETREQ[b.appId]=status;
-    renderDash(status==='accepted'?'تم تأكيد صلاحية القراءة والطلب معتمد بالفعل.':'تم تأكيد صلاحية القراءة وإرسال الشيت إلى الإدارة.');
+    renderDash(j.alreadySubmitted&&status==='accepted'?'تمت استعادة صلاحية القراءة لحساب الإدارة. البزنس مقبول ومدرج بالفعل ولم يُنشأ طلب جديد.':(status==='accepted'?'تم تأكيد صلاحية القراءة والطلب معتمد بالفعل.':'تم تأكيد صلاحية القراءة وإرسال الشيت إلى الإدارة.'));
   }catch(err){$('shBtn').disabled=false;showMsg('m5',err.message||'تعذّر الإرسال','err')}
 }
 async function unlock(){
