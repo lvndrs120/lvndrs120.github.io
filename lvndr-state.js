@@ -8,7 +8,7 @@
   if(location.origin!=='https://lvndrs120.github.io')return;
   var PREFIX='lvndr:page-state:v1:',TTL=24*60*60*1000;
   var KEYS=['lavndr_token','appb_token','mkv2_token'];
-  var path=location.pathname||'/',saveTimer=0,restoring=false,pending=null,observer=null,restoreStop=0;
+  var path=location.pathname||'/',saveTimer=0,restoring=false,pending=null,observer=null,restoreStop=0,scopeToken='',scopePromise=null,scopeKey=null;
   var touched=typeof WeakSet!=='undefined'?new WeakSet():null;
   var restored=typeof WeakSet!=='undefined'?new WeakSet():null;
   function isAuthKey(k){k=String(k||'');return KEYS.indexOf(k)>=0||/^(mkss:)?mkv2_token(?:[:_].*)?$/.test(k);}
@@ -19,11 +19,17 @@
   }
   function scopedKey(){
     var token=sessionToken();
-    if(!token||!window.crypto||!crypto.subtle||!window.TextEncoder)return Promise.resolve(null);
-    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)).then(function(buf){
+    if(!token){scopeToken='';scopePromise=null;scopeKey=null;return Promise.resolve(null);}
+    if(token===scopeToken&&scopePromise)return scopePromise;
+    scopeToken=token;scopeKey=null;
+    if(!window.crypto||!crypto.subtle||!window.TextEncoder)return Promise.resolve(null);
+    scopePromise=crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)).then(function(buf){
       var bytes=new Uint8Array(buf),hex='';for(var i=0;i<bytes.length;i++)hex+=bytes[i].toString(16).padStart(2,'0');
-      return PREFIX+path+':'+hex;
-    }).catch(function(){return null});
+      var key=PREFIX+path+':'+hex;
+      if(sessionToken()===token)scopeKey=key;
+      return key;
+    }).catch(function(){scopePromise=null;return null});
+    return scopePromise;
   }
   function safeField(el){
     if(!el||!el.tagName)return false;
@@ -49,7 +55,9 @@
   function snapshot(){return {v:2,at:Date.now(),path:path,scrollX:window.scrollX||0,scrollY:window.scrollY||0,fields:fields()}}
   function save(){
     if(restoring)return;
-    scopedKey().then(function(key){if(!key)return;try{localStorage.setItem(key,JSON.stringify(snapshot()))}catch(e){}});
+    var token=sessionToken(),data=JSON.stringify(snapshot());
+    if(token&&token===scopeToken&&scopeKey){try{localStorage.setItem(scopeKey,data);return;}catch(e){}}
+    scopedKey().then(function(key){if(!key)return;try{localStorage.setItem(key,data)}catch(e){}});
   }
   function schedule(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(save,350)}
   function stopRestore(){
@@ -93,14 +101,16 @@
   function clear(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(PREFIX)===0)localStorage.removeItem(k)})}catch(e){}}
   try{
     var remove=Storage.prototype.removeItem,clearStorage=Storage.prototype.clear,set=Storage.prototype.setItem;
-    Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(isAuthKey(k))setTimeout(restore,0)};
-    Storage.prototype.removeItem=function(k){remove.call(this,k);if(isAuthKey(k))clear()};
+    Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(isAuthKey(k)){scopeToken='';scopePromise=null;scopeKey=null;setTimeout(restore,0)}};
+    Storage.prototype.removeItem=function(k){remove.call(this,k);if(isAuthKey(k)){scopeToken='';scopePromise=null;scopeKey=null;clear()}};
     Storage.prototype.clear=function(){clearStorage.call(this);clear()};
   }catch(e){}
   document.addEventListener('input',function(e){if(touched&&e.target)touched.add(e.target);schedule()},true);
   document.addEventListener('change',function(e){if(touched&&e.target)touched.add(e.target);schedule()},true);
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('pagehide',save);
+  window.addEventListener('beforeunload',save);
+  window.addEventListener('freeze',save);
   window.addEventListener('pageshow',function(e){if(e.persisted)restore()});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else setTimeout(restore,0);
