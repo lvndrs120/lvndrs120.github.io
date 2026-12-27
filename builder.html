@@ -645,7 +645,7 @@ async function ghAuth(){
     d={device_code:fresh.device_code,user_code:fresh.user_code,verification_uri:fresh.verification_uri,interval:Number(fresh.interval)||5,expires_at:Date.now()+(Number(fresh.expires_in)||900)*1000};
     try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
   }
-  showHtml('m6','افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">github.com/login/device</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b> — ارجع إلى Lvndrs120 واضغط زر النقل مرة أخرى إذا أُعيد تحميل الصفحة.','info');
+  showHtml('m6','افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" style="color:#fff;text-decoration:underline">توثيق GitHub داخل هذه الواجهة</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b> — بعد الموافقة ارجع بزر الرجوع إلى Lvndrs120، ثم اضغط زر النقل لإكمال العملية.','info');
   let wait=(Number(d.interval)||5)*1000;
   while(Date.now()<Number(d.expires_at)){
     await new Promise(r=>setTimeout(r,wait));
