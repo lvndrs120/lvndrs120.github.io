@@ -633,7 +633,7 @@ function shortFromUrl(u){const m=/^https:\/\/github\.com\/([^\/]+)\/([^\/]+)\/ra
 function ghLogout(){GHT='';try{sessionStorage.removeItem('ghT')}catch(e){}loadApk()}
 function slugG(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)}
 async function ghPost(path,body){const r=await fetch(WORKER_URL+path,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){j={error:'NON_JSON_WORKER_RESPONSE',message:e.message}}if(window.__LAVNDR_DIAG__)window.__LAVNDR_DIAG__.log('github_transfer_endpoint',{path:path,http_status:r.status,route_header:r.headers.get('x-lavndr-route')||'',response:j});return j}
-async function ghAuth(){
+async function ghAuth(targetId){
   if(GHT)return GHT;
   // استئناف جلسة GitHub Device Flow بعد الرجوع من صفحة التوثيق أو إعادة تحميل الواجهة.
   let d=null;
@@ -645,7 +645,8 @@ async function ghAuth(){
     d={device_code:fresh.device_code,user_code:fresh.user_code,verification_uri:fresh.verification_uri,interval:Number(fresh.interval)||5,expires_at:Date.now()+(Number(fresh.expires_in)||900)*1000};
     try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
   }
-  showHtml('m6','افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" style="color:#fff;text-decoration:underline">توثيق GitHub داخل هذه الواجهة</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b> — بعد الموافقة ارجع بزر الرجوع إلى Lvndrs120، ثم اضغط زر النقل لإكمال العملية.','info');
+  const authMessageId=targetId||'m6';
+  showHtml(authMessageId,'لإكمال العملية: افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" style="color:#fff;text-decoration:underline">توثيق GitHub</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b>. بعد الموافقة ارجع إلى Lvndrs120؛ ستستأنف العملية تلقائيًا، وإن لم تستأنف اضغط زر النشر مرة أخرى.','info');
   let wait=(Number(d.interval)||5)*1000;
   while(Date.now()<Number(d.expires_at)){
     await new Promise(r=>setTimeout(r,wait));
@@ -751,7 +752,7 @@ async function promoPublish(){
   const o={tag:($('pmTag').value||'').trim().slice(0,90),about:($('pmAbout').value||'').trim().slice(0,240),color:S.promoColor||promoGet(b).color,theme:$('pmTheme').value};
   const bt=$('pmBtn');bt.disabled=true;showMsg('pmMsg','جاري النشر في حسابك…','info');
   try{
-    await ghAuth();const user=(await ghApi('/user')).json.login,short='https://'+user.toLowerCase()+'.github.io/'+repo;
+    await ghAuth('pmMsg');showMsg('pmMsg','تم توثيق GitHub بنجاح؛ جارٍ تجهيز صفحة التسويق ونشرها…','info');const user=(await ghApi('/user')).json.login,short='https://'+user.toLowerCase()+'.github.io/'+repo;
     await ghPut(user,repo,'promo.html',b64u(promoHtml(b,o,short)),'Lavenders: marketing page');
     lsSet('promo:'+b.appId,JSON.stringify(o));lsSet('promoOn:'+b.appId,'1');
     lsSet('ghUser:'+b.appId,user.toLowerCase());
