@@ -635,16 +635,33 @@ function slugG(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').
 async function ghPost(path,body){const r=await fetch(WORKER_URL+path,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){j={error:'NON_JSON_WORKER_RESPONSE',message:e.message}}if(window.__LAVNDR_DIAG__)window.__LAVNDR_DIAG__.log('github_transfer_endpoint',{path:path,http_status:r.status,route_header:r.headers.get('x-lavndr-route')||'',response:j});return j}
 async function ghAuth(){
   if(GHT)return GHT;
-  const d=await ghPost('/gh/device');if(!d.device_code)throw new Error(d.error_description||d.error||'تعذّر بدء الربط بـ GitHub');
-  showHtml('m6','افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">github.com/login/device</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b> — ثم ارجع هنا.','info');
-  let wait=(d.interval||5)*1000;const end=Date.now()+(d.expires_in||900)*1000;
-  while(Date.now()<end){
+  // استئناف جلسة GitHub Device Flow بعد الرجوع من صفحة التوثيق أو إعادة تحميل الواجهة.
+  let d=null;
+  try{d=JSON.parse(sessionStorage.getItem('ghDevicePending')||'null')}catch(e){}
+  if(!d||!d.device_code||!d.expires_at||Date.now()>=Number(d.expires_at)){
+    try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
+    const fresh=await ghPost('/gh/device');
+    if(!fresh.device_code)throw new Error(fresh.error_description||fresh.error||'تعذّر بدء الربط بـ GitHub');
+    d={device_code:fresh.device_code,user_code:fresh.user_code,verification_uri:fresh.verification_uri,interval:Number(fresh.interval)||5,expires_at:Date.now()+(Number(fresh.expires_in)||900)*1000};
+    try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
+  }
+  showHtml('m6','افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">github.com/login/device</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b> — ارجع إلى Lvndrs120 واضغط زر النقل مرة أخرى إذا أُعيد تحميل الصفحة.','info');
+  let wait=(Number(d.interval)||5)*1000;
+  while(Date.now()<Number(d.expires_at)){
     await new Promise(r=>setTimeout(r,wait));
     const t=await ghPost('/gh/token',{device_code:d.device_code});
-    if(t.access_token){GHT=t.access_token;try{sessionStorage.setItem('ghT',GHT)}catch(e){};return GHT}
+    if(t.access_token){
+      GHT=t.access_token;
+      try{sessionStorage.setItem('ghT',GHT);sessionStorage.removeItem('ghDevicePending')}catch(e){}
+      return GHT;
+    }
     if(t.error==='slow_down')wait+=5000;
-    else if(t.error&&t.error!=='authorization_pending')throw new Error(t.error_description||t.error);
+    else if(t.error&&t.error!=='authorization_pending'){
+      try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
+      throw new Error(t.error_description||t.error);
+    }
   }
+  try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
   throw new Error('انتهت مهلة الربط، حاول مرة أخرى');
 }
 async function ghApi(path,opt){
