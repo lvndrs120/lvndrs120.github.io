@@ -376,8 +376,15 @@ button {
 const WORKER_URL    = 'https://weathered-rice-9b91.omsomer1.workers.dev';
 const GSI_CLIENT_ID = '166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 
-let AUTH_TOKEN = sessionStorage.getItem('lavndr_token') || '';
-let USER_EMAIL = sessionStorage.getItem('lavndr_email') || '';
+let AUTH_TOKEN = '', USER_EMAIL = '';
+try {
+  const exp = Number(localStorage.getItem('lavndr_auth_expires') || sessionStorage.getItem('lavndr_auth_expires') || 0);
+  if (exp && Date.now() >= exp) ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){ sessionStorage.removeItem(k); localStorage.removeItem(k); });
+  else {
+    AUTH_TOKEN = sessionStorage.getItem('lavndr_token') || localStorage.getItem('lavndr_token') || '';
+    USER_EMAIL = sessionStorage.getItem('lavndr_email') || localStorage.getItem('lavndr_email') || '';
+  }
+} catch(e) {}
 // (ordersChart اتشال — مش من الأبعاد المعتمدة لتحليل الطلبات)
 
 function showToast(msg) {
@@ -387,8 +394,7 @@ function showToast(msg) {
 }
 
 function clearSessionAndReset(message) {
-  sessionStorage.removeItem('lavndr_token');
-  sessionStorage.removeItem('lavndr_email');
+  ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){ try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch(e) {} });
   AUTH_TOKEN = ''; USER_EMAIL = '';
   document.getElementById('mainWrap').style.display = 'none';
   document.getElementById('loginOverlay').style.display = 'flex';
@@ -423,8 +429,11 @@ async function handleCredentialResponse(response) {
     }
     AUTH_TOKEN = data.token;
     USER_EMAIL = data.email;
-    sessionStorage.setItem('lavndr_token', AUTH_TOKEN);
-    sessionStorage.setItem('lavndr_email', USER_EMAIL);
+    const authExpires = Date.now() + 24 * 60 * 60 * 1000;
+    ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){
+      const v = k === 'lavndr_token' ? AUTH_TOKEN : (k === 'lavndr_email' ? USER_EMAIL : String(authExpires));
+      sessionStorage.setItem(k, v); localStorage.setItem(k, v);
+    });
     // حتى من صفحة الأدمن، وجهة كل حساب يحددها الخادم وفق دوره واشتراكه.
     if (destination !== 'admin.html') {
       location.replace(destination);
