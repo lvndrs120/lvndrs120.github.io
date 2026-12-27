@@ -25,7 +25,7 @@
     var tag=el.tagName.toLowerCase(),type=(el.type||'').toLowerCase();
     if(!/^(input|textarea|select)$/.test(tag)||/^(password|hidden|file|submit|button|reset|image)$/.test(type))return false;
     var n=((el.name||'')+' '+(el.id||'')+' '+(el.autocomplete||'')).toLowerCase();
-    if(/token|secret|password|passwd|otp|verification|auth|credential|csrf|pin|security|access.?key/.test(n))return false;
+    if(/token|secret|password|passwd|otp|verification|auth|credential|csrf|pin|security|access.?key|device.?code|oauth|github.?code/.test(n))return false;
     if(type==='email'||type==='tel'||el.disabled||el.readOnly)return false;
     return true;
   }
