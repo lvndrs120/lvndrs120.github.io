@@ -317,7 +317,13 @@ if (window.LavCatalog) { LavCatalog.apply(GATE_OFFERS); enFix(); LavCatalog.refr
 const view = document.getElementById('view');
 
 // جلسة قائمة في نفس التبويب → ادخل الداشبورد مباشرة (يستعيد مكانك الأخير)
-try { if (sessionStorage.getItem('lavndr_token') && sessionStorage.getItem('lavndr_email') && !/home=1/.test(location.search)) location.replace('dashboard.html'); } catch (e) {}
+try {
+  const exp = Number(localStorage.getItem('lavndr_auth_expires') || sessionStorage.getItem('lavndr_auth_expires') || 0);
+  if (exp && Date.now() >= exp) ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){ sessionStorage.removeItem(k); localStorage.removeItem(k); });
+  const token = sessionStorage.getItem('lavndr_token') || localStorage.getItem('lavndr_token');
+  const email = sessionStorage.getItem('lavndr_email') || localStorage.getItem('lavndr_email');
+  if (token && email && (!exp || Date.now() < exp) && !/home=1/.test(location.search)) location.replace('dashboard.html');
+} catch (e) {}
 
 function priceFrom(o) {
   const vs = o.variants.map(v => parseFloat(String(v.price).replace(/,/g, ''))).filter(n => !isNaN(n));
