@@ -656,6 +656,8 @@ async function ghAuth(targetId){
     if(t.access_token){
       GHT=t.access_token;
       try{sessionStorage.setItem('ghT',GHT);sessionStorage.removeItem('ghDevicePending')}catch(e){}
+      // بعد تأكيد GitHub للرمز، أعد التطبيق إلى الواجهة مع إبقاء صفحة البناء وحالتها كما هي.
+      try{if(window.LavndrApp&&typeof window.LavndrApp.externalActionCompleted==='function')window.LavndrApp.externalActionCompleted('success')}catch(e){}
       return GHT;
     }
     if(t.error==='slow_down')wait+=5000;
