@@ -51,6 +51,32 @@ textarea{resize:vertical;min-height:60px}select option{background:#12121c}
 .step.run{color:var(--gold2)}.step.done{color:#8ff0c8}.step.fail{color:#ffb3c0}
 .dot{width:18px;text-align:center}
 #gsi{display:flex;justify-content:center;margin-top:16px}
+
+/* Builder visual system: clear hierarchy and consistent spacing */
+.wrap{max-width:620px;padding:18px 16px 100px}
+.top{padding:4px 2px 14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:22px}
+#app>h1{font-size:24px;line-height:1.35;letter-spacing:-.25px;margin:4px 2px 5px}
+#app>.sub{margin:0 2px 18px;line-height:1.8}
+.card{padding:17px;margin:0 0 14px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border-color:rgba(255,255,255,.105);box-shadow:0 8px 24px rgba(0,0,0,.13)}
+.card h2{margin:0 0 10px;font-size:16px;line-height:1.5;color:var(--gold2)}
+.card .small{line-height:1.85}
+label{margin:13px 0 6px;font-weight:600;color:rgba(255,255,255,.72)}
+input,textarea,select{min-height:44px;border-radius:12px;background:rgba(5,5,12,.52);border-color:rgba(255,255,255,.12)}
+textarea{min-height:76px}
+.row{gap:10px;align-items:flex-start}
+.btn{min-height:44px;border-radius:13px;margin-top:10px;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.btn.sec{box-shadow:none}
+.item{padding:14px;border-radius:15px;background:rgba(0,0,0,.18);margin:0 0 12px}
+.item-h{font-weight:700;margin-bottom:8px}
+.imgrow{padding-top:4px;flex-wrap:wrap}
+.imgrow .fbtn{display:inline-flex;align-items:center;min-height:40px}
+.editor-actions{display:grid;gap:8px;margin:4px 0 18px}
+.editor-actions .btn{margin:0}
+.card.build{transition:border-color .18s,background .18s;min-height:72px}
+.card.build:active{border-color:rgba(240,208,128,.5);background:rgba(255,255,255,.07)}
+.step{padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+.step:last-child{border-bottom:0}
+@media(max-width:420px){.wrap{padding:12px 12px 88px}.card{padding:14px;border-radius:16px}.row{flex-direction:column;gap:0}.row>*{width:100%}#app>h1{font-size:22px}}
 </style>
 <script id="lavndr-diagnostic-overlay">
 (function(){
@@ -309,7 +335,7 @@ function newBuild(){
 function renderEditor(){
   clearInterval(S.tick);
   const b=S.cur,slotKind=((S.ents.find(e=>e.slot===b.slot)||{}).kind)||'';
-  let h='<h1>'+(b.appId?'تعديل المتجر':'تطبيق جديد')+'</h1><p class="sub">بيانات البزنس والأصناف</p>'+privCard()+'<div class="card">';
+  let h='<h1>'+(b.appId?'تعديل المتجر':'تطبيق جديد')+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   if(!slotKind&&!b.appId)h+='<label>نوع البزنس</label><select id="f_kind"><option value="services"'+(b.kind==='services'?' selected':'')+'>خدمات</option><option value="products"'+(b.kind==='products'?' selected':'')+'>منتجات</option></select>';
   h+='<label>اسم البزنس أو البراند</label><input id="f_name" maxlength="60" value="'+esc(b.name)+'">';
   const pay=b.pay||{};
@@ -322,9 +348,9 @@ function renderEditor(){
   h+='<div class="row"><div><label>رمز العملة المحلية (اختياري)</label><input id="f_pcur" maxlength="5" dir="ltr" placeholder="SDG" value="'+esc(pay.currency)+'"></div><div><label>كم تساوي 1$ بها</label><input id="f_prate" inputmode="decimal" dir="ltr" placeholder="600" value="'+esc(pay.rate)+'"></div></div>';
   h+='<label>ملاحظة للزبون (اختياري)</label><textarea id="f_pnote" maxlength="200">'+esc(pay.note)+'</textarea>';
   h+='<div class="imgrow"><img class="thumb" id="bizThumb" src="'+esc(b.pendingBiz||b.bizImage||'')+'" onerror="this.style.visibility=\'hidden\'"><label class="fbtn" style="margin:0">صورة البزنس (تظهر كخلفية)<input type="file" accept="image/*" onchange="pickImg(this,\'biz\')"></label></div></div>';
-  h+='<h2 style="margin-top:18px">لون متجرك</h2><div class="small">لون الأزرار والعناصر في صفحة متجرك وتطبيقك.</div>'+stSwatches(b.accent);
-  h+='<h2>الأصناف (حتى '+S.rules.maxItems+')</h2><div id="items"></div><button class="btn sec" id="addBtn" onclick="addItem()">+ إضافة صنف</button>';
-  h+='<div id="m1" class="msg"></div><button class="btn" id="saveBtn" onclick="startSave()">'+(b.appId?'حفظ وتحديث المتجر':'إنشاء المتجر')+'</button><button class="btn sec" onclick="'+(b.appId?'renderDash()':'boot()')+'">رجوع</button>';
+  h+='<div class="card"><h2>هوية المتجر</h2><div class="small">اختر لون الأزرار والعناصر في صفحة متجرك وتطبيقك.</div>'+stSwatches(b.accent)+'</div>';
+  h+='<div class="card"><h2>الأصناف</h2><div class="small">أضف المنتجات أو الخدمات التي سيعرضها متجرك (حتى '+S.rules.maxItems+').</div><div id="items"></div><button class="btn sec" id="addBtn" onclick="addItem()">+ إضافة صنف</button></div>';
+  h+='<div class="editor-actions"><div id="m1" class="msg"></div><button class="btn" id="saveBtn" onclick="startSave()">'+(b.appId?'حفظ وتحديث المتجر':'إنشاء المتجر')+'</button><button class="btn sec" onclick="'+(b.appId?'renderDash()':'boot()')+'">رجوع</button></div>';
   $('app').innerHTML=h;renderItems();
 }
 const ST_COLORS=['#0f4f49','#1d3f8f','#5b3a9e','#9b2335','#a4561a','#2b6a2f','#3a4a5c','#a0286b'];
@@ -748,8 +774,7 @@ async function hostApk(auto){
     const tpl=await fetch('user-backend.gs.txt',{cache:'no-cache'}).then(r=>r.text());
     const short='https://'+user.toLowerCase()+'.github.io/'+repo;
     const readme='# '+b.name+'\n\nمتجر طلبات وتطبيق أندرويد أنشأهما نظام **لاڤندرز (Lavenders · LAVNDR120)** لهذا البزنس.\n\nStore and Android app generated for this business by Lavenders.\n\n- Short link: '+short+'\n- Store: '+storeLink(b)+'\n- Android app: [apk/store.apk](apk/store.apk)\n- Backend template: [backend/Code.gs](backend/Code.gs) (Google Apps Script; the live copy runs in the owner\'s own Google account)\n- Orders sheet and images live in the owner\'s Google account, not here.\n\nNo payment details, keys or customer data are stored in this repository.\n';
-    const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(b.name)+'</title><meta name="description" content="'+esc(b.name)+'"><meta property="og:title" content="'+esc(b.name)+'"><meta property="og:type" content="website"><meta name="theme-color" content="#06060c"><style>html,body{margin:0;height:100%;background:#06060c}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src="'+esc(storeLink(b))+'" allow="geolocation" title="'+esc(b.name)+'"></iframe><noscript><a href="'+esc(storeLink(b))+'">Open the store</a></noscript><script src="lvndr-state.js"></script>
-</body></html>';
+    const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(b.name)+'</title><meta name="description" content="'+esc(b.name)+'"><meta property="og:title" content="'+esc(b.name)+'"><meta property="og:type" content="website"><meta name="theme-color" content="#06060c"><style>html,body{margin:0;height:100%;background:#06060c}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src="'+esc(storeLink(b))+'" allow="geolocation" title="'+esc(b.name)+'"></iframe><noscript><a href="'+esc(storeLink(b))+'">Open the store</a></noscript><script src="lvndr-state.js"></script>\n</body></html>';
     await ghPut(user,repo,'README.md',b64u(readme),'Lavenders: README');
     await ghPut(user,repo,'backend/Code.gs',b64u(tpl),'Lavenders: backend template');
     await ghPut(user,repo,'store.json',b64u(JSON.stringify({name:b.name,kind:b.kind,appId:b.appId,store:storeLink(b),generator:'https://lvndrs120.github.io/'},null,1)),'Lavenders: store info');
