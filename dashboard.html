@@ -3748,8 +3748,8 @@ async function navApplyProgress() {
   NAV.rep++;
   try {
     if (currentRole === 'participant' && st.space === 'data' && getSpace() === '') { setSpace('data'); applySpace(); }
-    if (document.body.classList.contains('p1-mode')) return;   // صفحة ڤندكس/ماقما الداخلية تبقى هي المقصد
-    if (st.screen && st.screen !== navActiveScreen() && navScreenAllowed(st.screen)) navGoScreen(st.screen);
+    const preserveInternalPage = document.body.classList.contains('p1-mode'); // صفحة ڤندكس/ماقما الداخلية تبقى هي المقصد
+    if (!preserveInternalPage && st.screen && st.screen !== navActiveScreen() && navScreenAllowed(st.screen)) navGoScreen(st.screen);
     if (Array.isArray(st.fields)) {
       st.fields.forEach(function(saved) {
         const el = document.getElementById(saved.key) || document.querySelector('[name="'+String(saved.key).replace(/"/g,'\\"')+'"]');
