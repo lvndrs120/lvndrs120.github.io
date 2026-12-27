@@ -1,15 +1,20 @@
-/* LAVNDR120 page-state persistence — v1
- * UI state only: authentication tokens and other credentials are never written to localStorage.
- * Per-account SHA-256 scope prevents one account restoring another account's form data.
- * Snapshots expire 24 hours after their last update.
+/* LAVNDR120 page-state persistence — v2
+ * Saves non-sensitive form values and scroll position only.
+ * Never stores authentication tokens, passwords, or credentials in page snapshots.
+ * Restores dynamically-rendered forms after authentication and page initialization.
  */
 (function(){
   'use strict';
   if(location.origin!=='https://lvndrs120.github.io')return;
-  var PREFIX='lvndr:page-state:v1:',TTL=24*60*60*1000,KEYS=['lavndr_token','appb_token','mkv2_token'];
-  var path=location.pathname||'/',saveTimer=0,restoring=false;
+  var PREFIX='lvndr:page-state:v1:',TTL=24*60*60*1000;
+  var KEYS=['lavndr_token','appb_token','mkv2_token'];
+  var path=location.pathname||'/',saveTimer=0,restoring=false,pending=null,observer=null,restoreStop=0;
+  var touched=typeof WeakSet!=='undefined'?new WeakSet():null;
+  var restored=typeof WeakSet!=='undefined'?new WeakSet():null;
+  function isAuthKey(k){k=String(k||'');return KEYS.indexOf(k)>=0||/^(mkss:)?mkv2_token(?:[:_].*)?$/.test(k);}
   function sessionToken(){
     try{for(var i=0;i<KEYS.length;i++){var t=sessionStorage.getItem(KEYS[i])||localStorage.getItem(KEYS[i]);if(t)return t}}catch(e){}
+    try{var ks=Object.keys(localStorage);for(var j=0;j<ks.length;j++)if(isAuthKey(ks[j])){var v=localStorage.getItem(ks[j]);if(v)return v}}catch(e){}
     return '';
   }
   function scopedKey(){
@@ -41,38 +46,62 @@
     });
     return out;
   }
-  function snapshot(){return {v:1,at:Date.now(),path:path,scrollX:window.scrollX||0,scrollY:window.scrollY||0,fields:fields()}}
+  function snapshot(){return {v:2,at:Date.now(),path:path,scrollX:window.scrollX||0,scrollY:window.scrollY||0,fields:fields()}}
   function save(){
     if(restoring)return;
     scopedKey().then(function(key){if(!key)return;try{localStorage.setItem(key,JSON.stringify(snapshot()))}catch(e){}});
   }
   function schedule(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(save,350)}
+  function stopRestore(){
+    if(observer){try{observer.disconnect()}catch(e){}observer=null}
+    if(restoreStop){clearTimeout(restoreStop);restoreStop=0}
+    if(pending){try{window.scrollTo(pending.scrollX||0,pending.scrollY||0)}catch(e){}}
+    pending=null;restoring=false;
+  }
+  function applyPending(){
+    if(!pending)return;
+    var allDone=true;
+    (pending.fields||[]).forEach(function(item){
+      try{
+        var el=document.querySelectorAll(item.selector)[item.index];
+        if(!el||!safeField(el)||el.tagName.toLowerCase()!==item.tag){allDone=false;return}
+        if((touched&&touched.has(el))||(restored&&restored.has(el)))return;
+        if(item.type==='checkbox'||item.type==='radio')el.checked=!!item.checked;
+        else if(typeof item.value==='string')el.value=item.value;
+        if(restored)restored.add(el);
+        el.dispatchEvent(new Event('input',{bubbles:true}));
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+      }catch(e){allDone=false}
+    });
+    if(allDone)stopRestore();
+  }
   function restore(){
     scopedKey().then(function(key){
       if(!key)return;
       var data=null;try{data=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
-      if(!data||data.v!==1||data.path!==path||!data.at||Date.now()-data.at>TTL){try{localStorage.removeItem(key)}catch(e){}return}
-      restoring=true;
-      (data.fields||[]).forEach(function(item){
-        try{
-          var el=document.querySelectorAll(item.selector)[item.index];
-          if(!el||!safeField(el)||el.tagName.toLowerCase()!==item.tag)return;
-          if(item.type==='checkbox'||item.type==='radio')el.checked=!!item.checked;
-          else if(typeof item.value==='string')el.value=item.value;
-          el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
-        }catch(e){}
-      });
-      requestAnimationFrame(function(){try{window.scrollTo(data.scrollX||0,data.scrollY||0)}catch(e){}restoring=false});
+      if(!data||(data.v!==1&&data.v!==2)||data.path!==path||!data.at||Date.now()-data.at>TTL){try{localStorage.removeItem(key)}catch(e){}return}
+      if(observer){try{observer.disconnect()}catch(e){}observer=null}
+      if(restoreStop)clearTimeout(restoreStop);
+      pending=data;restoring=true;applyPending();
+      if(pending&&document.body&&window.MutationObserver){
+        observer=new MutationObserver(function(){applyPending()});
+        observer.observe(document.body,{childList:true,subtree:true});
+        restoreStop=setTimeout(stopRestore,12000);
+      }else if(pending){restoreStop=setTimeout(stopRestore,1200)}
     });
   }
   function clear(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(PREFIX)===0)localStorage.removeItem(k)})}catch(e){}}
   try{
-    var remove=Storage.prototype.removeItem,clearStorage=Storage.prototype.clear;
-    Storage.prototype.removeItem=function(k){remove.call(this,k);if(KEYS.indexOf(String(k))>=0)clear()};
+    var remove=Storage.prototype.removeItem,clearStorage=Storage.prototype.clear,set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(isAuthKey(k))setTimeout(restore,0)};
+    Storage.prototype.removeItem=function(k){remove.call(this,k);if(isAuthKey(k))clear()};
     Storage.prototype.clear=function(){clearStorage.call(this);clear()};
   }catch(e){}
-  document.addEventListener('input',schedule,true);document.addEventListener('change',schedule,true);
-  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('pagehide',save);
+  document.addEventListener('input',function(e){if(touched&&e.target)touched.add(e.target);schedule()},true);
+  document.addEventListener('change',function(e){if(touched&&e.target)touched.add(e.target);schedule()},true);
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('pagehide',save);
+  window.addEventListener('pageshow',function(e){if(e.persisted)restore()});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else setTimeout(restore,0);
   window.LvndrPageState={save:save,clear:clear,restore:restore};
