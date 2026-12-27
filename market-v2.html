@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<script src="lvndr-auth.js"></script>
 <meta name="robots" content="noindex">
 <script src="https://lvndrs120.github.io/lavndr-en.js"></script>
 
@@ -1009,7 +1010,7 @@ function mktVerify() {
     invalidateSubs(); builderHub = null; builderHubEmail = '';
     ['mkv2_role', 'mkv2_tier', 'mkv2_space', 'mkv2_view', 'mkv2_gate_pending', 'mkv2_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = r.session; USER_EMAIL = r.email;
-    sessionStorage.setItem('mkv2_token', AUTH_TOKEN); sessionStorage.setItem('mkv2_email', USER_EMAIL);
+    if(window.LvndrAuth)window.LvndrAuth.save('mkv2',AUTH_TOKEN,USER_EMAIL,Date.now()+86400000);else{sessionStorage.setItem('mkv2_token',AUTH_TOKEN);sessionStorage.setItem('mkv2_email',USER_EMAIL);}
     try { sessionStorage.setItem('mkv2_login_chooser', '1'); sessionStorage.setItem('mkv2_fresh_login', String(Date.now())); } catch (e) {}
     boot();
   }).catch(function () { m.textContent = 'تعذّر الاتصال'; });
@@ -1974,8 +1975,7 @@ function bootDemoMode() {
 }
 
 function clearSessionAndReset(message) {
-  sessionStorage.removeItem('mkv2_token');
-  sessionStorage.removeItem('mkv2_email');
+  if(window.LvndrAuth)window.LvndrAuth.clear('mkv2');else{sessionStorage.removeItem('mkv2_token');sessionStorage.removeItem('mkv2_email');}
   try { sessionStorage.removeItem('mkv2_chooser_done'); } catch (e) {}
   AUTH_TOKEN = ''; USER_EMAIL = ''; currentRole = null;
   invalidateSubs(); builderHub = null; try { sessionStorage.removeItem('mkv2_role'); } catch (e) {}
@@ -2012,8 +2012,7 @@ async function handleCredentialResponse(response) {
     ['mkv2_role','mkv2_tier','mkv2_space','mkv2_view','mkv2_gate_pending','mkv2_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = data.token;
     USER_EMAIL = data.email;
-    sessionStorage.setItem('mkv2_token', AUTH_TOKEN);
-    sessionStorage.setItem('mkv2_email', USER_EMAIL);
+    if(window.LvndrAuth)window.LvndrAuth.save('mkv2',AUTH_TOKEN,USER_EMAIL,Date.now()+86400000);else{sessionStorage.setItem('mkv2_token',AUTH_TOKEN);sessionStorage.setItem('mkv2_email',USER_EMAIL);}
     try { sessionStorage.setItem('mkv2_login_chooser', '1'); } catch (e) {}
     try { sessionStorage.setItem('mkv2_fresh_login', String(Date.now())); } catch (e) {}
     boot();

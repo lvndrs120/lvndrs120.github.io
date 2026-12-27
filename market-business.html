@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<script src="lvndr-auth.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <script>
 /* جسر اللغة: lavndr-en.js يستعمل mkv2_lang وبقية صفحات المؤشر mkv2_lang */
@@ -438,8 +439,7 @@ function esc(str) {
 }
 
 function clearSessionAndReset(message) {
-  sessionStorage.removeItem('mkv2_token');
-  sessionStorage.removeItem('mkv2_email');
+  if(window.LvndrAuth)window.LvndrAuth.clear('mkv2');else{sessionStorage.removeItem('mkv2_token');sessionStorage.removeItem('mkv2_email');}
   AUTH_TOKEN = ''; USER_EMAIL = '';
   document.getElementById('mainWrap').style.display = 'none';
   document.getElementById('loginOverlay').style.display = 'flex';
@@ -467,8 +467,7 @@ async function handleCredentialResponse(response) {
       return;
     }
     AUTH_TOKEN = data.token; USER_EMAIL = data.email;
-    sessionStorage.setItem('mkv2_token', AUTH_TOKEN);
-    sessionStorage.setItem('mkv2_email', USER_EMAIL);
+    if(window.LvndrAuth)window.LvndrAuth.save('mkv2',AUTH_TOKEN,USER_EMAIL,Date.now()+86400000);else{sessionStorage.setItem('mkv2_token',AUTH_TOKEN);sessionStorage.setItem('mkv2_email',USER_EMAIL);}
     boot();
   } catch(e) {
     document.getElementById('loginMsg').textContent = 'فشل الاتصال — حاول مرة أخرى';
