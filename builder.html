@@ -577,19 +577,28 @@ async function ghAuth(){
   throw new Error('انتهت مهلة الربط، حاول مرة أخرى');
 }
 async function ghApi(path,opt){
-  opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+GHT,Accept:'application/vnd.github+json'},opt.headers||{});
-  const r=await fetch('https://api.github.com'+path,opt);let j={};try{j=await r.json()}catch(e){}
+  opt=Object.assign({},opt||{});
+  const method=String(opt.method||'GET').toUpperCase();
+  opt.headers=Object.assign({Authorization:'Bearer '+GHT,Accept:'application/vnd.github+json'},opt.headers||{});
+  const r=await fetch('https://api.github.com'+path,opt);let j={};
+  try{j=await r.json()}catch(e){}
   if(r.status===401){GHT='';try{sessionStorage.removeItem('ghT')}catch(e){}}
-  if(!r.ok&&r.status!==404)throw new Error(j.message||('GitHub '+r.status));
+  // 404 is an expected lookup result only for GET (repo/file existence checks).
+  if(!r.ok&&!(method==='GET'&&r.status===404)){
+    const message=(j&&j.message)||('GitHub '+r.status);
+    const error=new Error(message);error.status=r.status;error.github=j;throw error;
+  }
   return{status:r.status,json:j}
 }
 function b64u(s){return btoa(unescape(encodeURIComponent(s)))}
 function b64buf(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 async function ghPut(user,repo,path,b64,msg){
   const g=await ghApi('/repos/'+user+'/'+repo+'/contents/'+path);
-  const body={message:msg,content:b64,branch:'main'};if(g.status===200&&g.json.sha)body.sha=g.json.sha;
+  const body={message:msg,content:b64,branch:'main'};
+  if(g.status===200&&g.json.sha)body.sha=g.json.sha;
   const p=await ghApi('/repos/'+user+'/'+repo+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)});
-  if(p.status===404)throw new Error('تعذّر الكتابة في الريبو');
+  if(p.status!==200&&p.status!==201)throw new Error('GitHub لم يؤكد حفظ الملف: '+path);
+  return p.json;
 }
 function playBox(apkUrl){
   const u=String(apkUrl||'').replace(/\.apk$/,'.aab');
