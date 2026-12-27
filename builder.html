@@ -646,7 +646,7 @@ async function ghAuth(targetId){
     try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
   }
   const authMessageId=targetId||'m6';
-  showHtml(authMessageId,'لإكمال العملية: افتح <a href="'+esc(d.verification_uri)+'?user_code='+esc(d.user_code)+'" style="color:#fff;text-decoration:underline">توثيق GitHub</a> وأدخل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b>. بعد الموافقة ارجع إلى Lvndrs120؛ ستستأنف العملية تلقائيًا، وإن لم تستأنف اضغط زر النشر مرة أخرى.','info');
+  const ghReturnPath=new URL(d.verification_uri).pathname+'?user_code='+encodeURIComponent(d.user_code);\n  const ghLoginUrl='https://github.com/login?return_to='+encodeURIComponent(ghReturnPath);\n  showHtml(authMessageId,'لإكمال العملية: افتح <a href="'+esc(ghLoginUrl)+'" style="color:#fff;text-decoration:underline">تسجيل الدخول إلى GitHub</a> ثم اختر Continue with Google إن ظهر، وبعد الدخول أكمل الرمز: <b dir="ltr" style="font-size:18px">'+esc(d.user_code)+'</b>. بعد الموافقة ارجع إلى Lvndrs120؛ ستستأنف العملية تلقائيًا، وإن لم تستأنف اضغط زر النشر مرة أخرى.','info');
   let wait=(Number(d.interval)||5)*1000;
   while(Date.now()<Number(d.expires_at)){
     await new Promise(r=>setTimeout(r,wait));
