@@ -134,7 +134,7 @@ const WORKER_URL='https://weathered-rice-9b91.omsomer1.workers.dev';
 const GSI_CLIENT_ID='166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 const STORE_PAGE='https://lvndrs120.github.io/store.html';
 const G_SCOPES='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
-let TOKEN='',EMAIL='';try{TOKEN=sessionStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||''}catch(e){}
+let TOKEN='',EMAIL='';try{TOKEN=sessionStorage.getItem('appb_token')||localStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||localStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||localStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||localStorage.getItem('lavndr_email')||''}catch(e){}
 let S={rules:{minValue:4.275,maxItems:9},ents:[],builds:[],cur:null,tick:null,active:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,7 +156,7 @@ async function api(action,params,post){
     return j||{error:'رد فارغ'};
   }catch(e){return {error:'فشل الاتصال — تحقق من الإنترنت'}}
 }
-function logout(){TOKEN='';EMAIL='';try{sessionStorage.removeItem('appb_token');sessionStorage.removeItem('appb_email')}catch(e){}showLogin('سجّل دخولك للمتابعة')}
+function logout(){TOKEN='';EMAIL='';try{['appb_token','appb_email'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}catch(e){}showLogin('سجّل دخولك للمتابعة')}
 function showLogin(m){
   $('app').innerHTML='<div class="card" style="text-align:center"><h1>بناء تطبيقك</h1><p class="sub">'+esc(m||'سجّل دخولك بحساب Google')+'</p><div id="gsi"></div></div>';
   if(window.LavndrApp&&typeof window.LavndrApp.signIn==='function'){window.handleCredentialResponse=onCred;$('gsi').innerHTML='<button class="btn" onclick="LavndrApp.signIn()">تسجيل الدخول بحساب Google</button>';return}
@@ -168,7 +168,7 @@ async function onCred(resp){
     const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',idToken:resp.credential,scope:'builder'})});
     const j=await r.json();
     if(!j.token){showLogin('فشل تسجيل الدخول — حاول مرة أخرى');return}
-    TOKEN=j.token;EMAIL=j.email;try{sessionStorage.setItem('appb_token',TOKEN);sessionStorage.setItem('appb_email',EMAIL)}catch(e){}
+    TOKEN=j.token;EMAIL=j.email;try{sessionStorage.setItem('appb_token',TOKEN);sessionStorage.setItem('appb_email',EMAIL);localStorage.setItem('appb_token',TOKEN);localStorage.setItem('appb_email',EMAIL)}catch(e){}
     // مشترك فعّال يدخل عبر صفحة البناء ← واجهة «اشتراكاتك» في الداشبورد؛ غير المشترك يبقى في صفحة البناء
     try{
       const r2=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',idToken:resp.credential})});const j2=await r2.json();
@@ -267,7 +267,14 @@ async function boot(){
   $('app').innerHTML='<div class="card sub">جاري التحميل…</div>';
   const j=await api('appb_my_builds');
   if(j.error){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(j.error)+'</div><button class="btn sec" onclick="boot()">إعادة المحاولة</button></div>';return}
-  S.rules=j.rules||S.rules;S.ents=j.entitlements||[];S.builds=j.builds||[];SHEETREQ=j.sheetRequests||{};SHAREWITH=j.shareWith||'';renderList();
+  S.rules=j.rules||S.rules;S.ents=j.entitlements||[];S.builds=j.builds||[];SHEETREQ=j.sheetRequests||{};SHAREWITH=j.shareWith||'';
+  const pendingId=lsGet('ghTransferApp'),pendingAt=Number(lsGet('ghTransferAt')||0);
+  if(pendingId&&pendingAt&&Date.now()-pendingAt<60*60*1000){
+    const pendingBuild=S.builds.find(x=>x.appId===pendingId);
+    if(pendingBuild){S.cur=pendingBuild;renderDash('استعدنا عملية نقل GitHub؛ سيُستكمل النقل تلقائياً.');setTimeout(()=>hostApk(true),1200);return;}
+    try{localStorage.removeItem('ghTransferApp');localStorage.removeItem('ghTransferAt')}catch(e){}
+  }
+  renderList();
 }
 function statusPill(b){const m={draft:'قيد الإنشاء',trial:'تجربة',paid:'قابل للنشر',expired:'انتهت التجربة'};return '<span class="pill '+esc(b.status)+'">'+(m[b.status]||esc(b.status))+'</span>'}
 function privCard(){return '<div class="card" style="border-color:rgba(143,240,200,.35)"><h2 style="margin-top:0">بياناتك لك</h2><div class="small" style="line-height:2">'+
@@ -650,25 +657,25 @@ async function loadApk(){
 }
 // ───────────── ريبو المستخدم في GitHub ─────────────
 const CENTRAL_REPO='lvndrs120/lvndrs120.github.io';
-let GHT='';try{GHT=sessionStorage.getItem('ghT')||'';localStorage.removeItem('ghT')}catch(e){}
+let GHT='';try{GHT=sessionStorage.getItem('ghT')||localStorage.getItem('ghT')||''}catch(e){}
 let HOSTING=false;
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function shortFromUrl(u){const m=/^https:\/\/github\.com\/([^\/]+)\/([^\/]+)\/raw\//.exec(String(u||''));return m?'https://'+m[1].toLowerCase()+'.github.io/'+m[2]:''}
-function ghLogout(){GHT='';try{sessionStorage.removeItem('ghT')}catch(e){}loadApk()}
+function ghLogout(){GHT='';try{sessionStorage.removeItem('ghT');localStorage.removeItem('ghT');sessionStorage.removeItem('ghDevicePending');localStorage.removeItem('ghDevicePending');if(S.cur&&S.cur.appId){localStorage.removeItem('ghTransferApp');localStorage.removeItem('ghTransferAt');localStorage.removeItem('ghPendingRepo:'+S.cur.appId)}}catch(e){}loadApk()}
 function slugG(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)}
 async function ghPost(path,body){const r=await fetch(WORKER_URL+path,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){j={error:'NON_JSON_WORKER_RESPONSE',message:e.message}}if(window.__LAVNDR_DIAG__)window.__LAVNDR_DIAG__.log('github_transfer_endpoint',{path:path,http_status:r.status,route_header:r.headers.get('x-lavndr-route')||'',response:j});return j}
 async function ghAuth(targetId){
   if(GHT)return GHT;
   // استئناف جلسة GitHub Device Flow بعد الرجوع من صفحة التوثيق أو إعادة تحميل الواجهة.
   let d=null;
-  try{d=JSON.parse(sessionStorage.getItem('ghDevicePending')||'null')}catch(e){}
+  try{d=JSON.parse(localStorage.getItem('ghDevicePending')||sessionStorage.getItem('ghDevicePending')||'null')}catch(e){}
   if(!d||!d.device_code||!d.expires_at||Date.now()>=Number(d.expires_at)){
-    try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
+    try{sessionStorage.removeItem('ghDevicePending');localStorage.removeItem('ghDevicePending')}catch(e){}
     const fresh=await ghPost('/gh/device');
     if(!fresh.device_code)throw new Error(fresh.error_description||fresh.error||'تعذّر بدء الربط بـ GitHub');
     d={device_code:fresh.device_code,user_code:fresh.user_code,verification_uri:fresh.verification_uri,interval:Number(fresh.interval)||5,expires_at:Date.now()+(Number(fresh.expires_in)||900)*1000};
-    try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
+    try{sessionStorage.setItem('ghDevicePending',JSON.stringify(d));localStorage.setItem('ghDevicePending',JSON.stringify(d))}catch(e){}
   }
   const authMessageId=targetId||'m6';
   const ghReturnPath=new URL(d.verification_uri).pathname+'?user_code='+encodeURIComponent(d.user_code);
@@ -680,19 +687,19 @@ async function ghAuth(targetId){
     const t=await ghPost('/gh/token',{device_code:d.device_code});
     if(t.access_token){
       GHT=t.access_token;
-      try{sessionStorage.setItem('ghT',GHT);sessionStorage.removeItem('ghDevicePending')}catch(e){}
+      try{sessionStorage.setItem('ghT',GHT);localStorage.setItem('ghT',GHT);sessionStorage.removeItem('ghDevicePending');localStorage.removeItem('ghDevicePending')}catch(e){}
       // بعد تأكيد GitHub للرمز، أعد التطبيق إلى الواجهة مع إبقاء صفحة البناء وحالتها كما هي.
       try{if(window.LavndrApp&&typeof window.LavndrApp.externalActionCompleted==='function')window.LavndrApp.externalActionCompleted('success')}catch(e){}
       return GHT;
     }
     if(t.error==='slow_down')wait+=5000;
     else if(t.error&&t.error!=='authorization_pending'){
-      try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
-      throw new Error(t.error_description||t.error);
+      try{sessionStorage.removeItem('ghDevicePending');localStorage.removeItem('ghDevicePending')}catch(e){}
+      const authError=new Error(t.error_description||t.error);authError.code=t.error;throw authError;
     }
   }
-  try{sessionStorage.removeItem('ghDevicePending')}catch(e){}
-  throw new Error('انتهت مهلة الربط، حاول مرة أخرى');
+  try{sessionStorage.removeItem('ghDevicePending');localStorage.removeItem('ghDevicePending')}catch(e){}
+  throw new Error('انتهت مهلة رمز GitHub (15 دقيقة). ابدأ التوثيق من جديد؛ وستبقى جلسة Lvndrs120 محفوظة.');
 }
 async function ghApi(path,opt){
   opt=Object.assign({},opt||{});
@@ -700,7 +707,7 @@ async function ghApi(path,opt){
   opt.headers=Object.assign({Authorization:'Bearer '+GHT,Accept:'application/vnd.github+json'},opt.headers||{});
   const r=await fetch('https://api.github.com'+path,opt);let j={};
   try{j=await r.json()}catch(e){}
-  if(r.status===401){GHT='';try{sessionStorage.removeItem('ghT')}catch(e){}}
+  if(r.status===401){GHT='';try{sessionStorage.removeItem('ghT');localStorage.removeItem('ghT')}catch(e){}}
   // 404 is an expected lookup result only for GET (repo/file existence checks).
   if(!r.ok&&!(method==='GET'&&r.status===404)){
     const message=(j&&j.message)||('GitHub '+r.status);
@@ -722,9 +729,10 @@ function playBox(apkUrl){
   const u=String(apkUrl||'').replace(/\.apk$/,'.aab');
   return '<div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.9"><b>📦 للنشر على Google Play</b><br>ملف الحزمة <span dir="ltr">AAB</span> الذي تطلبه Google Play يُنشأ مع كل بناء ويُنقل إلى حسابك. تحتاج حساب مطوّر Play خاصاً بك، وصفحة سياسة خصوصية، وتعبئة نموذج أمان البيانات.<br><a class="link" dir="ltr" href="'+esc(u)+'" target="_blank" rel="noopener">تنزيل ملف AAB</a><div class="small" style="margin-top:4px">إن لم يُفتح الرابط فأعد بناء التطبيق ليظهر الملف.</div></div>'}
 async function hostApk(auto){
-  if(HOSTING)return;const b=S.cur;let name=auto===true?lsGet('ghRepo:'+b.appId):(($('ghName')||{}).value||'').trim().toLowerCase();
+  if(HOSTING||!S.cur||!S.cur.appId)return;const b=S.cur;let name=auto===true?(lsGet('ghPendingRepo:'+b.appId)||lsGet('ghRepo:'+b.appId)):(($('ghName')||{}).value||'').trim().toLowerCase();
   if(!name)name=slugG(b.name)||'store';
   if(!/^[a-z0-9][a-z0-9-]{2,38}$/.test(name)){showMsg('m6','الاسم القصير: حروف إنجليزية صغيرة وأرقام وشرطة، من 3 إلى 39 حرفاً','err');return}
+  try{localStorage.setItem('ghTransferApp',b.appId);localStorage.setItem('ghTransferAt',String(Date.now()));localStorage.setItem('ghPendingRepo:'+b.appId,name)}catch(e){}
   HOSTING=true;const bt=$('ghBtn');if(bt)bt.disabled=true;
   try{
     showMsg('m6',auto===true?'جاري تحديث تطبيقك في حسابك على GitHub…':'جاري الربط بحساب GitHub…','info');await ghAuth();
@@ -748,8 +756,8 @@ async function hostApk(auto){
     try{const br=await fetch(WORKER_URL+'/gh/apk?id='+encodeURIComponent(b.appId)+'&fmt=aab');if(br.ok)await ghPut(user,repo,'apk/store.aab',b64buf(await br.arrayBuffer()),'Lavenders: Google Play bundle (AAB)')}catch(e){}
     const url='https://github.com/'+user+'/'+repo+'/raw/main/apk/store.apk';
     const j=await api('appb_apk_hosted',{appId:b.appId,url:url},true);if(j.error)throw new Error(j.message||j.error);
-    lsSet('ghRepo:'+b.appId,repo);lsSet('ghUser:'+b.appId,user.toLowerCase());HOSTING=false;loadApk();
-  }catch(err){HOSTING=false;const bt2=$('ghBtn');if(bt2)bt2.disabled=false;showMsg('m6',err.message||'تعذّر النقل','err')}
+    lsSet('ghRepo:'+b.appId,repo);lsSet('ghUser:'+b.appId,user.toLowerCase());try{localStorage.removeItem('ghTransferApp');localStorage.removeItem('ghTransferAt');localStorage.removeItem('ghPendingRepo:'+b.appId)}catch(e){}HOSTING=false;loadApk();
+  }catch(err){HOSTING=false;if(err&&err.code&&err.code!=='authorization_pending'){try{localStorage.removeItem('ghTransferApp');localStorage.removeItem('ghTransferAt');localStorage.removeItem('ghPendingRepo:'+b.appId)}catch(e){}}const bt2=$('ghBtn');if(bt2)bt2.disabled=false;showMsg('m6',(err.message||'تعذّر النقل')+' — يمكنك العودة لاحقاً وسيُستأنف النقل إذا كان رمز GitHub ما زال صالحاً.','err')}
 }
 // ───── صفحة التسويق (تُنشر في ريبو المستخدم: <رابطك>/promo.html) ─────
 const PROMO_COLORS=['#d4af37','#10b981','#3b82f6','#ec4899','#f97316','#8b5cf6'];
