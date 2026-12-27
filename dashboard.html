@@ -909,8 +909,16 @@ const GSI_CLIENT_ID = '166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.google
 
 // ✅ ما فيش API_KEY هنا نهائياً — الـ Worker هو اللي يضيفه سيرفرياً قبل ما يوصل لـ GAS.
 // ✅ ما فيش أي توكن محقون من السيرفر — التوكن بييجي فقط بعد تسجيل دخول Google حقيقي والتحقق منه.
-let AUTH_TOKEN = sessionStorage.getItem('lavndr_token') || '';
-let USER_EMAIL = sessionStorage.getItem('lavndr_email') || '';
+let AUTH_TOKEN = '', USER_EMAIL = '';
+try {
+  const savedExpiry = Number(localStorage.getItem('lavndr_auth_expires') || sessionStorage.getItem('lavndr_auth_expires') || 0);
+  if (savedExpiry && Date.now() >= savedExpiry) {
+    ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){ sessionStorage.removeItem(k); localStorage.removeItem(k); });
+  } else {
+    AUTH_TOKEN = sessionStorage.getItem('lavndr_token') || localStorage.getItem('lavndr_token') || '';
+    USER_EMAIL = sessionStorage.getItem('lavndr_email') || localStorage.getItem('lavndr_email') || '';
+  }
+} catch (e) {}
 let _subsEmail = '', builderHubEmail = '';
 let _subsCache = null, _subsAt = 0, _subsTok = '', _subsP = null, _bhTarget = null, _hubBusy = false, _lastLoadAt = Date.now();
 // ✅ جديد: دور المستخدم الحالي كما يرجعه الباك اند (admin/participant/subscriber/visitor)
@@ -1866,8 +1874,7 @@ function bootDemoMode() {
 }
 
 function clearSessionAndReset(message) {
-  sessionStorage.removeItem('lavndr_token');
-  sessionStorage.removeItem('lavndr_email');
+  ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){ try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch(e) {} });
   try { sessionStorage.removeItem('lavndr_chooser_done'); } catch (e) {}
   AUTH_TOKEN = ''; USER_EMAIL = ''; currentRole = null;
   invalidateSubs(); builderHub = null; try { sessionStorage.removeItem('lavndr_role'); } catch (e) {}
@@ -1908,8 +1915,11 @@ async function handleCredentialResponse(response) {
     ['lavndr_role','lavndr_tier','lavndr_space','lavndr_view','lavndr_gate_pending','lavndr_sub_intent'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
     AUTH_TOKEN = data.token;
     USER_EMAIL = data.email;
-    sessionStorage.setItem('lavndr_token', AUTH_TOKEN);
-    sessionStorage.setItem('lavndr_email', USER_EMAIL);
+    const authExpires = Date.now() + 24 * 60 * 60 * 1000;
+    ['lavndr_token','lavndr_email','lavndr_auth_expires'].forEach(function(k){
+      const v = k === 'lavndr_token' ? AUTH_TOKEN : (k === 'lavndr_email' ? USER_EMAIL : String(authExpires));
+      sessionStorage.setItem(k, v); localStorage.setItem(k, v);
+    });
     try { sessionStorage.setItem('lavndr_login_chooser', '1'); } catch (e) {}
     try { sessionStorage.setItem('lavndr_fresh_login', String(Date.now())); } catch (e) {}
     // وجهة الدخول مصدرها قرار الخادم بعد فحص الدور والاشتراك.
@@ -3594,7 +3604,13 @@ function navGoScreen(name) {
 function navGateOpen() { const m = document.getElementById('subscribeGateModal'); return !!m && m.style.display === 'block'; }
 
 function navSnapshot() {
-  const s = { page: 'dashboard', screen: navActiveScreen(), space: getSpace() };
+  const s = { page: 'dashboard', screen: navActiveScreen(), space: getSpace(), scrollY: window.scrollY || 0, fields: [] };
+  document.querySelectorAll('input,textarea,select').forEach(function(el) {
+    const key = el.id || el.name || '';
+    const type = String(el.type || '').toLowerCase();
+    if (!key || /password|otp|secret|token|code|card|bank/i.test(key) || ['password','file','hidden','submit','button'].indexOf(type) >= 0) return;
+    s.fields.push({ key:key, type:type, value:(type==='checkbox'||type==='radio') ? !!el.checked : el.value });
+  });
   if (navGateOpen() && NAV.gate) s.gate = { view: NAV.gate.view, key: NAV.gate.key || '', variant: NAV.gate.variant || '' };
   return s;
 }
@@ -3613,6 +3629,10 @@ function navSaveNow() {
   } catch (e) {}
 }
 document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') navSaveNow(); });
+document.addEventListener('input', function(e) { if (e.target && e.target.matches('input,textarea,select')) navSaveSoon(); }, true);
+document.addEventListener('change', function(e) { if (e.target && e.target.matches('input,textarea,select')) navSaveSoon(); }, true);
+window.addEventListener('scroll', function(){ navSaveSoon(); }, { passive:true });
+window.addEventListener('pagehide', navSaveNow);
 
 function navPush(st) {
   if (NAV.applying) { navSaveSoon(); return; }
@@ -3709,7 +3729,10 @@ function navFetchProgress() {
   NAV.progress = null; NAV.gateConsumed = false;
   NAV.progressP = fetch(WORKER_URL + '?action=my_progress&token=' + encodeURIComponent(AUTH_TOKEN))
     .then(function(r) { return r.json(); })
-    .then(function(j) { NAV.progress = (j && j.state) ? j.state : null; })
+    .then(function(j) {
+      NAV.progress = (j && j.state && Object.keys(j.state).length) ? j.state : null;
+      if (!NAV.progress) { try { NAV.progress = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {} }
+    })
     .catch(function() { try { NAV.progress = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {} })
     .then(function() { return NAV.progress; });
 }
@@ -3727,6 +3750,15 @@ async function navApplyProgress() {
     if (currentRole === 'participant' && st.space === 'data' && getSpace() === '') { setSpace('data'); applySpace(); }
     if (document.body.classList.contains('p1-mode')) return;   // صفحة ڤندكس/ماقما الداخلية تبقى هي المقصد
     if (st.screen && st.screen !== navActiveScreen() && navScreenAllowed(st.screen)) navGoScreen(st.screen);
+    if (Array.isArray(st.fields)) {
+      st.fields.forEach(function(saved) {
+        const el = document.getElementById(saved.key) || document.querySelector('[name="'+String(saved.key).replace(/"/g,'\\"')+'"]');
+        if (!el) return;
+        if (saved.type === 'checkbox' || saved.type === 'radio') el.checked = !!saved.value;
+        else el.value = saved.value == null ? '' : String(saved.value);
+      });
+    }
+    if (Number.isFinite(Number(st.scrollY))) setTimeout(function(){ window.scrollTo(0, Math.max(0, Number(st.scrollY))); }, 120);
   } finally { NAV.rep--; }
 }
 const loadDataOrig = loadData;
