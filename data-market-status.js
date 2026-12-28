@@ -1,6 +1,7 @@
 /* Public data-path market readiness indicator.
  * The count is returned by the backend's canonical subscription readiness
- * rule: active businesses with a name, category and valid destination link.
+ * rule: unique active businesses with a completed index enrollment timestamp,
+ * name, category and valid destination link.
  */
 (function () {
   'use strict';
@@ -13,14 +14,22 @@
     ready = Math.min(ready, target);
     var pct = Math.min(100, Math.round(ready * 100 / target));
     var complete = market.complete === true && ready >= target;
+    var isEn = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ||
+      /^\\/en\\//.test(location.pathname);
     document.querySelectorAll('[data-market-subscribe-tier]').forEach(function (link) {
       var label = complete ? link.getAttribute('data-label-direct') : link.getAttribute('data-label-pre');
       if (label) link.textContent = label;
     });
-    var title = complete ? 'اكتمل ربط السوق' : 'السوق لم يكتمل بعد';
-    var detail = complete
-      ? 'اكتمل ربط ' + ready + ' من ' + target + ' بزنساً مؤهلاً. أصبح السوق جاهزاً لمسار الاشتراك المباشر.'
-      : 'تم ربط ' + ready + ' من ' + target + ' بزنساً مؤهلاً (' + pct + '%). يمكنك تسجيل ما قبل الاشتراك الآن، والدفع المسبق اختياري؛ ويبدأ الدفع المباشر تلقائياً عند اكتمال الربط.';
+    var title = isEn
+      ? (complete ? 'Market is complete' : 'Market is still being built')
+      : (complete ? 'اكتمل ربط السوق' : 'السوق لم يكتمل بعد');
+    var detail = isEn
+      ? (complete
+        ? ready + ' of ' + target + ' eligible businesses are connected. The market is ready for direct subscriptions.'
+        : ready + ' of ' + target + ' eligible businesses are connected (' + pct + '%). You can register a pre-subscription now; prepayment is optional. Direct subscription starts automatically when the market is complete.')
+      : (complete
+        ? 'اكتمل ربط ' + ready + ' من ' + target + ' بزنساً مؤهلاً. أصبح السوق جاهزاً لمسار الاشتراك المباشر.'
+        : 'تم ربط ' + ready + ' من ' + target + ' بزنساً مؤهلاً (' + pct + '%). يمكنك تسجيل ما قبل الاشتراك الآن، والدفع المسبق اختياري؛ ويبدأ الدفع المباشر تلقائياً عند اكتمال الربط.');
     node.innerHTML =
       '<div style="font-weight:800;font-size:15px;margin-bottom:7px;color:' + (complete ? '#6EE7B7' : '#F0D080') + '">' + title + '</div>' +
       '<div style="font-size:13px;line-height:1.9">' + detail + '</div>' +
@@ -38,7 +47,11 @@
         paint(node, data.marketReadiness);
       })
       .catch(function () {
-        node.textContent = 'تعذّر تحديث حالة السوق الآن. لن نعرض رقماً غير مؤكد؛ يمكنك متابعة الاشتراك وسيحسم النظام الحالة عند إرسال الطلب.';
+        var isEn = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ||
+          /^\\/en\\//.test(location.pathname);
+        node.textContent = isEn
+          ? 'Market status could not be verified. No unconfirmed count will be shown; you can continue and the server will determine eligibility when you submit.'
+          : 'تعذّر تحديث حالة السوق الآن. لن نعرض رقماً غير مؤكد؛ يمكنك متابعة الاشتراك وسيحسم النظام الحالة عند إرسال الطلب.';
         document.querySelectorAll('[data-market-subscribe-tier]').forEach(function (link) {
           var label = link.getAttribute('data-label-unknown');
           if (label) link.textContent = label;
