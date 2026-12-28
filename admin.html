@@ -956,8 +956,17 @@ async function loadAppSheetReqs() {
     const data = await authGet('admin_appb_sheet_requests'), rows = data.rows || [];
     document.getElementById('asrCount').textContent = rows.filter(r => r.status === 'pending').length;
     if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد طلبات</div>'; return; }
-    el.innerHTML = rows.slice(0, 50).map((r, i) => `<div class="row"><div class="info"><div class="email">${esc(r.name)} <span style="opacity:.6">(${esc(r.email)})</span></div>
-      <div class="meta" dir="ltr" style="word-break:break-all">${esc(r.sheetId)} · ${esc(r.status)}</div></div><div class="btns">${r.status === 'pending' ? `<button class="approve" data-asr="${i}" data-d="accepted">قبول وإدراج</button><button class="reject" data-asr="${i}" data-d="rejected">رفض</button>` : ''}</div></div>`).join('');
+    el.innerHTML = rows.slice(0, 50).map((r, i) => `<div class="row"><div class="info"><div class="email">${esc(r.name)} <span style="opacity:.6">(${esc(r.email)})</span> ${r.stale ? '<span style="color:var(--red)">(تطبيق قديم/محذوف)</span>' : ''}</div>
+      <div class="meta" dir="ltr" style="word-break:break-all">${esc(r.sheetId)} · ${esc(r.status)}</div></div><div class="btns">${r.status === 'pending' ? `<button class="approve" data-asr="${i}" data-d="accepted">قبول وإدراج</button><button class="reject" data-asr="${i}" data-d="rejected">رفض</button>` : ''}${r.stale ? `<button class="reject" data-asr-archive="${i}">🗑 حذف السجل القديم</button>` : ''}</div></div>`).join('');
+    el.querySelectorAll('[data-asr-archive]').forEach(b => b.onclick = async () => {
+      const r = rows[+b.dataset.asrArchive];
+      if (!r || !r.stale) return;
+      if (!confirm('إخفاء الطلب القديم المرتبط بالتطبيق المحذوف «' + r.appId + '»؟ سيبقى أثره محفوظاً في سجل التدقيق.')) return;
+      b.disabled = true;
+      const j = await adminPost({ action: 'admin_appb_sheet_request_archive', row: r.row });
+      showToast(j.error ? 'تعذر الحذف: ' + j.error : '✓ أُخفي السجل القديم');
+      loadAppSheetReqs();
+    });
     el.querySelectorAll('[data-asr]').forEach(b => b.onclick = async () => {
       const r = rows[+b.dataset.asr]; b.disabled = true;
       const j = await adminPost({ action: 'admin_appb_sheet_decide', row: r.row, decision: b.dataset.d });
