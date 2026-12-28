@@ -2328,6 +2328,16 @@ function gateRemaining(tier) {
   const a = gateCtx.availability || {};
   return (a[tier] && typeof a[tier].remaining === 'number') ? a[tier] : null;
 }
+function gateReservationNote(tier, rem) {
+  if (!rem || (tier !== 'lava' && tier !== 'annual')) return '';
+  const reserved = Number(rem.reservedByVindex) || 0;
+  const members = Number(rem.vindexSubscribers) || 0;
+  if (!reserved || !members) return '';
+  const unit = tier === 'lava' ? 'مقعداً يومياً' : 'مقاعد سنوية';
+  return '<div style="font-size:10.5px;line-height:1.7;color:var(--text-faint);margin-top:6px;">حُجز ' +
+    reserved.toLocaleString('en-US') + ' ' + unit + ' لمصلحة ' + members.toLocaleString('en-US') +
+    ' من مشتركي Vindex. الحجز من المقاعد المتاحة فقط ولا يمس اشتراكات Lava المفعّلة.</div>';
+}
 function gateBackBtn(target, label) {
   return `<button onclick="${target}" style="background:none;border:none;color:var(--text-dim);font-size:12px;cursor:pointer;margin-bottom:14px;">← ${label}</button>`;
 }
@@ -2412,6 +2422,7 @@ function renderGatePath(pathKey) {
     const scarcity = (rem && gateAvail(first.tier))
       ? `<div style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:100px;background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.4);color:#FCA5A5;font-size:10.5px;font-weight:700;">🔥 باقي ${rem.remaining.toLocaleString('en-US')} مكان من ${rem.max.toLocaleString('en-US')}</div>`
       : '';
+    const reservationNote = gateReservationNote(first.tier, rem);
     return `
       <div role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="renderGateOffer('${k}')" style="cursor:pointer;border-radius:20px;padding:2px;margin-bottom:14px;background:${t.border};">
         <div style="border-radius:18px;padding:18px;background:${t.bg};text-align:right;">
@@ -2426,6 +2437,7 @@ function renderGatePath(pathKey) {
           </div>
           <div style="font-size:12.5px;color:${t.body};line-height:1.8;margin-top:8px;">${o.short}</div>
           ${scarcity}
+          ${reservationNote}
           <div style="margin-top:12px;font-size:12px;font-weight:700;color:${t.eyebrow};">التفاصيل ←</div>
         </div>
       </div>`;
@@ -2512,6 +2524,7 @@ function renderGateOffer(offerKey, variantTier) {
     : '';
   const scarcity = (rem && avail)
     ? `<div style="display:inline-block;margin-top:6px;padding:4px 10px;border-radius:100px;background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.4);color:#FCA5A5;font-size:10.5px;font-weight:700;">🔥 باقي ${rem.remaining.toLocaleString('en-US')} مكان من ${rem.max.toLocaleString('en-US')}</div>` : '';
+  const reservationNote = gateReservationNote(sel.tier, rem);
   const fundBox = o.funding ? `<div style="margin:14px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:right;font-size:12px;line-height:2;color:${t.body};">
          <b style="color:${t.title};">📑 مستندات الاعتماد</b><br>
          <a href="roadmap.pdf" target="_blank" rel="noopener" style="color:${t.eyebrow};">🗺️ خارطة مقترح الشراكة والاستثمار (PDF)</a><br>
@@ -2555,6 +2568,7 @@ function renderGateOffer(offerKey, variantTier) {
         ${sel.bodyEn ? `<details style="margin:6px 0;"><summary style="cursor:pointer;font-size:12px;color:${t.eyebrow};">English</summary><div dir="ltr" style="font-size:12.5px;color:${t.body};line-height:1.9;margin-top:8px;white-space:pre-line;text-align:left;">${sel.bodyEn}</div></details>` : ''}
         ${fundBox}
         ${scarcity}
+        ${reservationNote}
         ${countryInput}
         ${DEMO_OFFER_BTN(offerKey, t)}
         <div style="margin-top:14px;">${cta}</div>
