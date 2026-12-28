@@ -879,7 +879,7 @@ var MKT = (function () {
   var STAGE = { active: 'active', pending: 'awaiting_review', awaiting: 'awaiting_otp' };
   var NAMES = { lava: 'لافا (يومي)', annual: 'الباقة السنوية', vindex: 'ڤندكس', magma: 'ماقما' };
   var PL = null;
-  function plans() { return PL ? Promise.resolve(PL) : api({ action: 'plans' }).then(function (p) { PL = p || {}; return PL; }).catch(function () { return {}; }); }
+  function plans(force) { return PL && !force ? Promise.resolve(PL) : api({ action: 'plans' }).then(function (p) { PL = p || {}; return PL; }).catch(function () { return {}; }); }
   function avail(p) { var a = {}; ((p && p.tiers) || []).forEach(function (t) { a[t.tier] = { available: t.left == null || t.left < 0 || t.left > 0, remaining: t.left > 0 ? t.left : undefined }; }); return a; }
   function bankOf(p) { var b = (p && p.bank) || {}; return { BANK_NAME: b.bank, ACCOUNT_HOLDER: b.holder, ACCOUNT_NUMBER: b.account, IBAN: b.iban, BBAN: b.bban, SWIFT: b.swift, BRANCH: b.branch, CURRENCY: b.cur }; }
   function priceOf(p, t) { var r = ''; ((p && p.tiers) || []).forEach(function (x) { if (x.tier === t) r = String(x.price); }); return r; }
@@ -913,7 +913,7 @@ var MKT = (function () {
     if (action === 'oracle_report') return api({ action: 'dash_oracle', s: tok, period: q.get('period') });
     if (action === 'select_view_tier') { try { sessionStorage.setItem('mkv2_vt', q.get('tier') || ''); } catch (e) {} return Promise.resolve({ ok: true }); }
     if (action === 'my_subscriptions') return api({ action: 'my_subscriptions', s: tok });
-    if (action === 'subscription_status') return Promise.all([api({ action: 'my_subscriptions', s: tok }), plans()]).then(function (z) {
+    if (action === 'subscription_status') return Promise.all([api({ action: 'my_subscriptions', s: tok }), plans(true)]).then(function (z) {
       var r = z[0], p = z[1]; if (r.error) return r;
       var a = avail(p), market = p.marketReadiness || {};
       var readiness = {
@@ -2162,7 +2162,7 @@ async function showSubscribeGate(forcePicker) {
   try {
     // زائر بلا تسجيل دخول: يستكشف المسارات والبطاقات والتفاصيل، والتسجيل يُطلب عند الضغط على الاشتراك
     if (!AUTH_TOKEN || !USER_EMAIL) {
-      const publicPlans = await MKT.plans();
+      const publicPlans = await MKT.plans(true);
       const readiness = publicPlans.marketReadiness || {};
       return renderSubscribePickerScreen(MKT.avail(publicPlans), readiness.complete === true, false, readiness);
     }
