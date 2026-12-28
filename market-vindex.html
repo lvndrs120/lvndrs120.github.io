@@ -333,6 +333,7 @@ footer{text-align:center;font-size:12px;color:var(--dim);margin-top:24px}
     <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:right;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">الخيار</th><th style="text-align:right;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">المدة</th><th style="text-align:right;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">السعر</th></tr></thead><tbody><tr><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">ڤندكس</td><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">سنة كاملة</td><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">$1,287</td></tr></tbody></table>
     <p style="font-size:12px;color:rgba(255,255,255,.55);margin-top:8px">الأسعار المذكورة معروضة بتاريخ 1 نوفمبر 2026، والسعر المحدّث دائماً في <a href="./">الصفحة الرئيسية</a> عند اختيار الباقة.</p>
   </section>
+  <section id="market-readiness"><h2>حالة اكتمال السوق الآن</h2><div id="marketReadinessStatus">جارٍ تحديث حالة السوق...</div><p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:8px">تبدأ تحليلات الأوراكل بالبيانات الفعلية مع وصول الطلبات المقبولة من البزنسات بعد تفعيل ربطها بالمؤشر. لا تُستورد الطلبات السابقة للربط.</p></section>
   <section>
     <h2>ماذا يعرض الأوراكل؟</h2>
     <ul><li>إجمالي الطلبات وقيمة المؤشر، والاتجاه العام والإسقاط.</li><li>تحليل الأنشطة والمنتجات وفئات السوق والمواقع وكميات المنتجات من الطلبات المقبولة.</li><li>رسم يومي ومقارنة شهرية واتجاهات الطلب.</li><li>تقرير شهري تحليلي يُرسل تلقائياً إلى بريد المشترك بعد إغلاق الشهر.</li><li>ملخصات ومحادثة تفاعلية بالذكاء الاصطناعي ضمن العضوية.</li><li>تقارير بفترات: شهري ونصف سنوي وسنوي، وتوقعات قصيرة المدى بنطاق تقديري.</li></ul>
@@ -350,11 +351,12 @@ footer{text-align:center;font-size:12px;color:var(--dim);margin-top:24px}
     <p>جرّب <a href="dashboard.html?demo=oracle" rel="nofollow">معاينة الأوراكل كاملاً</a> ببيانات نموذجية دون تسجيل.</p>
   </section>
 
-  <a class="cta" href="./">انضم لڤندكس من الصفحة الرئيسية</a>
+  <a class="cta" href="market-v2.html?subscribe=vindex">سجّل ما قبل الاشتراك في ڤندكس</a>
   </main>
   <footer>© لاڤندرز · LAVNDR120 — المعلومات تعريفية وليست نصيحة استثمارية.</footer>
 </div>
 
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d361bba7041d4a1bbc4d5aba1003356b"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="data-market-status.js"></script><script>window.LavMarketReadiness&&window.LavMarketReadiness.mount("marketReadinessStatus");</script>
 </body>
 </html>
