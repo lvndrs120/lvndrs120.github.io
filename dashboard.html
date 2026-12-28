@@ -2590,7 +2590,9 @@ function renderGateOffer(offerKey, variantTier) {
   const countryInput = o.needsCountry
     ? `<input id="gateCountry" placeholder="${sel.scope || 'الدولة (مطلوب)'}" maxlength="60" style="width:100%;padding:12px;margin:14px 0 4px;border-radius:10px;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:14px;text-align:center;" />` : '';
   let ctaLabel = sel.cta || o.cta;
-  if (pre) ctaLabel = 'ما قبل الاشتراك — سجّل رغبتك';
+  if (pre) ctaLabel = gateCtx.readinessKnown
+    ? 'ما قبل الاشتراك — سجّل رغبتك'
+    : 'تحقق من حالة السوق وتابع';
   let cta;
   if (!avail) {
     cta = `<button disabled style="width:100%;padding:14px;border:none;border-radius:12px;background:rgba(255,255,255,0.06);color:var(--text-faint);font-weight:700;font-size:14px;cursor:not-allowed;">🔒 اكتملت العضوية — مفيش أماكن حاليًا</button>`;
@@ -2600,7 +2602,10 @@ function renderGateOffer(offerKey, variantTier) {
     cta = `<button id="gateCta" onclick="startSubscribe('${sel.tier}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:${t.btnBg};color:${t.btnColor};font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 20px ${t.glow};">${ctaLabel}</button>`;
   }
   const preNote = (pre && avail)
-    ? `<div style="font-size:11.5px;color:${t.body};line-height:1.8;margin-top:10px;">السوق لم يكتمل بعد. عند الضغط سيُسجَّل طلب ما قبل الاشتراك باسم هذه الباقة. يمكنك اختيار الدفع المسبق بعد التسجيل، أو انتظار اكتمال ربط 120 بزنساً لبدء الدفع المباشر.</div>` : '';
+    ? (gateCtx.readinessKnown
+      ? `<div style="font-size:11.5px;color:${t.body};line-height:1.8;margin-top:10px;">السوق لم يكتمل بعد. عند الضغط سيُسجَّل طلب ما قبل الاشتراك باسم هذه الباقة. يمكنك اختيار الدفع المسبق بعد التسجيل، أو انتظار اكتمال ربط 120 بزنساً لبدء الدفع المباشر.</div>`
+      : `<div style="font-size:11.5px;color:${t.body};line-height:1.8;margin-top:10px;">تعذّر التحقق من عدد البزنسات الآن. يمكنك المتابعة، وسيحسم النظام حالة السوق عند إرسال الطلب؛ ولن نعرض رقماً أو نؤكد اكتمال السوق دون تحقق.</div>`)
+    : '';
   const back = o.path === 'movement' ? `renderGatePath('movement')` : `renderGatePath('joinup')`;
   subscribeGateShell(`
     ${gateSteps(2)}
