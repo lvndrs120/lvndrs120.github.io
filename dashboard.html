@@ -3615,7 +3615,7 @@ function navSendPendingSave() {
     return;
   }
   NAV_SAVE_IN_FLIGHT = true;
-  let request;
+  let request, saveSucceeded = false;
   try {
     request = fetch(WORKER_URL, { method: 'POST', keepalive: true,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3625,6 +3625,7 @@ function navSendPendingSave() {
     if (!res || !res.ok) throw new Error('PROGRESS_SAVE_HTTP_FAILED');
     const result = await res.json();
     if (result && result.error) throw new Error(String(result.error));
+    saveSucceeded = true;
     if (job.token === AUTH_TOKEN && job.email === USER_EMAIL) {
       NAV_SAVE_LAST_JSON = job.json;
       NAV_SAVE_LAST_TOKEN = job.token;
@@ -3644,7 +3645,8 @@ function navSendPendingSave() {
     }
   }).finally(function() {
     NAV_SAVE_IN_FLIGHT = false;
-    if (NAV_SAVE_PENDING && !NAV_SAVE_RETRY_TIMER) navSendPendingSave();
+    if (NAV_SAVE_PENDING && !NAV_SAVE_RETRY_TIMER &&
+        (saveSucceeded || NAV_SAVE_PENDING.token !== job.token)) navSendPendingSave();
   });
 }
 function navSaveNow() {
