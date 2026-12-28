@@ -583,7 +583,7 @@ function fmtDate(v) {
 }
 function scopeLabel(tier) { return tier === 'tycoon' ? 'المجال' : tier === 'tycoon_sector' ? 'القطاع الجغرافي' : 'الدولة'; }
 const TIER_LABELS_AR = {
-  lava: 'لافا (يومي)', annual: 'الباقة السنوية', fendex: '🔮 ڤندكس', magma: '🌋 ماقما',
+  lava: 'لافا (يومي)', annual: 'الباقة السنوية', vindex: '🔮 ڤندكس', magma: '🌋 ماقما',
   oms_services: 'OMS خدمات', oms_products: 'OMS منتجات',
   reseller: '🧩 ريسيلر', franchise: '🏛️ فرانشايز', tycoon: '👑 تايكون المجال', tycoon_sector: '👑 تايكون القطاع',
   franchise_installment: 'دفعة فرانشايز'
@@ -592,7 +592,7 @@ async function loadCapacity() {
   const el = document.getElementById('capacityList');
   try {
     const data = await authGet('subscriber_capacity');
-    const order = ['fendex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
+    const order = ['vindex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
     const keys = order.filter(k => data[k]).concat(Object.keys(data).filter(k => !order.includes(k)));
     el.innerHTML = keys.map(key => {
       const info = data[key] || { active: 0, max: 0, baseMax: 0 };
