@@ -6,11 +6,17 @@
   'use strict';
   var API = 'https://weathered-rice-9b91.omsomer1.workers.dev/';
   function paint(node, market) {
-    var ready = Math.max(0, Number(market.readyCount) || 0);
-    var target = Math.max(1, Number(market.targetCount) || 120);
+    var ready = Number(market && market.readyCount);
+    var target = Number(market && market.targetCount);
+    if (!Number.isInteger(ready) || ready < 0 || !Number.isInteger(target) || target !== 120 ||
+        typeof market.complete !== 'boolean') throw new Error('INVALID_MARKET_READINESS');
     ready = Math.min(ready, target);
     var pct = Math.min(100, Math.round(ready * 100 / target));
-    var complete = market.complete === true;
+    var complete = market.complete === true && ready >= target;
+    document.querySelectorAll('[data-market-subscribe-tier]').forEach(function (link) {
+      var label = complete ? link.getAttribute('data-label-direct') : link.getAttribute('data-label-pre');
+      if (label) link.textContent = label;
+    });
     var title = complete ? 'اكتمل ربط السوق' : 'السوق لم يكتمل بعد';
     var detail = complete
       ? 'اكتمل ربط ' + ready + ' من ' + target + ' بزنساً مؤهلاً. أصبح السوق جاهزاً لمسار الاشتراك المباشر.'
