@@ -3338,12 +3338,17 @@ function renderHistory(data) {
 // ══════════════════════════════════════════════
 // ✅ جديد: دليل الـ120 نشاط — حصري لباقة ماقما
 // ══════════════════════════════════════════════
-let _magmaDirectoryRequest = null, _magmaDirectoryToken = '', _magmaDirectoryRetryAt = 0;
+let _magmaDirectoryRequest = null, _magmaDirectoryToken = '', _magmaDirectoryRetryAt = 0, _magmaDirectoryCache = null;
 async function loadMagmaDirectory() {
   const el = document.getElementById('magmaDirectoryList');
   const token = AUTH_TOKEN;
   if (!el || !token) return;
   if (_magmaDirectoryRequest && _magmaDirectoryToken === token) return _magmaDirectoryRequest;
+  if (_magmaDirectoryCache && _magmaDirectoryCache.token !== token) _magmaDirectoryCache = null;
+  if (_magmaDirectoryCache && Date.now() < _magmaDirectoryCache.expiresAt) {
+    renderMagmaDirectory(_magmaDirectoryCache.data);
+    return;
+  }
   if (_magmaDirectoryToken === token && Date.now() < _magmaDirectoryRetryAt) return;
   _magmaDirectoryToken = token;
   const request = (async function () {
@@ -3362,6 +3367,7 @@ async function loadMagmaDirectory() {
         return;
       }
       _magmaDirectoryRetryAt = 0;
+      _magmaDirectoryCache = { token: token, data: data, expiresAt: Date.now() + 15000 };
       renderMagmaDirectory(data);
     } catch(e) {
       if (token === AUTH_TOKEN) {
@@ -3452,6 +3458,7 @@ async function openMagmaBusiness(sheetId, link) {
       showNotif('تعذّر تسجيل الاطلاع — ' + ((result && result.error) || 'حاول مجدداً'));
       return;
     }
+    _magmaDirectoryCache = null;
     await loadMagmaDirectory(); // تأكيد تحديث العداد وحالة الاطلاع من الخادم
   } catch(e) { showNotif('فُتح رابط النشاط، لكن تعذّر تأكيد تسجيل الاطلاع'); }
 }
