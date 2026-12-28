@@ -2135,7 +2135,13 @@ function renderSubscriptionChooser(items) {
       const r = await fetch(WORKER_URL + '?action=subscription_status&token=' + encodeURIComponent(AUTH_TOKEN) + '&tier=none');
       const st = await r.json();
       renderSubscribePickerScreen(st.availability, !!st.marketComplete, true, st);
-    } catch (e) { renderSubscribePickerScreen(null, false, true); }
+      const pendingOffer = gateTakePendingOffer();
+      if (pendingOffer) renderGateOffer(pendingOffer.offerKey, pendingOffer.variantTier);
+    } catch (e) {
+      renderSubscribePickerScreen(null, false, true);
+      const pendingOffer = gateTakePendingOffer();
+      if (pendingOffer) renderGateOffer(pendingOffer.offerKey, pendingOffer.variantTier);
+    }
   };
 }
 
