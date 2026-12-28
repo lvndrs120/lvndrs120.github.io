@@ -918,7 +918,7 @@ var MKT = (function () {
       var o = { active: 0, awaiting_review: 1, awaiting_otp: 2 }; items.sort(function (a, b) { return o[a.stage] - o[b.stage]; });
       return { items: items, activeCount: items.filter(function (i) { return i.stage === 'active'; }).length };
     });
-    if (action === 'subscription_status') return Promise.all([api({ action: 'my_sub', s: tok }), plans()]).then(function (z) {
+    if (action === 'subscription_status') return Promise.all([api({ action: 'my_subscriptions', s: tok }), plans()]).then(function (z) {
       var r = z[0], p = z[1]; if (r.error) return r;
       var a = avail(p), market = p.marketReadiness || {};
       var readiness = {
@@ -926,15 +926,20 @@ var MKT = (function () {
         readyCount: Number(market.readyCount) || 0,
         targetCount: Number(market.targetCount) || 120
       };
-      var t = q.get('tier') || '', m = t && t !== 'none' ? mine(r.subs, t) : null;
+      var items = Array.isArray(r.items) ? r.items : [];
+      var t = q.get('tier') || '', m = t && t !== 'none' ? items.find(function (x) { return x.tier === t; }) : null;
       if (!m) {
-        var pick = ''; ['lava', 'annual', 'vindex', 'magma'].forEach(function (k) { if (!pick) { var x = mine(r.subs, k); if (x && x.status !== 'active') { pick = k; m = x; } } });
+        var pick = ''; ['lava', 'annual', 'vindex', 'magma'].forEach(function (k) {
+          if (!pick) { var x = items.find(function (it) { return it.tier === k && it.stage !== 'active' && it.stage !== 'expired'; }); if (x) { pick = k; m = x; } }
+        });
         if (!m) return Object.assign({ stage: 'none', availability: a }, readiness);
         t = pick;
       }
-      var o = Object.assign({ stage: STAGE[m.status], tier: t, availability: a }, readiness);
-      if (String(m.status) === 'waitlisted') o.category = String(m.category || '');
-      if (m.status === 'active') o.endDate = endStr(m); else { o.amount = priceOf(p, t); o.bank = bankOf(p); }
+      var stage = m.stage || STAGE[m.status] || 'none';
+      var o = Object.assign({ stage: stage, tier: t, availability: a }, readiness);
+      if (stage === 'waitlisted') o.category = String(m.category || '');
+      if (stage === 'active') o.endDate = m.endDate || m.endAt || '';
+      else { o.amount = m.amount || priceOf(p, t); o.bank = bankOf(p); }
       return o;
     });
     if (action === 'terms') return api({ action: 'terms', s: tok, tier: q.get('tier') || '' });
