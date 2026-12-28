@@ -3346,7 +3346,7 @@ async function loadMagmaDirectory() {
   if (_magmaDirectoryRequest && _magmaDirectoryToken === token) return _magmaDirectoryRequest;
   if (_magmaDirectoryToken === token && Date.now() < _magmaDirectoryRetryAt) return;
   _magmaDirectoryToken = token;
-  _magmaDirectoryRequest = (async function () {
+  const request = (async function () {
     try {
       const res = await fetch(WORKER_URL + '?action=magma_directory&token=' + encodeURIComponent(token));
       const data = await res.json();
@@ -3369,10 +3369,11 @@ async function loadMagmaDirectory() {
         el.innerHTML = '<div class="empty">فشل تحميل الدليل — حاول تاني</div>';
       }
     } finally {
-      _magmaDirectoryRequest = null;
+      if (_magmaDirectoryRequest === request) _magmaDirectoryRequest = null;
     }
   })();
-  return _magmaDirectoryRequest;
+  _magmaDirectoryRequest = request;
+  return request;
 }
 
 // ✅ نحتفظ بآخر نسخة من الدليل هنا عشان نقدر نرجع نجيب الـlink الحقيقي من الذاكرة
