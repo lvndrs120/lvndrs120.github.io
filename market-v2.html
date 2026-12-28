@@ -920,13 +920,20 @@ var MKT = (function () {
     });
     if (action === 'subscription_status') return Promise.all([api({ action: 'my_sub', s: tok }), plans()]).then(function (z) {
       var r = z[0], p = z[1]; if (r.error) return r;
-      var a = avail(p), t = q.get('tier') || '', m = t && t !== 'none' ? mine(r.subs, t) : null;
+      var a = avail(p), market = p.marketReadiness || {};
+      var readiness = {
+        marketComplete: market.complete === true,
+        readyCount: Number(market.readyCount) || 0,
+        targetCount: Number(market.targetCount) || 120
+      };
+      var t = q.get('tier') || '', m = t && t !== 'none' ? mine(r.subs, t) : null;
       if (!m) {
         var pick = ''; ['lava', 'annual', 'vindex', 'magma'].forEach(function (k) { if (!pick) { var x = mine(r.subs, k); if (x && x.status !== 'active') { pick = k; m = x; } } });
-        if (!m) return { stage: 'none', availability: a, marketComplete: true };
+        if (!m) return Object.assign({ stage: 'none', availability: a }, readiness);
         t = pick;
       }
-      var o = { stage: STAGE[m.status], tier: t, availability: a, marketComplete: true };
+      var o = Object.assign({ stage: STAGE[m.status], tier: t, availability: a }, readiness);
+      if (String(m.status) === 'waitlisted') o.category = String(m.category || '');
       if (m.status === 'active') o.endDate = endStr(m); else { o.amount = priceOf(p, t); o.bank = bankOf(p); }
       return o;
     });
@@ -2138,10 +2145,8 @@ function routeSubscriptionStatus(status) {
   if (status.stage === 'active') { closeSubscribeGateModal(); return; } // اشتراك مطالعة فعّال: لوحته هي الداشبورد نفسه
   if (status.stage === 'awaiting_otp') return renderSubscribeOtpScreen(status);
   if (status.stage === 'awaiting_review') return renderSubscribePendingScreen(status);
-  if (status.stage === 'waitlisted') {
-    return status.category === 'movement' ? renderPreSubscribedScreen(status) : renderWaitlistedScreen(status);
-  }
-  renderSubscribePickerScreen(status.availability, !!status.marketComplete, true);
+  if (status.stage === 'waitlisted') return renderPreSubscribedScreen(status);
+  renderSubscribePickerScreen(status.availability, !!status.marketComplete, true, status);
   const pend = gateTakePendingOffer();
   if (pend) renderGateOffer(pend.offerKey, pend.variantTier);
 }
@@ -2155,7 +2160,11 @@ async function showSubscribeGate(forcePicker) {
     '<div style="text-align:center;padding:60px 20px;color:var(--text-dim);">جاري التحقق من حالة الاشتراك...</div>';
   try {
     // زائر بلا تسجيل دخول: يستكشف المسارات والبطاقات والتفاصيل، والتسجيل يُطلب عند الضغط على الاشتراك
-    if (!AUTH_TOKEN || !USER_EMAIL) return renderSubscribePickerScreen(null, false, false);
+    if (!AUTH_TOKEN || !USER_EMAIL) {
+      const publicPlans = await plans();
+      const readiness = publicPlans.marketReadiness || {};
+      return renderSubscribePickerScreen(avail(publicPlans), readiness.complete === true, false, readiness);
+    }
     // اشتراكات المستخدم: أكثر من واحد ← نافذة اختيار، واحد ← مباشرة لحالته
     let subs = { items: [] };
     try {
@@ -2211,7 +2220,7 @@ function renderSubscriptionChooser(items) {
     try {
       const r = await fetch(WORKER_URL + '?action=subscription_status&token=' + encodeURIComponent(AUTH_TOKEN) + '&tier=none');
       const st = await r.json();
-      renderSubscribePickerScreen(st.availability, !!st.marketComplete, true);
+      renderSubscribePickerScreen(st.availability, !!st.marketComplete, true, st);
     } catch (e) { renderSubscribePickerScreen(null, false, true); }
   };
 }
@@ -2310,7 +2319,7 @@ function subscribeGateShell(innerHtml) {
 // ══════════════════════════════════════════════
 const WHATSAPP_NUMBER = '249914985264';
 const REFUND_DAYS = 21;
-let gateCtx = { availability: null, marketComplete: false, loggedIn: false };
+let gateCtx = { availability: null, marketComplete: false, loggedIn: false, readyCount: 0, targetCount: 120 };
 
 const GATE_THEMES = {
   gold:    { border:'linear-gradient(135deg,#C9A84C,#6B21A8,#C9A84C)', bg:'linear-gradient(160deg,#1a1230 0%,#0d0a1a 100%)', eyebrow:'#F0D080', title:'#FFF7E0', body:'rgba(255,247,224,0.85)', btnBg:'linear-gradient(135deg,#F0D080,#C9A84C)', btnColor:'#1a1230', glow:'rgba(201,168,76,0.35)' },
@@ -2449,10 +2458,13 @@ function gateTakePendingOffer() {
 }
 
 // ── الخطوة 0: اختيار المسار ──
-function renderSubscribePickerScreen(availability, marketComplete, loggedIn) {
+function renderSubscribePickerScreen(availability, marketComplete, loggedIn, readiness) {
   gateCtx.availability = availability || null;
   if (typeof marketComplete === 'boolean') gateCtx.marketComplete = marketComplete;
   if (typeof loggedIn === 'boolean') gateCtx.loggedIn = loggedIn;
+  readiness = readiness || {};
+  if (readiness.readyCount !== undefined) gateCtx.readyCount = Math.max(0, Number(readiness.readyCount) || 0);
+  if (readiness.targetCount !== undefined) gateCtx.targetCount = Math.max(1, Number(readiness.targetCount) || 120);
   if (window.renderGatePath) { subscribeGateShell(''); return renderGatePath('joinup'); }
   const tile = (key) => {
     const p = GATE_PATHS[key], t = GATE_THEMES[p.theme];
@@ -2511,13 +2523,18 @@ function renderGatePath(pathKey) {
       </div>`;
   }).join('');
   const omsHint = '';
+  const ready = Math.min(gateCtx.readyCount, gateCtx.targetCount);
+  const pct = Math.min(100, Math.round(ready * 100 / gateCtx.targetCount));
+  const readinessNote = !gateCtx.marketComplete
+    ? '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(201,168,76,.3);border-radius:12px;background:rgba(201,168,76,.07);font-size:12px;line-height:1.9;color:#F0D080;">السوق لم يكتمل بعد. اكتمل ربط <b>' + ready + ' من ' + gateCtx.targetCount + '</b> بزنساً مؤهلاً (' + pct + '%). يمكنك تسجيل ما قبل الاشتراك الآن، ويبدأ مسار الدفع المباشر عند اكتمال الـ120.</div>'
+    : '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(52,211,153,.25);border-radius:12px;background:rgba(52,211,153,.06);font-size:12px;line-height:1.9;color:#6EE7B7;">اكتمل ربط السوق: ' + ready + ' من ' + gateCtx.targetCount + ' بزنساً مؤهلاً.</div>';
   subscribeGateShell(`
     ${gateSteps(1)}
     <div style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:6px;">${path.title}</div>
     <div style="font-size:12.5px;color:#aaa;margin-bottom:18px;line-height:1.8;">${path.sub}</div>
+    ${readinessNote}
     ${cards}
     ${omsHint}
-    ${pathKey === 'movement' ? '<div style="font-size:11px;color:var(--text-faint);line-height:1.7;margin-top:6px;">السوق قيد البناء حاليًا — الانضمام الآن يتم بنظام «ما قبل الاشتراك».</div>' : ''}
   `);
 }
 
@@ -2573,7 +2590,7 @@ function DEMO_OFFER_BTN(offerKey, t) {
 function renderGateOffer(offerKey, variantTier) {
   const o = GATE_OFFERS[offerKey], t = GATE_THEMES[o.theme];
   const sel = o.variants.find(v => v.tier === variantTier) || o.variants[0];
-  const pre = o.path === 'movement' && !gateCtx.marketComplete;
+  const pre = !gateCtx.marketComplete;
   const avail = gateAvail(sel.tier);
   const rem = gateRemaining(sel.tier);
   const variantBtns = o.variants.length > 1
@@ -2593,7 +2610,7 @@ function renderGateOffer(offerKey, variantTier) {
   const countryInput = o.needsCountry
     ? `<input id="gateCountry" placeholder="${sel.scope || 'الدولة (مطلوب)'}" maxlength="60" style="width:100%;padding:12px;margin:14px 0 4px;border-radius:10px;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:14px;text-align:center;" />` : '';
   let ctaLabel = sel.cta || o.cta;
-  if (pre) ctaLabel = 'ما قبل الاشتراك — احجز مكانك';
+  if (pre) ctaLabel = 'ما قبل الاشتراك — سجّل رغبتك';
   let cta;
   if (!avail) {
     cta = `<button disabled style="width:100%;padding:14px;border:none;border-radius:12px;background:rgba(255,255,255,0.06);color:var(--text-faint);font-weight:700;font-size:14px;cursor:not-allowed;">🔒 اكتملت العضوية — مفيش أماكن حاليًا</button>`;
@@ -2603,7 +2620,7 @@ function renderGateOffer(offerKey, variantTier) {
     cta = `<button id="gateCta" onclick="startSubscribe('${sel.tier}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:${t.btnBg};color:${t.btnColor};font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 20px ${t.glow};">${ctaLabel}</button>`;
   }
   const preNote = (pre && avail)
-    ? `<div style="font-size:11.5px;color:${t.body};line-height:1.8;margin-top:10px;">السوق ما زال قيد البناء — طلبك يُسجَّل كـ«ما قبل اشتراك»، ثم نكمل معك إجراءات الاشتراك عبر واتساب.</div>` : '';
+    ? `<div style="font-size:11.5px;color:${t.body};line-height:1.8;margin-top:10px;">السوق لم يكتمل بعد. عند الضغط سيُسجَّل طلب ما قبل الاشتراك باسم هذه الباقة. يمكنك اختيار الدفع المسبق بعد التسجيل، أو انتظار اكتمال ربط 120 بزنساً لبدء الدفع المباشر.</div>` : '';
   const back = o.path === 'movement' ? `renderGatePath('movement')` : `renderGatePath('joinup')`;
   subscribeGateShell(`
     ${gateSteps(2)}
@@ -2711,11 +2728,8 @@ async function startSubscribe(tier) {
     if (data.code === 451) { reEnable(); showTermsModal(tier, () => startSubscribe(tier)); return; }
     if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
-    // السوق قيد البناء: طلبه اتحفظ — الحركة الاقتصادية ← ما قبل الاشتراك + واتساب؛ غيرها ← قائمة الانتظار
-    if (data.status === 'waitlisted') {
-      if (data.category === 'movement') return renderPreSubscribedScreen(Object.assign({ country }, data));
-      return renderWaitlistedScreen(data);
-    }
+    // Any package requested before the 120-business market is complete enters the same pre-subscription flow.
+    if (data.status === 'waitlisted') return renderPreSubscribedScreen(Object.assign({ country }, data));
     renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount });
   } catch(e) {
     if (msgEl) msgEl.textContent = 'فشل الاتصال'; reEnable();
@@ -3816,5 +3830,24 @@ window.addEventListener('load', function() {
 <script>addEventListener("pagehide",function(){try{if(sessionStorage.getItem("mkv2_token"))sessionStorage.setItem("mkv2_where","dashboard.html")}catch(e){}});</script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d361bba7041d4a1bbc4d5aba1003356b"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="lvndr-state.js"></script>
+<script>
+/* Direct package links from the public package pages: ?subscribe=lava|annual|vindex|magma */
+(function () {
+  var tier = '';
+  try { tier = new URLSearchParams(location.search).get('subscribe') || ''; } catch (e) {}
+  var offer = tier === 'lava' || tier === 'annual' ? 'lava' :
+    (tier === 'vindex' ? 'vindex' : (tier === 'magma' ? 'magma' : ''));
+  if (!offer) return;
+  try { sessionStorage.setItem('mkv2_gate_pending', JSON.stringify({ offerKey: offer, variantTier: tier })); } catch (e) {}
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (typeof showSubscribeGate !== 'function') return;
+      Promise.resolve(showSubscribeGate()).then(function () {
+        if (!AUTH_TOKEN && typeof renderGateOffer === 'function') renderGateOffer(offer, tier);
+      });
+    }, 350);
+  });
+})();
+</script>
 </body>
 </html>
