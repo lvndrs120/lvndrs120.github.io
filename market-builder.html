@@ -241,7 +241,7 @@ function mkMark(c){document.querySelectorAll('#mkSw span').forEach(x=>x.style.bo
 function pickNewAcc(c){S.newAcc=c;mkMark(c)}
 
 /* ───── باقات مسار البيانات لمؤشرك: لافا / السنوية / ڤندكس / ماقما — تسعيرك واستلامك واعتمادك ───── */
-const PT=[['lava','لافا (يومي)',1],['annual','الباقة السنوية',365],['fendex','ڤندكس',365],['magma','ماقما',365]];
+const PT=[['lava','لافا (يومي)',1],['annual','الباقة السنوية',365],['vindex','ڤندكس',365],['magma','ماقما',365]];
 const PFIX=[['لافا (يومي)',1.4,120000],['الباقة السنوية',249,675],['ڤندكس',1287,120],['ماقما',100,500]];
 function planCard(m){
   const p=m.plans||{},bk=p.bank||{};
