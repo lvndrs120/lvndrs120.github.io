@@ -3338,17 +3338,41 @@ function renderHistory(data) {
 // ══════════════════════════════════════════════
 // ✅ جديد: دليل الـ120 نشاط — حصري لباقة ماقما
 // ══════════════════════════════════════════════
+let _magmaDirectoryRequest = null, _magmaDirectoryToken = '', _magmaDirectoryRetryAt = 0;
 async function loadMagmaDirectory() {
   const el = document.getElementById('magmaDirectoryList');
-  try {
-    const res = await fetch(WORKER_URL + '?action=magma_directory&token=' + encodeURIComponent(AUTH_TOKEN));
-    const data = await res.json();
-    if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
-    if (data.error) { el.innerHTML = '<div class="empty">' + esc(data.error) + '</div>'; return; }
-    renderMagmaDirectory(data);
-  } catch(e) {
-    el.innerHTML = '<div class="empty">فشل تحميل الدليل — حاول تاني</div>';
-  }
+  const token = AUTH_TOKEN;
+  if (!el || !token) return;
+  if (_magmaDirectoryRequest && _magmaDirectoryToken === token) return _magmaDirectoryRequest;
+  if (_magmaDirectoryToken === token && Date.now() < _magmaDirectoryRetryAt) return;
+  _magmaDirectoryToken = token;
+  _magmaDirectoryRequest = (async function () {
+    try {
+      const res = await fetch(WORKER_URL + '?action=magma_directory&token=' + encodeURIComponent(token));
+      const data = await res.json();
+      if (token !== AUTH_TOKEN) return;
+      if (data.code === 401 || data.error === 'AUTH_REQUIRED') {
+        _magmaDirectoryRetryAt = Date.now() + 20000;
+        el.innerHTML = '<div class="empty">تعذّر تحميل دليل ماقما حالياً. بقي تسجيل دخولك محفوظاً؛ حاول تحديث الدليل بعد قليل.</div>';
+        return;
+      }
+      if (data.error) {
+        _magmaDirectoryRetryAt = Date.now() + 10000;
+        el.innerHTML = '<div class="empty">' + esc(data.error) + '</div>';
+        return;
+      }
+      _magmaDirectoryRetryAt = 0;
+      renderMagmaDirectory(data);
+    } catch(e) {
+      if (token === AUTH_TOKEN) {
+        _magmaDirectoryRetryAt = Date.now() + 10000;
+        el.innerHTML = '<div class="empty">فشل تحميل الدليل — حاول تاني</div>';
+      }
+    } finally {
+      _magmaDirectoryRequest = null;
+    }
+  })();
+  return _magmaDirectoryRequest;
 }
 
 // ✅ نحتفظ بآخر نسخة من الدليل هنا عشان نقدر نرجع نجيب الـlink الحقيقي من الذاكرة
