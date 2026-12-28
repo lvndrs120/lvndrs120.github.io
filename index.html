@@ -161,7 +161,7 @@ input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select
 
 <script src="catalog.js"></script>
 <script>
-var DEMO_LINKS = { fendex: ['dashboard.html?demo=oracle', 'معاينة الأوراكل كاملاً'], magma: ['dashboard.html?demo=magma', 'معاينة دليل ماقما كاملاً'], reseller: ['dashboard.html?demo=reseller', 'معاينة استوديو الريسلر كاملاً'], franchise: ['dashboard.html?demo=franchise', 'معاينة مقر الفرانشايز كاملاً'], oms: ['business.html?demo=1', 'معاينة صفحة بزنسك كاملة'] };
+var DEMO_LINKS = { vindex: ['dashboard.html?demo=oracle', 'معاينة الأوراكل كاملاً'], magma: ['dashboard.html?demo=magma', 'معاينة دليل ماقما كاملاً'], reseller: ['dashboard.html?demo=reseller', 'معاينة استوديو الريسلر كاملاً'], franchise: ['dashboard.html?demo=franchise', 'معاينة مقر الفرانشايز كاملاً'], oms: ['business.html?demo=1', 'معاينة صفحة بزنسك كاملة'] };
 </script>
 <script>
 // تحديث بطاقة المؤشر مباشرةً في المتصفح (النسخة المكتوبة في الـHTML تحدّثها GitHub Action كل 10 دقائق للبوتات)
@@ -211,11 +211,11 @@ const GATE_OFFERS = {
     ],
     cta: 'اشترك في لاڤا'
   },
-  fendex: {
+  vindex: {
     path: 'joinup', theme: 'gold', icon: '🔮', title: 'ڤندكس', eyebrow: 'LAVENDERS ORACLE — 120 ڤندر فقط',
     short: 'احمِ اللاڤا بالامتلاك، وخذ تقرير الأوراكل التنبؤي.',
     body: 'احمِ اللاڤا بالامتلاك، واحصل على تقرير الأوراكل التنبؤي.\nامتلك داتا تحليل السوق، واكشف سلوك المستهلك بعيدًا عن أيدي 1,000 مشترك.\nاحصل على تنبؤ السوق وسلوك المستهلك قبل أن يصبح ما تعرفه متاحًا للجميع.\n\nامتلك الأمس. افهم اليوم. واحتكر المستقبل.',
-    variants: [ { tier: 'fendex', label: 'سنة كاملة', price: '1,287', period: '/ سنة' } ],
+    variants: [ { tier: 'vindex', label: 'سنة كاملة', price: '1,287', period: '/ سنة' } ],
     cta: 'إنضم للڤندكس'
   },
   magma: {
@@ -259,7 +259,7 @@ const GATE_PATHS = {
   joinup: {
     title: 'Join Up LAVENDERS', icon: '🔗', theme: 'plain',
     sub: 'ادخل السوق: بيانات السوق وتقارير الذكاء ودليل الأنشطة.',
-    offers: ['lava', 'fendex', 'magma']
+    offers: ['lava', 'vindex', 'magma']
   },
   movement: {
     title: 'Join the Economic Movement', icon: '🌍', theme: 'emerald',
@@ -277,7 +277,7 @@ const EN_OFFERS = {
   lava: { title: 'Lava', eyebrow: 'MARKET DATA', short: 'Lava is the market data itself — you do not have to be one of the 120.',
     body: 'What if you no longer watched the market only from the outside?\nLavenders started with 120 businesses and brands, and when their orders came together a market appeared, with movement, a consumer index, and data forming with every move. We called that data Lava.\n\nLava is not a report you read, or numbers you watch — Lava is the market data. The 120 form the market, and you can come in and use the Lava.\n(Read-only.)',
     variants: [ { label: 'One day', period: '/ day' }, { label: 'Full year', period: '/ year' } ], cta: 'Subscribe to Lava' },
-  fendex: { title: 'Vindex', eyebrow: 'LAVENDERS ORACLE — 120 VINDERS ONLY', short: 'Protect the Lava by owning it, and get the predictive Oracle report.',
+  vindex: { title: 'Vindex', eyebrow: 'LAVENDERS ORACLE — 120 VINDERS ONLY', short: 'Protect the Lava by owning it, and get the predictive Oracle report.',
     body: 'Protect the Lava by owning it, and get the predictive Oracle report.\nOwn the market analysis data and uncover consumer behavior, away from the hands of 1,000 subscribers.\nGet the market forecast and consumer behavior before what you know becomes available to everyone.\n\nOwn yesterday. Understand today. Own the future.',
     variants: [ { label: 'Full year', period: '/ year' } ], cta: 'Join Vindex' },
   magma: { title: 'Magma', eyebrow: 'LIMITED MEMBERSHIP — 500 ONLY', short: 'The market is not what you know — it is what you can choose.',
@@ -520,7 +520,7 @@ updateAcctBtn();
 window.addEventListener('pageshow', updateAcctBtn);
 // المسجّل دخوله لا يرى زر التجربة (التجريبي للزوار ومن لم يسجّل الدخول فقط)
 try { if (sessionStorage.getItem('lavndr_token') && sessionStorage.getItem('lavndr_email')) { var gb = document.querySelector('.login.guest'); if (gb) gb.style.display = 'none'; } } catch (e) {}
-var DEMO_EN = { fendex: 'Full Oracle preview', magma: 'Full Magma directory preview', reseller: 'Full Reseller studio preview', franchise: 'Full Franchise headquarters preview', oms: 'Full business page preview' };
+var DEMO_EN = { vindex: 'Full Oracle preview', magma: 'Full Magma directory preview', reseller: 'Full Reseller studio preview', franchise: 'Full Franchise headquarters preview', oms: 'Full business page preview' };
 function toggleLang() {
   var q = new URLSearchParams(location.search); q.set('lang', LANG === 'en' ? 'ar' : 'en');
   location.href = location.pathname + '?' + q.toString() + location.hash;
