@@ -21,7 +21,7 @@ Updated: 2026-11-02 | Site: https://lvndrs120.github.io/
 
 ### Vindex (Lavenders Oracle)
 - Path: Join Up
-- What: Oracle forecasting report: orders, trend, projection, top activities and locations; monthly, half-yearly and yearly.
+- What: AI-assisted analysis of accepted orders, businesses, products, quantities, categories and available locations; interactive Oracle access; monthly report emailed to each active member; half-yearly and yearly views.
 - Price: $1,287 per year
 - Seats: 120
 - Page: https://lvndrs120.github.io/en/vindex.html
