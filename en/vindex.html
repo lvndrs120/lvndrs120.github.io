@@ -133,6 +133,7 @@ body{direction:ltr;text-align:left}ul,ol{padding-inline-start:22px}.sw{text-alig
     <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">Option</th><th style="text-align:left;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">Duration</th><th style="text-align:left;padding:6px;border-bottom:1px solid rgba(255,255,255,.15);color:#C9A84C">Price</th></tr></thead><tbody><tr><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">Vindex</td><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">1 year</td><td style="padding:6px;border-bottom:1px solid rgba(255,255,255,.06)">$1,287</td></tr></tbody></table>
     <p style="font-size:12px;color:rgba(255,255,255,.55);margin-top:8px">Prices are shown as of 1 November 2026. The current price is always on the <a href="../">home page</a> when you choose a package.</p>
   </section>
+  <section id="market-readiness"><h2>Current market readiness</h2><div id="marketReadinessStatus">Updating market status...</div><p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:8px">Oracle analysis grows from accepted orders recorded after each business is connected to the index. Orders from before the connection are not imported.</p></section>
   <section>
     <h2>What the Oracle shows</h2>
     <ul><li>Total accepted orders, index value, market direction and projection.</li><li>Analysis of businesses, products, product quantities, categories and available locations, using accepted orders recorded after each business's index enrollment. Pre-enrollment orders are excluded.</li><li>Daily trends and period-over-period comparisons.</li><li>A monthly market report generated with Google Gemini and Cloudflare Workers AI, then delivered automatically to the active member's registered email after month-end.</li><li>AI summaries and interactive Oracle questions for members.</li><li>Monthly, half-yearly and yearly views, with short-range estimates and confidence ranges.</li></ul>
@@ -150,10 +151,11 @@ body{direction:ltr;text-align:left}ul,ol{padding-inline-start:22px}.sw{text-alig
     <p>Try the <a href="../dashboard.html?demo=oracle" rel="nofollow">Oracle preview</a> with sample data, no sign-in needed.</p>
   </section>
 
-  <a class="cta" href="../">See the live index</a>
+  <a class="cta" href="../market-v2.html?subscribe=vindex">Register a Vindex pre-subscription</a>
   </main>
   <footer>© Lavenders · LAVNDR120 — Informational only. Not investment advice.</footer>
 </div>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d361bba7041d4a1bbc4d5aba1003356b"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="../data-market-status.js"></script><script>window.LavMarketReadiness&&window.LavMarketReadiness.mount("marketReadinessStatus");</script>
 </body>
 </html>
