@@ -21,7 +21,7 @@ Updated: 2026-11-02 | Site: https://lvndrs120.github.io/
 
 ### Vindex (Lavenders Oracle)
 - Path: Join Up
-- What: AI-assisted analysis of accepted orders, businesses, products, quantities, categories and available locations; interactive Oracle access; monthly report emailed to each active member; half-yearly and yearly views.
+- What: Oracle analyzes accepted-order events recorded after each business joins the index; it aggregates businesses, products, quantities, categories and available locations, then uses Google Gemini with Cloudflare Workers AI fallback for interactive analysis and the monthly market report emailed to each active member after month-end. Half-yearly and yearly views are also available; pre-enrollment orders are excluded.
 - Price: $1,287 per year
 - Seats: 120
 - Page: https://lvndrs120.github.io/en/vindex.html
