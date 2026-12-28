@@ -176,7 +176,6 @@ function notify_(o, id) {
 
 function acceptedEventPayload_(orderId, requestRow) {
   var eventDate = requestRow[1] instanceof Date ? requestRow[1] : new Date(requestRow[1]);
-  if (!isFinite(eventDate.getTime())) eventDate = new Date();
   return {action:'appb_order_accepted',appId:APP.id,key:APP.notifyKey,
     orderId:String(orderId),product:String(requestRow[2]||'').slice(0,140),
     quantity:Number(requestRow[3]),timestamp:eventDate.toISOString()};
@@ -265,6 +264,7 @@ function retryAcceptedDeliveries_() {
 function notifyAccepted_(orderId, requestRow) {
   if(!APP.notifyUrl||!APP.notifyKey){Logger.log('accepted event not sent: endpoint not configured');return false;}
   var event=acceptedEventPayload_(orderId,requestRow);
+  if(!event.timestamp){Logger.log('accepted market event not sent: invalid original order timestamp '+orderId);return false;}
   if(sendAcceptedEvent_(event)){Logger.log('accepted market event confirmed: '+orderId);return true;}
   var queued=queueAcceptedEvent_(event);
   Logger.log('accepted market event '+(queued?'queued for retry: ':'delivery failed and not queued: ')+orderId);
