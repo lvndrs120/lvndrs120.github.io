@@ -919,7 +919,8 @@ var MKT = (function () {
       var readiness = {
         marketComplete: market.complete === true,
         readyCount: Number(market.readyCount) || 0,
-        targetCount: Number(market.targetCount) || 120
+        targetCount: Number(market.targetCount) || 120,
+        readinessKnown: typeof market.complete === 'boolean' && market.readyCount !== undefined && market.targetCount !== undefined
       };
       var items = Array.isArray(r.items) ? r.items : [];
       var t = q.get('tier') || '', m = t && t !== 'none' ? items.find(function (x) { return x.tier === t; }) : null;
@@ -2319,7 +2320,7 @@ function subscribeGateShell(innerHtml) {
 // ══════════════════════════════════════════════
 const WHATSAPP_NUMBER = '249914985264';
 const REFUND_DAYS = 21;
-let gateCtx = { availability: null, marketComplete: false, loggedIn: false, readyCount: 0, targetCount: 120 };
+let gateCtx = { availability: null, marketComplete: false, loggedIn: false, readyCount: 0, targetCount: 120, readinessKnown: false };
 
 const GATE_THEMES = {
   gold:    { border:'linear-gradient(135deg,#C9A84C,#6B21A8,#C9A84C)', bg:'linear-gradient(160deg,#1a1230 0%,#0d0a1a 100%)', eyebrow:'#F0D080', title:'#FFF7E0', body:'rgba(255,247,224,0.85)', btnBg:'linear-gradient(135deg,#F0D080,#C9A84C)', btnColor:'#1a1230', glow:'rgba(201,168,76,0.35)' },
@@ -2465,6 +2466,8 @@ function renderSubscribePickerScreen(availability, marketComplete, loggedIn, rea
   readiness = readiness || {};
   if (readiness.readyCount !== undefined) gateCtx.readyCount = Math.max(0, Number(readiness.readyCount) || 0);
   if (readiness.targetCount !== undefined) gateCtx.targetCount = Math.max(1, Number(readiness.targetCount) || 120);
+  gateCtx.readinessKnown = readiness.readinessKnown === true ||
+    (typeof readiness.complete === 'boolean' && readiness.readyCount !== undefined && readiness.targetCount !== undefined);
   if (window.renderGatePath) { subscribeGateShell(''); return renderGatePath('joinup'); }
   const tile = (key) => {
     const p = GATE_PATHS[key], t = GATE_THEMES[p.theme];
@@ -2525,9 +2528,11 @@ function renderGatePath(pathKey) {
   const omsHint = '';
   const ready = Math.min(gateCtx.readyCount, gateCtx.targetCount);
   const pct = Math.min(100, Math.round(ready * 100 / gateCtx.targetCount));
-  const readinessNote = !gateCtx.marketComplete
-    ? '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(201,168,76,.3);border-radius:12px;background:rgba(201,168,76,.07);font-size:12px;line-height:1.9;color:#F0D080;">السوق لم يكتمل بعد. اكتمل ربط <b>' + ready + ' من ' + gateCtx.targetCount + '</b> بزنساً مؤهلاً (' + pct + '%). يمكنك تسجيل ما قبل الاشتراك الآن، ويبدأ مسار الدفع المباشر عند اكتمال الـ120.</div>'
-    : '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(52,211,153,.25);border-radius:12px;background:rgba(52,211,153,.06);font-size:12px;line-height:1.9;color:#6EE7B7;">اكتمل ربط السوق: ' + ready + ' من ' + gateCtx.targetCount + ' بزنساً مؤهلاً.</div>';
+  const readinessNote = !gateCtx.readinessKnown
+    ? '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04);font-size:12px;line-height:1.9;color:#ccc;">تعذّر تحميل عدد البزنسات الآن؛ لذلك لن نفترض اكتمال السوق أو نعرض رقماً غير مؤكد. يظل بإمكانك تسجيل ما قبل الاشتراك، وسيحسم النظام حالة السوق عند إرسال الطلب.</div>'
+    : (!gateCtx.marketComplete
+      ? '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(201,168,76,.3);border-radius:12px;background:rgba(201,168,76,.07);font-size:12px;line-height:1.9;color:#F0D080;">السوق لم يكتمل بعد. اكتمل ربط <b>' + ready + ' من ' + gateCtx.targetCount + '</b> بزنساً مؤهلاً (' + pct + '%). يمكنك تسجيل ما قبل الاشتراك الآن، ويبدأ مسار الدفع المباشر عند اكتمال الـ120.</div>'
+      : '<div style="margin:0 0 16px;padding:12px;border:1px solid rgba(52,211,153,.25);border-radius:12px;background:rgba(52,211,153,.06);font-size:12px;line-height:1.9;color:#6EE7B7;">اكتمل ربط السوق: ' + ready + ' من ' + gateCtx.targetCount + ' بزنساً مؤهلاً.</div>');
   subscribeGateShell(`
     ${gateSteps(1)}
     <div style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:6px;">${path.title}</div>
