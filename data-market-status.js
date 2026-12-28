@@ -15,7 +15,7 @@
     var pct = Math.min(100, Math.round(ready * 100 / target));
     var complete = market.complete === true && ready >= target;
     var isEn = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ||
-      /^\\/en\\//.test(location.pathname);
+      location.pathname.indexOf('/en/') === 0;
     document.querySelectorAll('[data-market-subscribe-tier]').forEach(function (link) {
       var label = complete ? link.getAttribute('data-label-direct') : link.getAttribute('data-label-pre');
       if (label) link.textContent = label;
@@ -48,7 +48,7 @@
       })
       .catch(function () {
         var isEn = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ||
-          /^\\/en\\//.test(location.pathname);
+          location.pathname.indexOf('/en/') === 0;
         node.textContent = isEn
           ? 'Market status could not be verified. No unconfirmed count will be shown; you can continue and the server will determine eligibility when you submit.'
           : 'تعذّر تحديث حالة السوق الآن. لن نعرض رقماً غير مؤكد؛ يمكنك متابعة الاشتراك وسيحسم النظام الحالة عند إرسال الطلب.';
