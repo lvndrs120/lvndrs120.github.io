@@ -4147,7 +4147,7 @@ window.addEventListener('load', function() {
   window.addEventListener('load', function () {
     setTimeout(function () {
       if (typeof showSubscribeGate !== 'function') return;
-      Promise.resolve(showSubscribeGate()).then(function () {
+      Promise.resolve(showSubscribeGate(true)).then(function () {
         if (!AUTH_TOKEN && typeof renderGateOffer === 'function') renderGateOffer(offer, tier);
       });
     }, 350);
