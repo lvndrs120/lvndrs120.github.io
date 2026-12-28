@@ -38,7 +38,11 @@
         paint(node, data.marketReadiness);
       })
       .catch(function () {
-        node.textContent = 'تعذّر تحديث حالة السوق الآن. يمكنك فتح صفحة الاشتراك للتحقق من الحالة المباشرة قبل إرسال طلبك.';
+        node.textContent = 'تعذّر تحديث حالة السوق الآن. لن نعرض رقماً غير مؤكد؛ يمكنك متابعة الاشتراك وسيحسم النظام الحالة عند إرسال الطلب.';
+        document.querySelectorAll('[data-market-subscribe-tier]').forEach(function (link) {
+          var label = link.getAttribute('data-label-unknown');
+          if (label) link.textContent = label;
+        });
       });
   }
   window.LavMarketReadiness = { mount: mount };
