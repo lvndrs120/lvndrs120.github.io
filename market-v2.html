@@ -3653,21 +3653,84 @@ function navSnapshot() {
   if (navGateOpen() && NAV.gate) s.gate = { view: NAV.gate.view, key: NAV.gate.key || '', variant: NAV.gate.variant || '' };
   return s;
 }
+let NAV_SAVE_IN_FLIGHT = false, NAV_SAVE_PENDING = null, NAV_SAVE_RETRY_TIMER = 0;
+let NAV_SAVE_LAST_JSON = '', NAV_SAVE_LAST_TOKEN = '';
 function navSaveSoon() {
   if (!AUTH_TOKEN || !USER_EMAIL) return;
   clearTimeout(NAV.saveT);
   NAV.saveT = setTimeout(navSaveNow, 800);
 }
+function navSendPendingSave() {
+  if (NAV_SAVE_IN_FLIGHT || !NAV_SAVE_PENDING) return;
+  const job = NAV_SAVE_PENDING;
+  NAV_SAVE_PENDING = null;
+  if (job.token !== AUTH_TOKEN || job.email !== USER_EMAIL) {
+    if (NAV_SAVE_PENDING) navSendPendingSave();
+    return;
+  }
+  if (job.json === NAV_SAVE_LAST_JSON && job.token === NAV_SAVE_LAST_TOKEN) {
+    if (NAV_SAVE_PENDING) navSendPendingSave();
+    return;
+  }
+  NAV_SAVE_IN_FLIGHT = true;
+  let request, saveSucceeded = false;
+  try {
+    request = fetch(WORKER_URL, { method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save_progress', token: job.token, state: job.state }) });
+  } catch (e) { request = Promise.reject(e); }
+  Promise.resolve(request).then(async function(res) {
+    if (!res || !res.ok) throw new Error('PROGRESS_SAVE_HTTP_FAILED');
+    const result = await res.json();
+    if (result && result.error) throw new Error(String(result.error));
+    saveSucceeded = true;
+    if (job.token === AUTH_TOKEN && job.email === USER_EMAIL) {
+      NAV_SAVE_LAST_JSON = job.json;
+      NAV_SAVE_LAST_TOKEN = job.token;
+    }
+  }).catch(function() {
+    if (job.token !== AUTH_TOKEN || job.email !== USER_EMAIL) return;
+    const retryJob = NAV_SAVE_PENDING && NAV_SAVE_PENDING.token === job.token
+      ? NAV_SAVE_PENDING : job;
+    retryJob.attempt = (Number(retryJob.attempt) || 0) + 1;
+    NAV_SAVE_PENDING = retryJob;
+    if (retryJob.attempt <= 3 && !NAV_SAVE_RETRY_TIMER) {
+      const delay = Math.min(15000, 1000 * Math.pow(2, retryJob.attempt));
+      NAV_SAVE_RETRY_TIMER = setTimeout(function() {
+        NAV_SAVE_RETRY_TIMER = 0;
+        navSendPendingSave();
+      }, delay);
+    }
+  }).finally(function() {
+    NAV_SAVE_IN_FLIGHT = false;
+    if (NAV_SAVE_PENDING && !NAV_SAVE_RETRY_TIMER &&
+        (saveSucceeded || NAV_SAVE_PENDING.token !== job.token)) navSendPendingSave();
+  });
+}
 function navSaveNow() {
   if (!AUTH_TOKEN || !USER_EMAIL) return;
   const st = navSnapshot();
-  try { localStorage.setItem('mkv2_prog_' + USER_EMAIL.toLowerCase(), JSON.stringify(st)); } catch (e) {}
-  try {
-    fetch(WORKER_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'save_progress', token: AUTH_TOKEN, state: st }) }).catch(function() {});
-  } catch (e) {}
+  const json = JSON.stringify(st);
+  try { localStorage.setItem('mkv2_prog_' + USER_EMAIL.toLowerCase(), json); } catch (e) {}
+  if (json === NAV_SAVE_LAST_JSON && AUTH_TOKEN === NAV_SAVE_LAST_TOKEN &&
+      !NAV_SAVE_IN_FLIGHT && !NAV_SAVE_PENDING) return;
+  NAV_SAVE_PENDING = { token: AUTH_TOKEN, email: USER_EMAIL, state: st, json: json, attempt: 0 };
+  if (NAV_SAVE_RETRY_TIMER) {
+    clearTimeout(NAV_SAVE_RETRY_TIMER);
+    NAV_SAVE_RETRY_TIMER = 0;
+  }
+  if (!NAV_SAVE_IN_FLIGHT) navSendPendingSave();
 }
 document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') navSaveNow(); });
+window.addEventListener('pagehide', navSaveNow);
+window.addEventListener('online', function() {
+  if (NAV_SAVE_PENDING && !NAV_SAVE_IN_FLIGHT) {
+    if (NAV_SAVE_RETRY_TIMER) clearTimeout(NAV_SAVE_RETRY_TIMER);
+    NAV_SAVE_RETRY_TIMER = 0;
+    NAV_SAVE_PENDING.attempt = 0;
+    navSendPendingSave();
+  }
+});
 
 function navPush(st) {
   if (NAV.applying) { navSaveSoon(); return; }
