@@ -912,12 +912,7 @@ var MKT = (function () {
     if (action === 'month') return api({ action: 'dash_month', s: tok, month: q.get('month') });
     if (action === 'oracle_report') return api({ action: 'dash_oracle', s: tok, period: q.get('period') });
     if (action === 'select_view_tier') { try { sessionStorage.setItem('mkv2_vt', q.get('tier') || ''); } catch (e) {} return Promise.resolve({ ok: true }); }
-    if (action === 'my_subscriptions') return api({ action: 'my_sub', s: tok }).then(function (r) {
-      if (r.error) return r;
-      var items = []; Object.keys(NAMES).forEach(function (t) { var m = mine(r.subs, t); if (m) items.push({ tier: t, tierName: NAMES[t], stage: STAGE[m.status], amount: '', endDate: m.status === 'active' ? endStr(m) : '', country: '', category: 'lavenders' }); });
-      var o = { active: 0, awaiting_review: 1, awaiting_otp: 2 }; items.sort(function (a, b) { return o[a.stage] - o[b.stage]; });
-      return { items: items, activeCount: items.filter(function (i) { return i.stage === 'active'; }).length };
-    });
+    if (action === 'my_subscriptions') return api({ action: 'my_subscriptions', s: tok });
     if (action === 'subscription_status') return Promise.all([api({ action: 'my_subscriptions', s: tok }), plans()]).then(function (z) {
       var r = z[0], p = z[1]; if (r.error) return r;
       var a = avail(p), market = p.marketReadiness || {};
