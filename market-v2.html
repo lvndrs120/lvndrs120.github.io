@@ -877,7 +877,7 @@ var MKT = (function () {
     return best;
   }
   var STAGE = { active: 'active', pending: 'awaiting_review', awaiting: 'awaiting_otp' };
-  var NAMES = { lava: 'لافا (يومي)', annual: 'الباقة السنوية', fendex: 'ڤندكس', magma: 'ماقما' };
+  var NAMES = { lava: 'لافا (يومي)', annual: 'الباقة السنوية', vindex: 'ڤندكس', magma: 'ماقما' };
   var PL = null;
   function plans() { return PL ? Promise.resolve(PL) : api({ action: 'plans' }).then(function (p) { PL = p || {}; return PL; }).catch(function () { return {}; }); }
   function avail(p) { var a = {}; ((p && p.tiers) || []).forEach(function (t) { a[t.tier] = { available: t.left == null || t.left < 0 || t.left > 0, remaining: t.left > 0 ? t.left : undefined }; }); return a; }
@@ -922,7 +922,7 @@ var MKT = (function () {
       var r = z[0], p = z[1]; if (r.error) return r;
       var a = avail(p), t = q.get('tier') || '', m = t && t !== 'none' ? mine(r.subs, t) : null;
       if (!m) {
-        var pick = ''; ['lava', 'annual', 'fendex', 'magma'].forEach(function (k) { if (!pick) { var x = mine(r.subs, k); if (x && x.status !== 'active') { pick = k; m = x; } } });
+        var pick = ''; ['lava', 'annual', 'vindex', 'magma'].forEach(function (k) { if (!pick) { var x = mine(r.subs, k); if (x && x.status !== 'active') { pick = k; m = x; } } });
         if (!m) return { stage: 'none', availability: a, marketComplete: true };
         t = pick;
       }
@@ -1429,7 +1429,7 @@ async function bhSave(kind, idx) {
 let _bmAt = 0;
 const OT_TIERS = ['tycoon', 'tycoon_sector', 'oms_services', 'oms_products'];   // يرون المؤشر
 const PATH2_TIERS = OT_TIERS.concat(['reseller', 'franchise']);
-const DATA_ONLY_TIERS = ['lava', 'annual', 'fendex', 'magma'];
+const DATA_ONLY_TIERS = ['lava', 'annual', 'vindex', 'magma'];
 let _actTiers = [];
 function getSelTier() { try { return sessionStorage.getItem('mkv2_tier') || ''; } catch (e) { return ''; } }
 function setSelTier(t) { try { sessionStorage.setItem('mkv2_tier', t || ''); } catch (e) {} }
@@ -1547,7 +1547,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'fendex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -1647,13 +1647,13 @@ async function loadOracle(period) {
   } catch (e) { if (!cached) { const b = document.getElementById('orBody'); if (b) b.innerHTML = '<div class="empty">فشل الاتصال — حاول مجدداً</div>'; } }
 }
 // ── ڤندكس/ماقما: لكل منهما صفحته الداخلية (مثل التايكون/OMS) — يبقى المشترك فيها مهما كان دور حسابه، و«عرض المؤشر» وحده يقوده للداشبورد ──
-const P1_INTERNAL = ['fendex', 'magma'];
-const P1_DATA_TIERS = ['annual', 'lava', 'fendex'].concat(OT_TIERS);
+const P1_INTERNAL = ['vindex', 'magma'];
+const P1_DATA_TIERS = ['annual', 'lava', 'vindex'].concat(OT_TIERS);
 function p1DataTier() {   // باقة تفتح الداشبورد لهذا المستخدم (غير ماقما)
   return _actTiers.find(t => P1_DATA_TIERS.indexOf(t) !== -1) || '';
 }
 function p1CanSeeIndicator(t) {
-  return t === 'fendex';                           // ڤندكس فقط؛ صفحة ماقما بلا داشبورد ولا زر مطلقاً (من أراد البيانات يختار باقته من اشتراكاتي)
+  return t === 'vindex';                           // ڤندكس فقط؛ صفحة ماقما بلا داشبورد ولا زر مطلقاً (من أراد البيانات يختار باقته من اشتراكاتي)
 }
 function p1Tier() {
   let pref = ''; try { pref = sessionStorage.getItem('mkv2_view') || ''; } catch (e) {}
@@ -1676,7 +1676,7 @@ function applyP1() {
   if (!t) return '';
   if (currentRole === 'participant') setSpace('data');   // حتى لا يُعيده فضاء السوق لشاشته
   window.scrollTo(0, 0);
-  if (t === 'fendex') {
+  if (t === 'vindex') {
     if (!document.getElementById('screenOracle').classList.contains('active')) switchScreen('Oracle', document.getElementById('navOracleBtn'));
     loadOracle();
   } else {
@@ -1688,7 +1688,7 @@ function applyP1() {
 async function p1ToData() {
   const t = p1Tier(); if (t && !p1CanSeeIndicator(t)) return;
   setViewPref('data');
-  const bdg = document.getElementById('tierBadge'); if (bdg && currentRole !== 'fendex' && currentRole !== 'magma') bdg.style.display = 'none';
+  const bdg = document.getElementById('tierBadge'); if (bdg && currentRole !== 'vindex' && currentRole !== 'magma') bdg.style.display = 'none';
   // دور الحساب في الخادم «ماقما» وله باقة بيانات أخرى: نثبّت تلك الباقة ثم نحمّل المؤشر
   if (currentRole === 'magma') {
     const dt = p1DataTier();
@@ -1736,7 +1736,7 @@ async function goToIndicator() {
   const bdg = document.getElementById('tierBadge'); if (bdg) bdg.style.display = 'none'; window._lvBadgeTxt = '';
   const selectReq = () => tier ? fetch(WORKER_URL + '?action=select_view_tier&token=' + encodeURIComponent(AUTH_TOKEN) + '&tier=' + encodeURIComponent(tier)) : Promise.resolve();
   // بياناته الحقيقية محمّلة أصلاً (صاحب بزنس/أدمن/مشترك بيانات): انتقال فوري بلا انتظار
-  const haveReal = globalData && globalData.mode !== 'preview' && ['participant', 'admin', 'subscriber', 'fendex'].indexOf(currentRole) !== -1;   // دور ماقما بياناته مُصفَّرة: يلزم تثبيت باقة بيانات ثم إعادة التحميل
+  const haveReal = globalData && globalData.mode !== 'preview' && ['participant', 'admin', 'subscriber', 'vindex'].indexOf(currentRole) !== -1;   // دور ماقما بياناته مُصفَّرة: يلزم تثبيت باقة بيانات ثم إعادة التحميل
   if (haveReal || !tier) {
     document.body.classList.remove('builder-mode');
     try { applySpace(); } catch (e) {}
@@ -1784,7 +1784,7 @@ async function checkBuilderMode(force) {
 const PROMOS = {
   annual: { icon: '📅', btn: 'ترقَّ إلى الباقة السنوية', feat: 'سنة كاملة بلا تجديد يومي', offer: 'lava', variant: 'annual' },
   magma:  { icon: '🌋', btn: 'اشترك في ماقما', feat: 'اختر مجالك من الـ120', offer: 'magma', variant: 'magma' },
-  fendex: { icon: '🔮', btn: 'اشترك في ڤندكس', feat: 'تقرير الأوراكل التنبؤي', offer: 'fendex', variant: 'fendex' }
+  vindex: { icon: '🔮', btn: 'اشترك في ڤندكس', feat: 'تقرير الأوراكل التنبؤي', offer: 'vindex', variant: 'vindex' }
 };
 let promoTiers = null;
 async function renderPromos() {
@@ -1804,8 +1804,8 @@ async function renderPromos() {
   const list = [];
   if (has('lava') && !has('annual')) list.push('annual');
   if (has('lava') && !has('magma')) list.push('magma');
-  if (has('annual') && !has('fendex')) list.push('fendex');
-  if (isMagma && has('magma')) { if (!has('fendex')) list.push('fendex'); if (!has('annual') && !has('lava')) list.push('annual'); }
+  if (has('annual') && !has('vindex')) list.push('vindex');
+  if (isMagma && has('magma')) { if (!has('vindex')) list.push('vindex'); if (!has('annual') && !has('lava')) list.push('annual'); }
   if (box) box.remove();
   if (!list.length) return;
   box = document.createElement('div');
@@ -1875,7 +1875,7 @@ function updateTabVisibility() {
         const mg = document.getElementById('screenMagma');
         const mgh = mg && mg.querySelector('.screen-head');
         if (mg && mgh && lbCard.parentNode !== mg) mgh.insertAdjacentElement('afterend', lbCard);
-      } else if (['subscriber', 'fendex'].includes(currentRole)) {
+      } else if (['subscriber', 'vindex'].includes(currentRole)) {
         const comp = document.getElementById('screenComponents');
         const head = comp && comp.querySelector('.screen-head');
         if (comp && head && lbCard.parentNode !== comp) head.insertAdjacentElement('afterend', lbCard);
@@ -1909,7 +1909,7 @@ function updateTabVisibility() {
 
   // ✅ جديد: شارة عضوية حصرية بجانب الإيميل — ڤندكس/ماقما بس، باقي الأدوار مفيش شارة
   const badge = document.getElementById('tierBadge');
-  if (currentRole === 'fendex') {
+  if (currentRole === 'vindex') {
     badge.textContent = '🔮 Lavenders Oracle';
     badge.style.cssText = 'display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap;background:rgba(201,168,76,0.2);color:#F0D080;border:1px solid rgba(201,168,76,0.4);';
   } else if (currentRole === 'magma') {
@@ -2231,7 +2231,7 @@ async function pickSubscription(it) {
   }
   if (it.stage === 'active' && DATA_ONLY_TIERS.indexOf(it.tier) !== -1) {
     // المسار الأول (لافا/السنوي/ڤندكس/ماقما): انتقال فوري لصفحة الباقة إن كانت بياناتها محمّلة بنفس الدور، وإلا تحميل واحد فقط
-    const wantRole = (it.tier === 'fendex' || it.tier === 'magma') ? it.tier : 'subscriber';
+    const wantRole = (it.tier === 'vindex' || it.tier === 'magma') ? it.tier : 'subscriber';
     setViewPref(P1_INTERNAL.indexOf(it.tier) !== -1 ? 'internal' : 'data'); setSelTier(it.tier);
     document.body.classList.remove('builder-mode');
     setMembershipBadge(it.tier); invalidateRoleBadge();
@@ -2342,11 +2342,11 @@ const GATE_OFFERS = {
     ],
     cta: 'اشترك في لاڤا'
   },
-  fendex: {
+  vindex: {
     path: 'joinup', theme: 'gold', icon: '🔮', title: 'ڤندكس', eyebrow: 'LAVENDERS ORACLE — 120 ڤندر فقط',
     short: 'احمِ اللاڤا بالامتلاك، وخذ تقرير الأوراكل التنبؤي.',
     body: 'احمِ اللاڤا بالامتلاك، واحصل على تقرير الأوراكل التنبؤي.\nامتلك داتا تحليل السوق، واكشف سلوك المستهلك بعيدًا عن أيدي 1,000 مشترك.\nاحصل على تنبؤ السوق وسلوك المستهلك قبل أن يصبح ما تعرفه متاحًا للجميع.\n\nامتلك الأمس. افهم اليوم. واحتكر المستقبل.',
-    variants: [ { tier: 'fendex', label: 'سنة كاملة', price: '1,287', period: '/ سنة' } ],
+    variants: [ { tier: 'vindex', label: 'سنة كاملة', price: '1,287', period: '/ سنة' } ],
     cta: 'إنضم للڤندكس'
   },
   magma: {
@@ -2390,7 +2390,7 @@ const GATE_PATHS = {
   joinup: {
     title: 'Join Up LAVENDERS', icon: '🔗', theme: 'plain',
     sub: 'ادخل السوق: بيانات السوق وتقارير الذكاء ودليل الأنشطة.',
-    offers: ['lava', 'fendex', 'magma']
+    offers: ['lava', 'vindex', 'magma']
   },
   movement: {
     title: 'Join the Economic Movement', icon: '🌍', theme: 'emerald',
@@ -2564,7 +2564,7 @@ function openFundingForm(tier) {
 
 // ── الخطوة 2: تفاصيل العرض (القراءة والفهم — الدفع خطوة منفصلة لاحقة) ──
 function DEMO_OFFER_BTN(offerKey, t) {
-  const map = { fendex: ['openDemoView(\'oracle\')', 'معاينة الأوراكل كاملاً'], magma: ['openDemoView(\'magma\')', 'معاينة دليل ماقما كاملاً'], reseller: ['openDemoView(\'reseller\')', 'معاينة استوديو الريسلر كاملاً'], franchise: ['openDemoView(\'franchise\')', 'معاينة مقر الفرانشايز كاملاً'], tycoon: ['openDemoView(\'tycoon\')', 'معاينة مقر التايكون كاملاً'], oms: ['location.href=\'business.html?demo=1\'', 'معاينة صفحة بزنسك كاملة'] };
+  const map = { vindex: ['openDemoView(\'oracle\')', 'معاينة الأوراكل كاملاً'], magma: ['openDemoView(\'magma\')', 'معاينة دليل ماقما كاملاً'], reseller: ['openDemoView(\'reseller\')', 'معاينة استوديو الريسلر كاملاً'], franchise: ['openDemoView(\'franchise\')', 'معاينة مقر الفرانشايز كاملاً'], tycoon: ['openDemoView(\'tycoon\')', 'معاينة مقر التايكون كاملاً'], oms: ['location.href=\'business.html?demo=1\'', 'معاينة صفحة بزنسك كاملة'] };
   const m = map[offerKey];
   const bld = (offerKey === 'oms' || offerKey === 'reseller' || offerKey === 'franchise' || offerKey === 'tycoon') ? `<a href="builder.html" style="display:block;margin-top:14px;padding:12px;border-radius:12px;border:1px solid ${t.eyebrow};background:rgba(255,255,255,.06);color:${t.title};font-weight:800;font-size:13px;text-align:center;text-decoration:none">📱 ابنِ تطبيقك الآن — تجربة 24 ساعة<br><span style="font-weight:500;font-size:11px;opacity:.8">يُنشئ النظام متجرك (ويب + أندرويد) فعلياً في حسابك، ويعمل 24 ساعة، ولا يُفتح للنشر إلا بالاشتراك</span></a>` : '';
   if (!m) return bld;
@@ -2776,7 +2776,7 @@ function renderMembershipActiveScreen(status) {
 const TIER_META = {
   lava:   { nameAr: 'لافا (24 ساعة)',            badge: '' },
   annual: { nameAr: 'الباقة السنوية (12 شهر)',    badge: '' },
-  fendex: { nameAr: 'ڤندكس — Lavenders Oracle',  badge: '🔮' },
+  vindex: { nameAr: 'ڤندكس — Lavenders Oracle',  badge: '🔮' },
   magma:  { nameAr: 'ماقما',                      badge: '🌋' },
   oms_services: { nameAr: 'OMS — براند خدمات', badge: '📲' },
   oms_products: { nameAr: 'OMS — براند منتجات', badge: '📲' },
@@ -3011,7 +3011,7 @@ async function loadParticipantData() {
     $('fundPnl').className = 'fund-pnl pos'; $('fundCurrentVal').style.color = '';
     $('fundActions').innerHTML = '<div style="text-align:center;color:var(--text-faint);font-size:12px;padding:10px;line-height:1.7;">' + msg + '</div>';
   };
-  if (globalData && ['subscriber', 'fendex', 'magma'].includes(globalData.role)) { blank('نقاط الأداء لأصحاب الـ120 بزنس وبراند.'); return; }
+  if (globalData && ['subscriber', 'vindex', 'magma'].includes(globalData.role)) { blank('نقاط الأداء لأصحاب الـ120 بزنس وبراند.'); return; }
   try {
     const res = await fetch(WORKER_URL + '?action=my_business_portal&token=' + encodeURIComponent(AUTH_TOKEN));
     const d = await res.json();
