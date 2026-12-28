@@ -653,8 +653,10 @@ function renderVerification() {
     const btns = rq ? (rq.status === 'submitted' ? '<button class="approve" data-vra="' + rq.row + '">✓ اعتماد التوثيق</button><button class="reject" data-vrr="' + rq.row + '">✕ رفض</button>' : '') + (st ? '<button class="reject" data-vfx="' + esc(r.sheetId) + '">↩ إلغاء التوثيق</button>' : '') :
       (r.pending ? '<button class="approve" data-vf="' + esc(r.sheetId) + '">✓ توثيق مرحلة ' + r.requiredStage + ' (يدوي)</button>' : '') +
       (st ? '<button class="reject" data-vfx="' + esc(r.sheetId) + '">↩ إلغاء التوثيق</button>' : '');
-    return '<div class="row"><div class="info"><div class="email">' + esc(r.name || '(بدون اسم)') + vBadge(st) + '</div><div class="meta">' + r.orders + ' طلب · ' + state + need + '</div>' + rqHtml + '</div><div class="btns">' + btns + '</div></div>';
+    const staleDelete = r.status !== 'deleted' && r.sourceStatus === 'ambiguous_business_link' ? '<button class="reject" data-vfd="' + esc(r.sheetId) + '">🗑 حذف السجل القديم</button>' : '';
+    return '<div class="row"><div class="info"><div class="email">' + esc(r.name || '(بدون اسم)') + vBadge(st) + (r.status === 'deleted' ? ' <span style="color:var(--text-dim)">(سجل محذوف/قديم)</span>' : '') + '</div><div class="meta">' + r.orders + ' طلب · ' + state + need + '</div>' + rqHtml + '</div><div class="btns">' + btns + staleDelete + '</div></div>';
   }).join('');
+  el.querySelectorAll('button[data-vfd]').forEach(b => b.onclick = () => { const r = vfRows.find(x => x.sheetId === b.dataset.vfd); if (r) deleteBusiness(r.sheetId, r.name, b); });
   el.querySelectorAll('button[data-vf]').forEach(b => b.onclick = async () => {
     const r = vfRows.find(x => x.sheetId === b.dataset.vf);
     if (!confirm('توثيق «' + r.name + '» عند مرحلة ' + r.requiredStage + ' طلب؟\nتأكد من مراجعة ملف التوثيق (المادة 7). يمكنك إلغاؤه لاحقاً.')) return;
