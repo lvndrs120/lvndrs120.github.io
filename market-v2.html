@@ -973,7 +973,7 @@ var MKT = (function () {
     }
     try { if (window.google && google.accounts && c.mid) google.accounts.id.initialize({ client_id: GSI_CLIENT_ID, callback: handleCredentialResponse, nonce: 'lvnmkt-' + c.mid }); } catch (e) {}
   }).catch(function () {});
-  return { api: api, INAPP: INAPP, APP: APP, SCH: SCH, LOGINMODE: LOGINMODE, B: function () { return B; } };
+  return { api: api, plans: plans, avail: avail, INAPP: INAPP, APP: APP, SCH: SCH, LOGINMODE: LOGINMODE, B: function () { return B; } };
 })();
 var MKT_CODE = false, MKT_LEM = '';
 function mktLoginUI() {
@@ -2162,9 +2162,9 @@ async function showSubscribeGate(forcePicker) {
   try {
     // زائر بلا تسجيل دخول: يستكشف المسارات والبطاقات والتفاصيل، والتسجيل يُطلب عند الضغط على الاشتراك
     if (!AUTH_TOKEN || !USER_EMAIL) {
-      const publicPlans = await plans();
+      const publicPlans = await MKT.plans();
       const readiness = publicPlans.marketReadiness || {};
-      return renderSubscribePickerScreen(avail(publicPlans), readiness.complete === true, false, readiness);
+      return renderSubscribePickerScreen(MKT.avail(publicPlans), readiness.complete === true, false, readiness);
     }
     // اشتراكات المستخدم: أكثر من واحد ← نافذة اختيار، واحد ← مباشرة لحالته
     let subs = { items: [] };
