@@ -236,26 +236,33 @@ async function loadMarkets(){
 }
 function drawHome(h){
   const types=S.createTier?[S.createTier]:(['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0).length?['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0):(S.trial?['trial']:[]));
-  h+='<div class="card"><b>مقر إدارة مؤشرات التايكون</b><div class="small" style="line-height:1.9;margin-top:6px">كل مؤشر مستقل، وله صفحة إدارة وبناء خاصة به. السعة القصوى لكل مؤشر 120 بزنساً.</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
+  h+='<div class="card"><b>مقر إدارة مؤشرات التايكون</b><div class="small" style="line-height:1.9;margin-top:6px">اختر بطاقة المقعد المطلوب. كل بطاقة تمثل مؤشراً مستقلاً، وتفتح لوحة بنائه وإدارته الخاصة. سعة كل مؤشر 120 بزنساً.</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
   types.forEach(t=>{
     const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
     const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':(t==='trial'?'مؤشر تجريبي واحد — 24 ساعة':'فرانشايز'));
-    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">كل مقعد يفتح مؤشراً مستقلاً بسعة 120.</div>';
-    if(items.length<cap)h+='<button class="btn" onclick="renderNew(\''+t+'\')">+ إنشاء مؤشر في هذا النوع</button>';
-    else h+='<div class="small">اكتملت مقاعد هذا النوع.</div>';
+    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>';
     items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1));
-    const page=Math.min(S.marketPages[t]||0,Math.max(0,Math.ceil(items.length/20)-1));
+    const bySlot=new Map();
+    items.forEach(x=>{const n=Number(x.m.slotNo)||0;if(n>=1&&n<=cap&&!bySlot.has(n))bySlot.set(n,x)});
+    let fallback=1;
+    items.forEach(x=>{if(!Number(x.m.slotNo)){while(bySlot.has(fallback)&&fallback<=cap)fallback++;if(fallback<=cap)bySlot.set(fallback,x);fallback++}});
+    const pages=Math.ceil(cap/20),page=Math.min(S.marketPages[t]||0,Math.max(0,pages-1));
     S.marketPages[t]=page;
-    items.slice(page*20,(page+1)*20).forEach(x=>{
-      const m=x.m,n=m.slotNo||x.i+1;
-      h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">افتح إدارة المؤشر · 0–120 بزنس</div></div>';
-    });
-    const pages=Math.ceil(items.length/20);
-    if(pages>1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><button class="btn sec sm" '+(page===0?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.max(0,'+page+'-1);renderHome()">السابق</button><span class="small">صفحة '+(page+1)+' من '+pages+'</span><button class="btn sec sm" '+(page>=pages-1?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.min('+(pages-1)+','+page+'+1);renderHome()">التالي</button></div>';
+    const first=page*20+1,last=Math.min(cap,first+19);
+    for(let n=first;n<=last;n++){
+      const x=bySlot.get(n);
+      if(x){
+        const m=x.m;
+        h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · افتح واجهة البناء والإدارة · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنس</div></div>';
+      }else{
+        h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="renderNew(\''+t+'\')"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه</div></div>';
+      }
+    }
+    if(pages>1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><button class="btn sec sm" '+(page===0?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.max(0,'+page+'-1);renderHome()">السابق</button><span class="small">صفحة '+(page+1)+' من '+pages+' · المقاعد '+first+'–'+last+'</span><button class="btn sec sm" '+(page>=pages-1?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.min('+(pages-1)+','+page+'+1);renderHome()">التالي</button></div>';
     h+='</section>';
   });
   const unknown=S.markets.map((m,i)=>({m,i})).filter(x=>!x.m.tier);
-  if(unknown.length)h+='<section class="card"><h2>مؤشرات غير مصنّفة</h2><div class="small">سجّل فتح المؤشر مرة واحدة لتثبيت نوعه ومقعده.</div>'+unknown.map(x=>'<div class="card build" onclick="openMarket('+x.i+')">'+esc(x.m.name)+' — تصنيف مطلوب</div>').join('')+'</section>';
+  if(unknown.length)h+='<section class="card"><h2>مؤشرات تحتاج إلى تصنيف</h2><div class="small">حدّث القائمة من حساب Google لمطابقة كل مؤشر بمقعده ونوع اشتراكه.</div>'+unknown.map(x=>'<div class="card build" onclick="openMarket('+x.i+')">'+esc(x.m.name)+' — بيانات التصنيف غير متاحة بعد</div>').join('')+'</section>';
   $('app').innerHTML=h;
 }
 function renderNew(tier){
