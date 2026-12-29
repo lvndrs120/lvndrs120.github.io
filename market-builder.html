@@ -582,6 +582,7 @@ function renderMarket(){
   const m=S.cur,n=(m.biz||[]).filter(r=>r&&r[1]).length;
   let h='<h1>'+esc(m.name)+'</h1><p class="sub">مؤشر مستقل · '+n+' / 120 بزنس</p>';
   h+='<div id="mtrial"></div>';
+  h+='<div class="card"><h2>إضافة بزنس إلى هذا المؤشر</h2><div class="small" style="line-height:1.9">أنشئ تطبيق البزنس أولاً، ثم أضف معرّف شيت تطبيقه هنا. لن تتم الإضافة إلا بعد التحقق من ملكيتك للتطبيق واكتمال بنائه وصلاحيته. هذا المؤشر وحده سيستقبل البزنس.</div><a class="btn sec" href="builder.html" style="display:inline-block;margin:8px 0">فتح منشئ البزنس</a><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>البزنسات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
   h+='<div class="card" id="hcard"><h2>حالة المؤشر</h2><div class="small">جاري الفحص…</div></div>';
   h+='<div class="card"><h2>رابط بطاقة المؤشر</h2><a class="link" href="'+esc(viewLink(m))+'" target="_blank" rel="noopener">'+esc(viewLink(m))+'</a><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(viewLink(m))+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرابط</button></div>';
   h+='<div class="card"><h2>لوحة إدارة المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">نفس لوحة أدمن لاڤندرز تماماً: البزنسات، المشتركون واعتماد الاشتراكات، الإشعارات، وكل ما فيها. سجّل الدخول ببريدك <b dir="ltr">'+esc(EMAIL)+'</b>.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(adminLink(m))+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>';
@@ -625,8 +626,8 @@ async function checkHealth(){
 }
 async function writeBiz(){
   const m=S.cur,rows=(m.biz||[]).filter(r=>r&&r[1]);
-  await clearVals(m.sheetId,'Businesses!A2:C121');
-  if(rows.length)await putVals(m.sheetId,'Businesses!A2',rows.map(r=>[r[0]||'',r[1],r[2]||'']));
+  await clearVals(m.sheetId,'BusinessSheets!A2:C121');
+  if(rows.length)await putVals(m.sheetId,'BusinessSheets!A2',rows.map(r=>[r[1],r[0]||'',r[2]||'']));
   m.biz=rows;
 }
 async function addBiz(){
@@ -641,7 +642,6 @@ async function addBiz(){
     const verified=await api('mkt_validate_business_sources',{appId:appId,sheetIds:[sid]},true);
     const result=verified&&verified.results&&verified.results[0];
     if(!verified||!verified.ok||!result||!result.valid)throw new Error((result&&result.error)||verified.error||'تعذّر التحقق من ملكية البزنس واكتمال تطبيقه');
-    if(result.name&&result.name!==name)throw new Error('اسم البزنس لا يطابق اسم تطبيق البناء المسجل: '+result.name);
     (m.biz=m.biz||[]).push([result.name||name,sid,new Date().toISOString().slice(0,10)]);
     await writeBiz();renderMarket();
   }catch(e){showMsg('m2',e.message||'تعذّرت الإضافة')}
