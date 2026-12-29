@@ -332,10 +332,11 @@ function stepsUI(n,state,msg,retry){
 }
 function rid(){const a=new Uint8Array(6);crypto.getRandomValues(a);return 'm'+Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function createMarket(){
-  const name=($('mname').value||'').trim();
+  const name=($('mname').value||'').trim(),tier=S.createTier||mkTier();
   if(name.length<2){showMsg('m1','اكتب اسماً من حرفين على الأقل');return}
-  if(S.markets.length>=S.allowed){showMsg('m1','وصلت إلى الحد المسموح');return}
-  S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:S.createTier||mkTier()};runCreate();
+  const used=S.markets.filter(m=>m.tier===tier).length,cap=LIMITS[tier]||0;
+  if(!cap||used>=cap){showMsg('m1','اكتملت مقاعد هذا النوع ('+used+' / '+cap+').');return}
+  S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier};runCreate();
 }
 function resumeMarket(i){const m=S.markets[i];if(!m)return;S.pend={name:m.name,sheetId:m.sheetId,mid:rid()};runCreate()}
 async function runCreate(){
