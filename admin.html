@@ -745,29 +745,17 @@ async function loadResellerReqs() {
     const data = await authGet('admin_reseller_requests');
     const rows = data.rows || [];
     document.getElementById('rsCount').textContent = rows.length;
-    if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد طلبات ريسلر معلّقة</div>'; return; }
-    el.innerHTML = rows.map((r, i) => `
+    if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد بيانات ريسلر مرسلة</div>'; return; }
+    el.innerHTML = rows.map(r => `
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.name)} <small>· خانة ${esc(r.idx)}</small></div>
-          <div class="meta">${esc(r.email)} · ${r.status === 'sold' ? '✅ تم البيع — الدفعة $' + esc(r.amount) + ' · المرجع: ' + esc(r.txnRef || '—') : '🤝 قيد التفاوض (بلا دفع)'}</div>
-          ${r.status === 'sold' ? resellerBusinessLinks(r) : ''}
+          <div class="meta">${esc(r.email)} · ${r.status === 'sold' ? 'تم دفع رسم الإدراج: $' + esc(r.amount) + ' · مرجع التحويل: ' + esc(r.txnRef || '—') : 'سجل قديم قيد التفاوض'}</div>
+          ${r.status === 'sold' ? resellerBusinessLinks(r) : '<div class="meta">لا توجد بيانات رابط البزنس والشيت في هذا السجل القديم.</div>'}
+          <div class="meta">هذه البيانات للنسخ والإدخال اليدوي بواسطة الأدمن؛ لا يوجد اعتماد أو رفض من هذه اللوحة.</div>
         </div>
-        <div class="btns"><button class="approve" data-rs="${i}" data-d="approved">✓ اعتماد</button><button class="reject" data-rs="${i}" data-d="rejected">رفض</button></div>
       </div>`).join('');
-    el.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => {
-      const r = rows[+b.dataset.rs];
-      if (!confirm((b.dataset.d === 'approved' ? 'اعتماد ' : 'رفض ') + r.name + ' (' + r.email + ')؟')) return;
-      b.disabled = true;
-      try {
-        const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_decide_reseller', row: r.row, decision: b.dataset.d, token: AUTH_TOKEN }) });
-        const d = await res.json();
-        if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
-        showToast(b.dataset.d === 'approved' ? '✓ اعتُمد' : '✓ رُفض');
-        loadResellerReqs();
-      } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
-    });
-  } catch (e) { }
+  } catch (e) { el.innerHTML = '<div class="empty">تعذر تحميل بيانات الريسلر</div>'; }
 }
 async function loadFranchiseBiz() {
   const el = document.getElementById('fbList');
