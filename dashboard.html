@@ -1006,8 +1006,8 @@ function bhResSlotRow(r, n, slot, pend) {
   const base = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;flex-wrap:wrap;';
   if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">اعتمد الأدمن الطلب ✓</span></div>';
   const q = pend || {};
-  const disabled = pend ? 'disabled' : '';
-  const pendingText = pend ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">طلبك مرسل للأدمن وبانتظار الاعتماد أو الرفض.</div>' : '';
+  const disabled = pend && pend.reqStatus === 'pending' ? 'disabled' : '';
+  const pendingText = pend && pend.reqStatus === 'pending' ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">طلبك مرسل للأدمن وبانتظار الاعتماد أو الرفض.</div>' : (pend && pend.reqStatus === 'rejected' ? '<div style="flex-basis:100%;font-size:10.5px;color:#FCA5A5;padding-right:34px;">رفض الأدمن الطلب؛ يمكنك تعديل البيانات وإعادة الإرسال.</div>' : '');
   const inp = 'width:100%;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:9px;color:#fff;font-size:12px;padding:9px;outline:none;';
   return '<div style="' + base + 'border:1px solid var(--glass-border);background:rgba(255,255,255,.03);">' +
     '<b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b>' +
@@ -1015,8 +1015,8 @@ function bhResSlotRow(r, n, slot, pend) {
     '<input id="rurl_' + n + '" value="' + esc(q.businessUrl || '') + '" placeholder="رابط البزنس المنشأ من Builder (store.html)" ' + disabled + ' style="flex:1 1 100%;' + inp + 'direction:ltr;text-align:left;">' +
     '<input id="rsheet_' + n + '" value="' + esc(q.sheetId || '') + '" placeholder="معرّف Google Sheets فقط — دون الرابط" ' + disabled + ' style="flex:1 1 100%;' + inp + 'direction:ltr;text-align:left;">' +
     '<input id="rtxn_' + n + '" value="' + esc(q.txnRef || '') + '" placeholder="رقم/مرجع المعاملة البنكية" ' + disabled + ' style="flex:1 1 100%;' + inp + '">' +
-    '<select id="rstatus_' + n + '" ' + disabled + ' style="flex:1 1 100%;background:#12121a;border:1px solid var(--glass-border);color:#fff;border-radius:9px;font-size:12px;padding:9px;"><option value="sold">بيع</option><option value="negotiating">تفاوض</option></select>' +
-    (pend ? pendingText : '<button onclick="bhResSubmit(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">إرسال للإدارة</button>') +
+    '<select id="rstatus_' + n + '" ' + disabled + ' style="flex:1 1 100%;background:#12121a;border:1px solid var(--glass-border);color:#fff;border-radius:9px;font-size:12px;padding:9px;"><option value="sold"' + ((q.status || (slot && slot.status)) === 'sold' ? ' selected' : '') + '>بيع</option><option value="negotiating"' + ((q.status || (slot && slot.status)) === 'negotiating' || (!q.status && (!slot || !slot.status)) ? ' selected' : '') + '>تفاوض</option></select>' +
+    (pend && pend.reqStatus === 'pending' ? pendingText : pendingText + '<button onclick="bhResSubmit(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">إرسال للإدارة</button>') +
     '</div>';
 }
 function bhBankRows(b) {
@@ -1026,7 +1026,7 @@ function bhBankRows(b) {
 async function bhResSubmit(n) {
   const get = id => (document.getElementById(id) || {}).value || '';
   const nm = get('rn_' + n).trim(), bu = get('rurl_' + n).trim(), sid = get('rsheet_' + n).trim();
-  const txn = get('rtxn_' + n).trim(), st = 'sold';
+  const txn = get('rtxn_' + n).trim(), st = get('rstatus_' + n);
   if (!nm) { showNotif('اكتب اسم البزنس أولاً'); return; }
   let u = null, backend = '';
   try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
@@ -1053,7 +1053,7 @@ async function bhResPost(n, nm, st, txn, bizUrl, sheetId, msgEl) {
 function bhResellerHtml(r) {
   const slotBy = {}; (r.slots || []).forEach(function (s) { slotBy[s.idx] = s; });
   const sold = r.sold || 0, n = r.appsCount || 8, v = r.appValue || 169.35;
-  const pendBy = {}; (r.requests || []).forEach(function (q) { if (q.reqStatus === 'pending') pendBy[q.idx] = q; });
+  const pendBy = {}; (r.requests || []).forEach(function (q) { if (!pendBy[q.idx] || q.reqStatus === 'pending') pendBy[q.idx] = q; });
   const rows = []; for (let i = 1; i <= n; i++) rows.push(bhResSlotRow(r, i, slotBy[i], pendBy[i]));
   return '<div class="glass" style="padding:20px 16px;margin-bottom:16px;position:relative;overflow:hidden;">' +
     '<div style="text-align:center;"><div class="hero-eyebrow">🧩 استوديو الريسلر</div>' +
