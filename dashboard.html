@@ -2677,6 +2677,10 @@ async function startSubscribe(tier) {
   const reEnable = () => { if (ctaBtn) { ctaBtn.disabled = false; ctaBtn.style.opacity = '1'; } };
   const countryEl = document.getElementById('gateCountry');
   const country = countryEl ? countryEl.value.trim() : '';
+  if (['tycoon', 'tycoon_sector'].indexOf(tier) !== -1 && (country.length < 2 || country.length > 60)) {
+    if (msgEl) msgEl.textContent = 'أدخل اسم المجال أو القطاع الجغرافي بوضوح (من حرفين إلى 60 حرفاً).';
+    reEnable(); return;
+  }
   try {
     const res = await fetch(WORKER_URL, {
       method: 'POST',
