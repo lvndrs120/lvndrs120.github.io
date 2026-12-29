@@ -219,7 +219,9 @@ function homeHead(){return '<h1>مؤشر سوقك</h1><p class="sub">أنشئ ن
 async function renderHome(){
   const h=homeHead();
   if(!S.listed)loadCached();
-  if(!S.listed){$('app').innerHTML=h+'<div class="card"><b>الحد المسموح لعضويتك: '+S.allowed+' مؤشر</b><div class="small" style="margin:8px 0 12px;line-height:1.9">لعرض مؤشراتك الحالية وإنشاء جديدة نحتاج موافقتك على الاتصال بحسابك في جوجل (تُطلب مرة واحدة).</div><button class="btn" onclick="loadMarkets()">الاتصال بحسابي في جوجل</button>'+(window.LavndrApp?'<div class="small" style="margin-top:10px;line-height:1.9">إن لم تفتح نافذة جوجل داخل التطبيق، أكمل الموافقة من Chrome:</div><input id="clink" dir="ltr" readonly value="https://lvndrs120.github.io/market-builder.html" style="display:none;margin-top:6px" onclick="this.select()"><button class="btn sec" style="margin-top:8px" onclick="chromeLink()">نسخ رابط الصفحة</button><button class="btn sec" style="margin-top:8px" onclick="shareLink()">مشاركة الرابط (لفتحه في Chrome)</button>':'')+'<div id="m0" class="msg"></div></div>';return}
+  if(!S.listed){
+    h+='<div class="card"><b>ربط حساب Google</b><div class="small" style="margin:8px 0 12px;line-height:1.9">تظهر بطاقات المقاعد الآن. لعرض مؤشراتك القائمة أو إنشاء مؤشر جديد، اربط حساب Google مرة واحدة.</div><button class="btn" onclick="loadMarkets()">الاتصال بحسابي في Google</button>'+(window.LavndrApp?'<div class="small" style="margin-top:10px;line-height:1.9">إن لم تفتح نافذة Google داخل التطبيق، أكمل الموافقة من Chrome:</div><input id="clink" dir="ltr" readonly value="https://lvndrs120.github.io/market-builder.html" style="display:none;margin-top:6px" onclick="this.select()"><button class="btn sec" style="margin-top:8px" onclick="chromeLink()">نسخ رابط الصفحة</button><button class="btn sec" style="margin-top:8px" onclick="shareLink()">مشاركة الرابط (لفتحه في Chrome)</button>':'')+'<div id="m0" class="msg"></div></div>';
+  }
   drawHome(h)
 }
 async function loadMarkets(){
@@ -255,7 +257,7 @@ function drawHome(h){
         const m=x.m;
         h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · افتح واجهة البناء والإدارة · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنس</div></div>';
       }else{
-        h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="renderNew(\''+t+'\')"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه</div></div>';
+        h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(\\''+t+'\\'):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
       }
     }
     if(pages>1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><button class="btn sec sm" '+(page===0?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.max(0,'+page+'-1);renderHome()">السابق</button><span class="small">صفحة '+(page+1)+' من '+pages+' · المقاعد '+first+'–'+last+'</span><button class="btn sec sm" '+(page>=pages-1?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.min('+(pages-1)+','+page+'+1);renderHome()">التالي</button></div>';
