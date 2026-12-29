@@ -2067,6 +2067,7 @@ const SUB_STAGE_LABEL = {
 function renderSubscriptionChooser(items) {
   // صاحب بزنس مرتبط: «بزنسك» ضمن اشتراكاته أيضاً (يدخل بها المؤشر/السوق الداخلي)
   if ((currentRole === 'participant' || (currentRole === 'admin' && globalData && globalData.bizOwner)) && !items.some(x => x.tier === '__business')) items = [{ tier: '__business', tierName: '🏪 بزنسك — المؤشر والسوق الداخلي', stage: 'active', endDate: '' }].concat(items);
+  const tycoonSub = items.find(x => x.tier === 'tycoon');
   const cards = items.map((it, i) => {
     const lab = SUB_STAGE_LABEL[it.stage] || ['', '#ccc'];
     const meta = TIER_META[it.tier] || {};
@@ -2081,6 +2082,7 @@ function renderSubscriptionChooser(items) {
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
     ${cards}
+    ${tycoonSub ? '<button id="testTycoonStatusBtn" style="width:100%;margin:8px 0;padding:11px;border:1px solid var(--gold);border-radius:10px;background:rgba(201,168,76,0.08);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">اختبار حالة اشتراك Tycoon</button><pre id="testTycoonStatusResult" style="display:none;white-space:pre-wrap;word-break:break-word;text-align:left;direction:ltr;font-size:11px;line-height:1.6;color:var(--text-dim);padding:10px;border:1px solid var(--glass-border);border-radius:10px;margin:8px 0;max-height:260px;overflow:auto;"></pre>' : ''}
     <a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 ابنِ تطبيق طلباتك</a>
     <a href="market-builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📈 ابنِ مؤشر سوقك</a>
     <button id="subAddAnotherBtn" style="width:100%;padding:12px;border:1px dashed var(--gold);border-radius:12px;background:transparent;color:var(--gold);font-size:13px;cursor:pointer;">+ اشترك في باقة أخرى</button>
@@ -2088,6 +2090,28 @@ function renderSubscriptionChooser(items) {
     ${items.some(x => x.stage === 'active' && OT_TIERS.indexOf(x.tier) !== -1) ? '<button onclick="goToIndicator()" style="width:100%;margin-top:10px;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(201,168,76,0.12);color:var(--gold);font-weight:800;font-size:13px;cursor:pointer;">عرض المؤشر</button>' : ''}
   `);
   document.querySelectorAll('[data-sub-idx]').forEach(b => b.onclick = () => pickSubscription(items[+b.dataset.subIdx]));
+  const tycoonTestBtn = document.getElementById('testTycoonStatusBtn');
+  if (tycoonTestBtn && tycoonSub) tycoonTestBtn.onclick = async () => {
+    const out = document.getElementById('testTycoonStatusResult');
+    tycoonTestBtn.disabled = true;
+    tycoonTestBtn.textContent = 'جاري اختبار حالة Tycoon...';
+    out.style.display = 'block';
+    out.textContent = 'جارٍ إرسال الطلب من جلسة الدخول الحالية...';
+    try {
+      const testUrl = WORKER_URL + '?action=subscription_status&token=' + encodeURIComponent(AUTH_TOKEN) +
+        '&tier=tycoon&country=' + encodeURIComponent(tycoonSub.country || '');
+      const response = await fetch(testUrl, { cache: 'no-store' });
+      let payload;
+      try { payload = await response.json(); }
+      catch (parseError) { payload = { error: 'INVALID_JSON_RESPONSE' }; }
+      out.textContent = 'HTTP ' + response.status + '\\n' + JSON.stringify(payload, null, 2);
+    } catch (error) {
+      out.textContent = 'تعذّر تنفيذ الاختبار: ' + String(error && error.message || error);
+    } finally {
+      tycoonTestBtn.disabled = false;
+      tycoonTestBtn.textContent = 'إعادة اختبار حالة اشتراك Tycoon';
+    }
+  };
   const _mb = document.getElementById('subManageBtn'); if (_mb) _mb.onclick = () => openCancelCenter(items);
   document.getElementById('subAddAnotherBtn').onclick = async () => {
     try {
