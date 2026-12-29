@@ -1026,7 +1026,7 @@ function bhBankRows(b) {
 async function bhResSubmit(n) {
   const get = id => (document.getElementById(id) || {}).value || '';
   const nm = get('rn_' + n).trim(), bu = get('rurl_' + n).trim(), sid = get('rsheet_' + n).trim();
-  const txn = get('rtxn_' + n).trim(), st = get('rstatus_' + n) || 'sold';
+  const txn = get('rtxn_' + n).trim(), st = 'sold';
   if (!nm) { showNotif('اكتب اسم البزنس أولاً'); return; }
   let u = null, backend = '';
   try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
