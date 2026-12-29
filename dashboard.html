@@ -1015,7 +1015,7 @@ function bhResSlotRow(r, n, slot, pend) {
     '<input id="rurl_' + n + '" value="' + esc(q.businessUrl || '') + '" placeholder="رابط البزنس المنشأ من Builder (store.html)" ' + disabled + ' style="flex:1 1 100%;' + inp + 'direction:ltr;text-align:left;">' +
     '<input id="rsheet_' + n + '" value="' + esc(q.sheetId || '') + '" placeholder="معرّف Google Sheets فقط — دون الرابط" ' + disabled + ' style="flex:1 1 100%;' + inp + 'direction:ltr;text-align:left;">' +
     '<input id="rtxn_' + n + '" value="' + esc(q.txnRef || '') + '" placeholder="رقم/مرجع المعاملة البنكية" ' + disabled + ' style="flex:1 1 100%;' + inp + '">' +
-    '<select id="rstatus_' + n + '" ' + disabled + ' style="flex:1 1 100%;background:#12121a;border:1px solid var(--glass-border);color:#fff;border-radius:9px;font-size:12px;padding:9px;"><option value="sold"' + ((q.status || (slot && slot.status)) === 'sold' ? ' selected' : '') + '>بيع</option><option value="negotiating"' + ((q.status || (slot && slot.status)) === 'negotiating' || (!q.status && (!slot || !slot.status)) ? ' selected' : '') + '>تفاوض</option></select>' +
+    '<input type="hidden" id="rstatus_' + n + '" value="sold">' +
     (pend && pend.reqStatus === 'pending' ? pendingText : pendingText + '<button onclick="bhResSubmit(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">إرسال للإدارة</button>') +
     '</div>';
 }
@@ -1026,7 +1026,7 @@ function bhBankRows(b) {
 async function bhResSubmit(n) {
   const get = id => (document.getElementById(id) || {}).value || '';
   const nm = get('rn_' + n).trim(), bu = get('rurl_' + n).trim(), sid = get('rsheet_' + n).trim();
-  const txn = get('rtxn_' + n).trim(), st = get('rstatus_' + n);
+  const txn = get('rtxn_' + n).trim(), st = 'sold';
   if (!nm) { showNotif('اكتب اسم البزنس أولاً'); return; }
   let u = null, backend = '';
   try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
@@ -1063,7 +1063,7 @@ function bhResellerHtml(r) {
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
     bhKpi('قيمة حزمتك', '$' + (r.totalValue || 1354.8), 'var(--gold)') + bhKpi('بِعتَ', '<span dir="ltr">' + sold + ' / ' + n + '</span>', '#6EE7B7') +
     bhKpi('قيمة المُباع', '$' + (sold * v).toFixed(2), '#10B981') + bhKpi('المتبقي لك', '$' + ((n - sold) * v).toFixed(2), '#fff') + '</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">أدخل بيانات البزنس في حقوله، وحدد بيع أو تفاوض، ثم أرسل الطلب للإدارة</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">أدخل بيانات البزنس وإثبات الدفع، ثم أرسل طلب البيع للإدارة</div>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;">' + rows.join('') + '</div>' +
     bhDetails('عن عضوية الريسلر', (GATE_OFFERS.reseller || {}).body) + '</div>';
 }
