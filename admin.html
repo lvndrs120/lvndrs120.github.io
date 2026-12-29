@@ -521,34 +521,55 @@ const TIER_LABELS_AR = {
 };
 async function loadCapacity() {
   const el = document.getElementById('capacityList');
+  if (!el) return;
+  const expectedBase = { lava: 120000, annual: 675, vindex: 120, magma: 500, oms_services: 120, oms_products: 120 };
   try {
     const data = await authGet('subscriber_capacity');
     const order = ['vindex', 'magma', 'annual', 'lava', 'oms_services', 'oms_products', 'reseller', 'franchise', 'tycoon', 'tycoon_sector'];
     const keys = order.filter(k => data[k]).concat(Object.keys(data).filter(k => !order.includes(k)));
+    if (!keys.length) { el.innerHTML = '<div class="empty">لم تصل بيانات السعات من الخادم</div>'; return; }
     el.innerHTML = keys.map(key => {
-      const info = data[key] || { active: 0, max: 0, baseMax: 0 };
+      const info = data[key] || {};
+      const active = Number.isFinite(Number(info.active)) ? Math.max(0, Number(info.active)) : 0;
+      const baseMax = Number.isFinite(Number(info.baseMax)) ? Math.max(0, Number(info.baseMax)) : null;
+      const remaining = Number.isFinite(Number(info.remaining)) ? Math.max(0, Number(info.remaining)) : null;
+      const max = Number.isFinite(Number(info.max)) ? Math.max(0, Number(info.max)) : 0;
+      const reserved = Number.isFinite(Number(info.reservedByVindex)) ? Math.max(0, Number(info.reservedByVindex)) : 0;
+      const vindexSubscribers = Number.isFinite(Number(info.vindexSubscribers)) ? Math.max(0, Number(info.vindexSubscribers)) : 0;
       const label = TIER_LABELS_AR[key] || key;
-      const pct = info.max > 0 ? Math.min(100, (info.active / info.max) * 100) : (info.active > 0 ? 100 : 0);
-      const isFull = !info.perCountry && info.active >= info.max;
-      const maxTxt = info.perCountry ? (key === 'tycoon' ? 'واحد لكل مجال' : key === 'tycoon_sector' ? 'واحد لكل قطاع' : 'واحد لكل دولة') : info.max.toLocaleString('en-US');
+      const pct = max > 0 ? Math.min(100, (active / max) * 100) : (active > 0 ? 100 : 0);
+      const isFull = !info.perCountry && remaining !== null ? remaining <= 0 : (!info.perCountry && active >= max);
+      const maxTxt = info.perCountry ? (key === 'tycoon' ? 'واحد لكل مجال' : key === 'tycoon_sector' ? 'واحد لكل قطاع' : 'واحد لكل دولة') : max.toLocaleString('en-US');
       const groupNote = info.capacityGroup === 'oms' ? '<div class="meta" style="font-size:10px;">سقف مشترك بين OMS (خدمات/منتجات/VIP) = 120</div>' : '';
       const barColor = isFull ? '#F43F5E' : (pct > 85 ? '#F59E0B' : '#10B981');
-      const reservedNote = (info.baseMax && info.max < info.baseMax)
-        ? `<div class="meta" style="color:var(--gold);font-size:10px;">محجوز ${(info.baseMax - info.max).toLocaleString('en-US')} من أصل ${info.baseMax.toLocaleString('en-US')} لصالح ڤندكس</div>`
+      const expected = expectedBase[key];
+      const mismatch = Number.isFinite(expected) && baseMax !== null && baseMax !== expected;
+      const missingBase = Number.isFinite(expected) && baseMax === null;
+      const capacityAudit = Number.isFinite(expected)
+        ? (mismatch || missingBase
+          ? '<div class="meta" style="color:#F43F5E;font-size:11px;font-weight:700;">⚠️ سعة الخادم غير مطابقة: المتوقّع ' + expected.toLocaleString('en-US') + '، والمستلم ' + (baseMax === null ? 'غير مرسل' : baseMax.toLocaleString('en-US')) + '</div>'
+          : '<div class="meta" style="color:#10B981;font-size:10px;">✓ السعة الأساسية مطابقة للإعداد المعتمد</div>')
         : '';
+      const reservationNote = (key === 'lava' || key === 'annual')
+        ? '<div class="meta" style="color:var(--gold);font-size:10px;">حجز Vindex: ' + reserved.toLocaleString('en-US') + ' · مشتركو Vindex النشطون: ' + vindexSubscribers.toLocaleString('en-US') + '</div>'
+          + '<div class="meta" style="font-size:10px;">المقاعد الجديدة المتبقية: ' + (remaining === null ? 'غير مرسلة' : remaining.toLocaleString('en-US')) + ' · الاشتراكات النشطة الحالية محفوظة ولا تُزاح</div>'
+        : '';
+      const baseNote = baseMax === null ? '' : '<div class="meta" style="font-size:10px;">السعة الأساسية: ' + baseMax.toLocaleString('en-US') + ' · النشط حالياً: ' + active.toLocaleString('en-US') + ' · الحد الظاهر شاملاً النشط: ' + maxTxt + '</div>';
       return `
         <div class="row" style="flex-direction:column;align-items:stretch;gap:6px;">
           <div style="display:flex;justify-content:space-between;font-size:13px;">
-            <span class="email">${label}${isFull ? ' <span style="color:#F43F5E;font-size:11px;">(مكتمل)</span>' : ''}</span>
-            <span class="meta">${info.active.toLocaleString('en-US')} / ${maxTxt}</span>
+            <span class="email">${label}${isFull ? ' <span style="color:#F43F5E;font-size:11px;">(لا توجد مقاعد جديدة)</span>' : ''}</span>
+            <span class="meta">${active.toLocaleString('en-US')} / ${maxTxt}</span>
           </div>
           <div style="height:6px;border-radius:100px;background:rgba(255,255,255,0.08);overflow:hidden;">
             <div style="height:100%;width:${pct}%;background:${barColor};border-radius:100px;"></div>
           </div>
-          ${reservedNote}${groupNote}
+          ${capacityAudit}${baseNote}${reservationNote}${groupNote}
         </div>`;
     }).join('');
-  } catch(e) { /* clearSessionAndReset already handled it */ }
+  } catch(e) {
+    el.innerHTML = '<div class="empty">تعذر تحميل بيانات السعات: ' + esc(e && e.message || 'فشل الاتصال') + '</div>';
+  }
 }
 
 // ✅ متابعة الفرانشايز: المدفوع/المتبقي + عدد البزنسات المضافة (الأدمن يدخله يدويًا)
