@@ -746,7 +746,7 @@ async function loadResellerReqs() {
         <div class="info">
           <div class="email">${esc(r.name)} <small>· خانة ${esc(r.idx)}</small></div>
           <div class="meta">${esc(r.email)} · ${r.status === 'sold' ? '✅ تم البيع — الدفعة $' + esc(r.amount) + ' · المرجع: ' + esc(r.txnRef || '—') : '🤝 قيد التفاوض (بلا دفع)'}</div>
-          ${r.status === 'sold' ? '<div class="meta">رابط البزنس: <a href="' + esc(r.businessUrl || '') + '" target="_blank" rel="noopener">فتح البزنس</a> · <button type="button" onclick="navigator.clipboard.writeText(' + JSON.stringify(r.businessUrl || '') + ').then(()=>showToast(\'تم نسخ رابط البزنس\'))">نسخ الرابط</button></div><div class="meta">شيت الطلبات: <a href="' + esc(r.sheetUrl || '') + '" target="_blank" rel="noopener">فتح الشيت</a> · <button type="button" onclick="navigator.clipboard.writeText(' + JSON.stringify(r.sheetUrl || '') + ').then(()=>showToast(\'تم نسخ رابط الشيت\'))">نسخ الرابط</button></div>' : ''}
+          ${r.status === 'sold' ? '<div class="meta">رابط البزنس: <a href="' + esc(r.businessUrl || '') + '" target="_blank" rel="noopener">فتح البزنس</a> · <button type="button" data-copy="${esc(r.businessUrl || '')}" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button></div><div class="meta">شيت الطلبات: <a href="' + esc(r.sheetUrl || '') + '" target="_blank" rel="noopener">فتح الشيت</a> · <button type="button" data-copy="${esc(r.sheetUrl || '')}" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button></div>' : ''}
         </div>
         <div class="btns"><button class="approve" data-rs="${i}" data-d="approved">✓ اعتماد</button><button class="reject" data-rs="${i}" data-d="rejected">رفض</button></div>
       </div>`).join('');
