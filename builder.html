@@ -266,6 +266,11 @@ function renderEditor(){
   clearInterval(S.tick);
   const b=S.cur,slotKind=((S.ents.find(e=>e.slot===b.slot)||{}).kind)||'';
   let h='<h1>'+(b.appId?'تعديل المتجر':'تطبيق جديد')+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
+  const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
+  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',tycoon:'تايكون المجال',tycoon_sector:'تايكون القطاع',trial:'التجربة المجانية'};
+  if(!b.appId&&b._new&&availableSlots.length>1){
+    h+='<label>سعة التطبيق التي تريد استخدامها</label><select id="f_slot">'+availableSlots.map(e=>'<option value="'+esc(e.slot)+'"'+(e.slot===b.slot?' selected':'')+'>'+esc(slotLabels[e.slot]||e.slot)+' — '+Number(e.used)+'/'+Number(e.capacity)+'</option>').join('')+'</select>';
+  }
   if(!slotKind&&!b.appId)h+='<label>نوع البزنس</label><select id="f_kind"><option value="services"'+(b.kind==='services'?' selected':'')+'>خدمات</option><option value="products"'+(b.kind==='products'?' selected':'')+'>منتجات</option></select>';
   h+='<label>اسم البزنس أو البراند</label><input id="f_name" maxlength="60" value="'+esc(b.name)+'">';
   const pay=b.pay||{};
@@ -282,6 +287,14 @@ function renderEditor(){
   h+='<div class="card"><h2>الأصناف</h2><div class="small">أضف المنتجات أو الخدمات التي سيعرضها متجرك (حتى '+S.rules.maxItems+').</div><div id="items"></div><button class="btn sec" id="addBtn" onclick="addItem()">+ إضافة صنف</button></div>';
   h+='<div class="editor-actions"><div id="m1" class="msg"></div><button class="btn" id="saveBtn" onclick="startSave()">'+(b.appId?'حفظ وتحديث المتجر':'إنشاء المتجر')+'</button><button class="btn sec" onclick="'+(b.appId?'renderDash()':'boot()')+'">رجوع</button></div>';
   $('app').innerHTML=h;renderItems();
+  const slotSelect=$('f_slot');
+  if(slotSelect)slotSelect.onchange=()=>{
+    readForm();
+    const next=S.ents.find(e=>e.slot===slotSelect.value);
+    if(!next)return;
+    b.slot=next.slot;b.kind=next.kind||'';
+    renderEditor();
+  };
 }
 const ST_COLORS=['#0f4f49','#1d3f8f','#5b3a9e','#9b2335','#a4561a','#2b6a2f','#3a4a5c','#a0286b'];
 const STRX=/^#[0-9A-Fa-f]{6}$/;
