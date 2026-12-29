@@ -1062,7 +1062,7 @@ async function bhResUpdate(n) {
   if(btn){btn.disabled=true;btn.textContent='جارٍ حفظ التعديلات…';}
   try{
     const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'builder_update_sale',token:AUTH_TOKEN,idx:n,name:nm,status:'sold',txnRef:txn,businessUrl:bu,sheetId:sid})});
+      body:JSON.stringify({action:'builder_submit_sale',update:true,token:AUTH_TOKEN,idx:n,name:nm,status:'sold',txnRef:txn,businessUrl:bu,sheetId:sid})});
     const j=await r.json();
     if(!r.ok||j.error){showNotif('لم تُحفظ التعديلات: '+(j.error||'تعذّر الاتصال'));return;}
     showNotif('تم تحديث الطلب المعلّق نفسه بنجاح؛ لم يُنشأ طلب مكرر ✓');
