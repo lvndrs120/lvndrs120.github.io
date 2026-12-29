@@ -1026,8 +1026,12 @@ async function bhResSubmit(n) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:20px;';
   ov.innerHTML = '<div class="glass" style="max-width:420px;margin:30px auto;padding:22px 18px;border-radius:18px;border:1px solid rgba(201,168,76,.45);background:rgba(14,12,22,.96);text-align:right;">' +
     '<div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">ادفع ثم ارفع للأدمن — ' + esc(nm) + '</div>' +
-    '<div style="font-size:26px;font-weight:900;margin:6px 0 10px;">$' + esc(rh.saleFee || 22.58) + '</div>' +
-    '<div style="font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:10px;">رسم دخول هذا البزنس إلى المؤشر. حوّل المبلغ ثم أدخل مرجع المعاملة.</div>' +
+    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط البزنس المنشور</label>' +
+    '<input id="rBizUrl" type="url" inputmode="url" placeholder="https://..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
+    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط Google Sheets لشيت الطلبات</label>' +
+    '<input id="rSheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
+    '<div style="font-size:26px;font-weight:900;margin:14px 0 6px;">$' + esc(rh.saleFee || 22.58) + '</div>' +
+    '<div style="font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:10px;">رسم إدراج البزنس في مؤشر السوق. أدخل رابط البزنس ورابط شيت الطلبات أولاً، ثم حوّل المبلغ وأدخل مرجع المعاملة.</div>' +
     '<div style="background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:14px;padding:4px 14px;margin-bottom:10px;">' + bhBankRows(rh.bank || {}) + '<div style="font-size:10.5px;color:var(--text-faint);line-height:1.7;padding:8px 0 4px;">القيمة بالدولار، والتحويل الفعلي بالجنيه السوداني (SDG) بما يعادلها يوم التحويل.</div></div>' +
     '<input id="rTxn" placeholder="رقم/مرجع المعاملة من إشعار البنك" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;">' +
     '<div id="rMsg" style="font-size:12px;color:var(--red);margin:8px 0;"></div>' +
@@ -1036,15 +1040,17 @@ async function bhResSubmit(n) {
   document.body.appendChild(ov);
   ov.querySelector('#rX').onclick = () => ov.remove();
   ov.querySelector('#rGo').onclick = async () => {
-    const t = ov.querySelector('#rTxn').value.trim();
-    if (!t) { ov.querySelector('#rMsg').textContent = 'أدخل مرجع المعاملة'; return; }
-    const ok = await bhResPost(n, nm, st, t, ov.querySelector('#rMsg'));
+    const t = ov.querySelector('#rTxn').value.trim(), bu = ov.querySelector('#rBizUrl').value.trim(), su = ov.querySelector('#rSheetUrl').value.trim();
+    if (!/^https?:\/\//i.test(bu)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط البزنس كاملاً'; return; }
+    if (!/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+/i.test(su)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط Google Sheets صحيحاً'; return; }
+    if (t.length < 3) { ov.querySelector('#rMsg').textContent = 'أدخل مرجع المعاملة'; return; }
+    const ok = await bhResPost(n, nm, st, t, bu, su, ov.querySelector('#rMsg'));
     if (ok) ov.remove();
   };
 }
-async function bhResPost(n, nm, st, txn, msgEl) {
+async function bhResPost(n, nm, st, txn, bizUrl, sheetUrl, msgEl) {
   try {
-    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn }) });
+    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn, businessUrl: bizUrl || '', sheetUrl: sheetUrl || '' }) });
     const j = await r.json();
     if (j.error) { if (msgEl) msgEl.textContent = j.error; else showNotif(j.error); return false; }
     showNotif('أُرسل طلبك للأدمن ✓'); renderBuilderHub(); return true;
