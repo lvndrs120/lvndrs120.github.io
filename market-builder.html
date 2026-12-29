@@ -235,11 +235,11 @@ async function loadMarkets(){
   }catch(e){showMsg('m0',googleApiErrorText(e))}
 }
 function drawHome(h){
-  const types=S.createTier?[S.createTier]:['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0);
+  const types=S.createTier?[S.createTier]:(['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0).length?['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0):(S.trial?['trial']:[]));
   h+='<div class="card"><b>مقر إدارة مؤشرات التايكون</b><div class="small" style="line-height:1.9;margin-top:6px">كل مؤشر مستقل، وله صفحة إدارة وبناء خاصة به. السعة القصوى لكل مؤشر 120 بزنساً.</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
   types.forEach(t=>{
-    const cap=LIMITS[t]||0,items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
-    const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':'فرانشايز');
+    const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
+    const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':(t==='trial'?'مؤشر تجريبي واحد — 24 ساعة':'فرانشايز'));
     h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">كل مقعد يفتح مؤشراً مستقلاً بسعة 120.</div>';
     if(items.length<cap)h+='<button class="btn" onclick="renderNew(\''+t+'\')">+ إنشاء مؤشر في هذا النوع</button>';
     else h+='<div class="small">اكتملت مقاعد هذا النوع.</div>';
@@ -339,7 +339,7 @@ function rid(){const a=new Uint8Array(6);crypto.getRandomValues(a);return 'm'+Ar
 async function createMarket(){
   const name=($('mname').value||'').trim(),tier=S.createTier||mkTier();
   if(name.length<2){showMsg('m1','اكتب اسماً من حرفين على الأقل');return}
-  const used=S.markets.filter(m=>m.tier===tier).length,cap=LIMITS[tier]||0;
+  const used=S.markets.filter(m=>m.tier===tier).length,cap=LIMITS[tier]||(tier==='trial'?1:0);
   if(!cap||used>=cap){showMsg('m1','اكتملت مقاعد هذا النوع ('+used+' / '+cap+').');return}
   S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier};runCreate();
 }
@@ -356,7 +356,7 @@ async function runCreate(){
     const [c,m]=await Promise.all([api('mkt_core',{},true).then(j=>{if(!j||!j.code)throw new Error((j&&j.error)||'تعذّر تحميل قالب المؤشر');return j.code}),fetch('market-appsscript.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل إعدادات المؤشر');return r.text()})]);
     const mid=P.mid||(P.mid=rid());let tr=null;
     if(S.trial){const rv=await api('mkt_trial_reserve',{mid:mid},true);if(rv.error)throw new Error(rv.error);if(!rv.entitled)tr=rv}
-    const cfg={id:mid,name:name,owner:EMAIL,sheetId:sheetId,orderValue:4.275,max:120,tier:P.tier||mkTier()};
+    const cfg={id:mid,name:name,owner:EMAIL,sheetId:sheetId,orderValue:4.275,max:120,tier:mkTier()};
     if(tr){cfg.trialEnds=tr.trialEnds;cfg.unlockHash=tr.unlockHash}
     const json=JSON.stringify(cfg).split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
     if(!P.scriptId){const pr=await gf('https://script.googleapis.com/v1/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:PREFIX+name})});P.scriptId=pr.scriptId}
