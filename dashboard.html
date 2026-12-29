@@ -977,7 +977,6 @@ function renderDemoBanner() {
 // ══ مركز البنّائين: استوديو الريسلر + مقر الفرانشايز ══
 let builderHub = null;
 const BH_ST = {
-  reseller:  [['negotiating', 'قيد التفاوض'], ['sold', 'تم البيع ✓']],
   franchise: [['onboarding', 'قيد الانضمام'], ['live', 'يعمل في سوقي ✓']]
 };
 function bhKpi(label, val, color) {
@@ -3818,6 +3817,9 @@ async function navApplyProgress() {
       st.fields.forEach(function(saved) {
         const el = document.getElementById(saved.key) || document.querySelector('[name="'+String(saved.key).replace(/"/g,'\\"')+'"]');
         if (!el) return;
+        // Legacy reseller progress may contain the removed negotiating state.
+        // The reseller status is fixed to sold; never restore an obsolete value.
+        if (/^rstatus_\d+$/.test(String(saved.key||''))) { el.value = 'sold'; return; }
         if (saved.type === 'checkbox' || saved.type === 'radio') el.checked = !!saved.value;
         else el.value = saved.value == null ? '' : String(saved.value);
       });
