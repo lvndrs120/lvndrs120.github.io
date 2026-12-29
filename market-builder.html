@@ -72,7 +72,7 @@ const LIMITS={franchise:1,tycoon:20,tycoon_sector:400};
 const PREFIX='LAVNDR Market — ';
 let TOKEN='',EMAIL='';try{const ae=Number(localStorage.getItem('appb_auth_expires')||sessionStorage.getItem('appb_auth_expires')||0);if(ae&&Date.now()>=ae){if(window.LvndrAuth)window.LvndrAuth.clear('appb');else{['appb_token','appb_email','appb_auth_expires'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}}else{TOKEN=sessionStorage.getItem('appb_token')||localStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||localStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||localStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||localStorage.getItem('lavndr_email')||''}}catch(e){}
 const PAGE_TIER=(new URLSearchParams(location.search).get('tier')||'').toLowerCase();
-let S={allowed:0,tiers:[],markets:[],cur:null,createTier:['tycoon','tycoon_sector','franchise'].includes(PAGE_TIER)?PAGE_TIER:''};
+let S={allowed:0,tiers:[],markets:[],cur:null,marketPages:{},createTier:['tycoon','tycoon_sector','franchise'].includes(PAGE_TIER)?PAGE_TIER:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -243,10 +243,15 @@ function drawHome(h){
     h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">كل مقعد يفتح مؤشراً مستقلاً بسعة 120.</div>';
     if(items.length<cap)h+='<button class="btn" onclick="renderNew(\''+t+'\')">+ إنشاء مؤشر في هذا النوع</button>';
     else h+='<div class="small">اكتملت مقاعد هذا النوع.</div>';
-    items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1)).forEach(x=>{
+    items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1));
+    const page=Math.min(S.marketPages[t]||0,Math.max(0,Math.ceil(items.length/20)-1));
+    S.marketPages[t]=page;
+    items.slice(page*20,(page+1)*20).forEach(x=>{
       const m=x.m,n=m.slotNo||x.i+1;
       h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">افتح إدارة المؤشر · 0–120 بزنس</div></div>';
     });
+    const pages=Math.ceil(items.length/20);
+    if(pages>1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><button class="btn sec sm" '+(page===0?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.max(0,'+page+'-1);renderHome()">السابق</button><span class="small">صفحة '+(page+1)+' من '+pages+'</span><button class="btn sec sm" '+(page>=pages-1?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.min('+(pages-1)+','+page+'+1);renderHome()">التالي</button></div>';
     h+='</section>';
   });
   const unknown=S.markets.map((m,i)=>({m,i})).filter(x=>!x.m.tier);
