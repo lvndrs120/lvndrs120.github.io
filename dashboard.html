@@ -2690,7 +2690,8 @@ async function startSubscribe(tier) {
     if (data.status === 'already_active') { location.reload(); return; }
     // السوق قيد البناء: طلبه اتحفظ — الحركة الاقتصادية ← ما قبل الاشتراك + واتساب؛ غيرها ← قائمة الانتظار
     if (data.status === 'waitlisted') return renderPreSubscribedScreen(Object.assign({ country }, data));
-    renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount });
+    currentSubCtx = { tier: data.tier || tier, country: country || '' };
+    renderSubscribeOtpScreen({ tier: data.tier || tier, country: country || '', amount: data.amount });
   } catch(e) {
     if (msgEl) msgEl.textContent = 'فشل الاتصال'; reEnable();
   }
