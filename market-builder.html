@@ -257,7 +257,7 @@ function drawHome(h){
         const m=x.m;
         h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · افتح واجهة البناء والإدارة · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنس</div></div>';
       }else{
-        h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(\\''+t+'\\'):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
+        h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(\''+t+'\'):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
       }
     }
     if(pages>1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><button class="btn sec sm" '+(page===0?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.max(0,'+page+'-1);renderHome()">السابق</button><span class="small">صفحة '+(page+1)+' من '+pages+' · المقاعد '+first+'–'+last+'</span><button class="btn sec sm" '+(page>=pages-1?'disabled':'')+' onclick="S.marketPages[\''+t+'\']=Math.min('+(pages-1)+','+page+'+1);renderHome()">التالي</button></div>';
