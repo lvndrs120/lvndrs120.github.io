@@ -735,8 +735,19 @@ document.addEventListener('click', e => { if (!e.target.closest('#bellBtn') && !
 setInterval(() => { if (document.hidden || !AUTH_TOKEN) return; NOTIF_DEFS.forEach(d => { authGet(d.a).catch(() => {}); }); }, 60000);
 function resellerBusinessLinks(r) {
   const businessUrl = String(r.businessUrl || ''), sheetId = String(r.sheetId || '');
-  return '<div class="meta">رابط البزنس: <a href="' + esc(businessUrl) + '" target="_blank" rel="noopener">فتح البزنس</a> · <button type="button" data-copy="' + esc(businessUrl) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button></div>' +
-    '<div class="meta">معرّف شيت الطلبات: <code>' + esc(sheetId) + '</code> · <button type="button" data-copy="' + esc(sheetId) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ المعرّف</button> · <a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">فتح الشيت</a></div>';
+  let parsed = null, backend = '';
+  try { parsed = new URL(businessUrl); backend = parsed.searchParams.get('b') || ''; } catch (_) {}
+  const validBusinessUrl = !!parsed && parsed.origin === 'https://lvndrs120.github.io' &&
+    parsed.pathname === '/store.html' && parsed.search === '?b=' + encodeURIComponent(backend) &&
+    /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backend);
+  const validSheetId = /^[A-Za-z0-9_-]{30,100}$/.test(sheetId);
+  const business = validBusinessUrl
+    ? '<a href="' + esc(businessUrl) + '" target="_blank" rel="noopener">فتح البزنس</a> · <button type="button" data-copy="' + esc(businessUrl) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button>'
+    : '<span>رابط البزنس غير مطابق للصيغة المطلوبة: ' + esc(businessUrl) + '</span>';
+  const sheet = validSheetId
+    ? '<code>' + esc(sheetId) + '</code> · <button type="button" data-copy="' + esc(sheetId) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ المعرّف</button> · <a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">فتح الشيت</a>'
+    : '<span>معرّف الشيت غير صالح: ' + esc(sheetId) + '</span>';
+  return '<div class="meta">رابط البزنس: ' + business + '</div><div class="meta">معرّف شيت الطلبات: ' + sheet + '</div>';
 }
 async function loadResellerReqs() {
   const el = document.getElementById('rsList');
