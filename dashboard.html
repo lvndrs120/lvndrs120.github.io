@@ -1004,59 +1004,63 @@ function bhDetails(title, body) {
 function bhEnd(d) { try { return d ? new Date(d).toLocaleDateString('ar') : ''; } catch (e) { return ''; } }
 function bhResSlotRow(r, n, slot, pend) {
   const base = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;';
-  if (pend) return '<div style="' + base + 'border:1px solid rgba(201,168,76,.5);background:rgba(201,168,76,.06);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(pend.name) + '<div style="font-size:10.5px;color:var(--gold);margin-top:2px;">⏳ بانتظار اعتماد الأدمن — ' + (pend.status === 'sold' ? 'تم البيع' : 'قيد التفاوض') + '</div></div></div>';
-  if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">تم البيع ✓ معتمد</span></div>';
-  const nego = slot && slot.status === 'negotiating';
+  if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">تم تسجيل البيانات ✓</span></div>';
+  const pendingText = pend ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">أُرسلت البيانات سابقاً؛ راجع الأدمن للنسخ اليدوي.</div>' : '';
   return '<div style="' + base + 'border:1px solid var(--glass-border);background:rgba(255,255,255,.03);flex-wrap:wrap;"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b>' +
-    '<input id="rn_' + n + '" value="' + esc(slot ? slot.name : '') + '" placeholder="اسم البزنس الذي سلّمته التطبيق" maxlength="80" style="flex:1;min-width:120px;background:transparent;border:none;border-bottom:1px solid var(--glass-border);color:#fff;font-size:13px;padding:6px 2px;outline:none;">' +
-    '<select id="rs_' + n + '" style="background:#12121a;border:1px solid var(--glass-border);color:#fff;border-radius:8px;font-size:11px;padding:6px 4px;"><option value="negotiating"' + (nego || !slot ? ' selected' : '') + '>قيد التفاوض</option><option value="sold">تم البيع</option></select>' +
-    '<button onclick="bhResSubmit(' + n + ')" style="padding:7px 12px;border:none;border-radius:8px;background:var(--gold);color:#111;font-weight:800;font-size:11.5px;cursor:pointer;">رفع للأدمن</button>' +
-    (nego ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--text-faint);padding-right:34px;">معتمد حالياً: قيد التفاوض</div>' : '') + '</div>';
+    '<input id="rn_' + n + '" value="' + esc(slot ? slot.name : (pend ? pend.name : '')) + '" placeholder="اسم البزنس الذي سلّمته التطبيق" maxlength="80" style="flex:1;min-width:120px;background:transparent;border:none;border-bottom:1px solid var(--glass-border);color:#fff;font-size:13px;padding:6px 2px;outline:none;">' +
+    '<button onclick="bhResSubmit(' + n + ')" style="padding:7px 12px;border:none;border-radius:8px;background:var(--gold);color:#111;font-weight:800;font-size:11.5px;cursor:pointer;">إدخال البيانات ودفع رسم الإدراج</button>' + pendingText + '</div>';
 }
 function bhBankRows(b) {
   const row = (l, v) => v ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);"><div style="text-align:right;min-width:0;"><div style="font-size:10px;color:var(--text-faint);">' + l + '</div><div style="font-size:13px;word-break:break-all;" dir="auto">' + esc(v) + '</div></div><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(v) + '\');this.textContent=\'✓\'" style="flex-shrink:0;padding:5px 9px;border:1px solid var(--glass-border);border-radius:8px;background:transparent;color:var(--text-dim);font-size:11px;cursor:pointer;">نسخ</button></div>' : '';
   return row('البنك', b.BANK_NAME) + row('اسم صاحب الحساب', b.ACCOUNT_HOLDER) + row('رقم الحساب', b.ACCOUNT_NUMBER) + row('IBAN', b.IBAN) + row('BBAN', b.BBAN) + row('رمز السويفت — للتحويل الدولي (SWIFT)', b.SWIFT) + row('الفرع', b.BRANCH);
 }
 async function bhResSubmit(n) {
-  const nm = (document.getElementById('rn_' + n) || {}).value || '', st = (document.getElementById('rs_' + n) || {}).value || 'negotiating';
+  const nm = (document.getElementById('rn_' + n) || {}).value || '';
   if (!nm.trim()) { showNotif('اكتب اسم البزنس أولاً'); return; }
   const rh = (builderHub && builderHub.reseller) || {};
-  if (st !== 'sold') return bhResPost(n, nm, st, '');
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:20px;';
   ov.innerHTML = '<div class="glass" style="max-width:420px;margin:30px auto;padding:22px 18px;border-radius:18px;border:1px solid rgba(201,168,76,.45);background:rgba(14,12,22,.96);text-align:right;">' +
-    '<div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">ادفع ثم ارفع للأدمن — ' + esc(nm) + '</div>' +
-    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط البزنس من صفحة Builder (store.html)</label>' +
-    '<input id="rBizUrl" type="url" inputmode="url" placeholder="https://..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
+    '<div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">بيانات البزنس ورسم الإدراج — ' + esc(nm) + '</div>' +
+    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط البزنس الأصلي المنشأ من Builder (store.html)</label>' +
+    '<input id="rBizUrl" type="url" inputmode="url" placeholder="https://lvndrs120.github.io/store.html?b=..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
     '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">معرّف Google Sheets فقط (Sheet ID)</label>' +
-    '<input id="rSheetId" type="text" inputmode="text" placeholder="معرّف الشيت فقط" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
+    '<input id="rSheetId" type="text" inputmode="text" placeholder="معرّف الشيت فقط دون الرابط" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
     '<button id="rContinue" style="width:100%;margin-top:12px;padding:11px;border:1px solid var(--gold);border-radius:10px;background:rgba(201,168,76,.12);color:var(--gold);font-weight:800;cursor:pointer;">متابعة إلى الدفع</button>' +
     '<div id="rPayDetails" style="display:none;">' +
     '<div style="font-size:26px;font-weight:900;margin:14px 0 6px;">$' + esc(rh.saleFee || 22.58) + '</div>' +
-    '<div style="font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:10px;">رسم إدراج البزنس في مؤشر السوق. أدخل رابط البزنس ورابط شيت الطلبات أولاً، ثم حوّل المبلغ وأدخل مرجع المعاملة.</div>' +
+    '<div style="font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:10px;">رسم إدراج البزنس في مؤشر السوق. لا تظهر بيانات التحويل إلا بعد إدخال رابط البزنس ومعرّف الشيت بصيغتيهما الصحيحتين.</div>' +
     '<div style="background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:14px;padding:4px 14px;margin-bottom:10px;">' + bhBankRows(rh.bank || {}) + '<div style="font-size:10.5px;color:var(--text-faint);line-height:1.7;padding:8px 0 4px;">القيمة بالدولار، والتحويل الفعلي بالجنيه السوداني (SDG) بما يعادلها يوم التحويل.</div></div>' +
     '<input id="rTxn" placeholder="رقم/مرجع المعاملة من إشعار البنك" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;">' +
     '</div>' +
     '<div id="rMsg" style="font-size:12px;color:var(--red);margin:8px 0;"></div>' +
-    '<button id="rGo" style="width:100%;padding:13px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:900;font-size:14px;cursor:pointer;">أرسل الطلب والدفعة للأدمن</button>' +
+    '<button id="rGo" style="display:none;width:100%;padding:13px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:900;font-size:14px;cursor:pointer;">إرسال البيانات وإثبات دفع الرسم</button>' +
     '<button id="rX" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--text-dim);font-size:12px;cursor:pointer;">إلغاء</button></div>';
   document.body.appendChild(ov);
   ov.querySelector('#rX').onclick = () => ov.remove();
   ov.querySelector('#rContinue').onclick = () => {
     const bu = ov.querySelector('#rBizUrl').value.trim(), sid = ov.querySelector('#rSheetId').value.trim();
-    let u = null, backend = ''; try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
-    if (!u || u.origin !== 'https://lvndrs120.github.io' || u.pathname !== '/store.html' || u.search !== '?b=' + encodeURIComponent(backend) || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backend)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط المتجر الأصلي المنشأ من Builder'; return; }
-    if (!/^[A-Za-z0-9_-]{30,100}$/.test(sid)) { ov.querySelector('#rMsg').textContent = 'أدخل معرّف الشيت فقط دون الرابط'; return; }
+    let u = null, backend = '';
+    try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
+    if (!u || u.origin !== 'https://lvndrs120.github.io' || u.pathname !== '/store.html' ||
+        u.search !== '?b=' + encodeURIComponent(backend) ||
+        !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backend)) {
+      ov.querySelector('#rMsg').textContent = 'رابط البزنس لا يطابق الصيغة التي ينشئها Builder'; return;
+    }
+    if (!/^[A-Za-z0-9_-]{30,100}$/.test(sid)) {
+      ov.querySelector('#rMsg').textContent = 'أدخل معرّف الشيت فقط بصيغة صحيحة؛ لا تقبل الروابط هنا'; return;
+    }
     ov.querySelector('#rMsg').textContent = '';
     ov.querySelector('#rPayDetails').style.display = 'block';
     ov.querySelector('#rContinue').style.display = 'none';
+    ov.querySelector('#rGo').style.display = 'block';
   };
   ov.querySelector('#rGo').onclick = async () => {
-    const t = ov.querySelector('#rTxn').value.trim(), bu = ov.querySelector('#rBizUrl').value.trim(), su = ov.querySelector('#rSheetUrl').value.trim();
-    if (!/^https?:\/\//i.test(bu)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط البزنس كاملاً'; return; }
-    if (!/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+/i.test(su)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط Google Sheets صحيحاً'; return; }
-    if (t.length < 3) { ov.querySelector('#rMsg').textContent = 'أدخل مرجع المعاملة'; return; }
-    const ok = await bhResPost(n, nm, st, t, bu, sid, ov.querySelector('#rMsg'));
+    const t = ov.querySelector('#rTxn').value.trim();
+    const bu = ov.querySelector('#rBizUrl').value.trim();
+    const sid = ov.querySelector('#rSheetId').value.trim();
+    if (t.length < 3 || t.length > 120) { ov.querySelector('#rMsg').textContent = 'أدخل مرجع المعاملة (3 إلى 120 حرفاً)'; return; }
+    const ok = await bhResPost(n, nm.trim(), 'sold', t, bu, sid, ov.querySelector('#rMsg'));
     if (ok) ov.remove();
   };
 }
@@ -1065,7 +1069,7 @@ async function bhResPost(n, nm, st, txn, bizUrl, sheetId, msgEl) {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn, businessUrl: bizUrl || '', sheetId: sheetId || '' }) });
     const j = await r.json();
     if (j.error) { if (msgEl) msgEl.textContent = j.error; else showNotif(j.error); return false; }
-    showNotif('أُرسل طلبك للأدمن ✓'); renderBuilderHub(); return true;
+    showNotif('تم تسجيل بيانات البزنس وإرسالها للأدمن للنسخ والإدخال اليدوي ✓'); renderBuilderHub(); return true;
   } catch (e) { if (msgEl) msgEl.textContent = 'فشل الاتصال'; else showNotif('فشل الاتصال'); return false; }
 }
 function bhResellerHtml(r) {
@@ -1081,7 +1085,7 @@ function bhResellerHtml(r) {
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
     bhKpi('قيمة حزمتك', '$' + (r.totalValue || 1354.8), 'var(--gold)') + bhKpi('بِعتَ', '<span dir="ltr">' + sold + ' / ' + n + '</span>', '#6EE7B7') +
     bhKpi('قيمة المُباع', '$' + (sold * v).toFixed(2), '#10B981') + bhKpi('المتبقي لك', '$' + ((n - sold) * v).toFixed(2), '#fff') + '</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">خانات التطبيقات — اكتب اسم البزنس واختر حالته ثم «رفع للأدمن» (البيع يلزمه دفع رسم الدخول)</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">أدخل اسم البزنس ثم أرفق رابط Builder ومعرّف الشيت؛ يظهر رسم الإدراج بعد صحة البيانات</div>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;">' + rows.join('') + '</div>' +
     bhDetails('عن عضوية الريسلر', (GATE_OFFERS.reseller || {}).body) + '</div>';
 }
