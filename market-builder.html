@@ -384,7 +384,8 @@ async function openMarket(i){
     if(!rg||rg.error||!rg.sec)throw new Error((rg&&rg.message)||((rg&&rg.error)||'MARKET_REGISTRATION_UNCONFIRMED'));
     m.tier=rg.tier||cfg.tier;m.slotNo=rg.slotNo||m.slotNo;
     let cur='';try{cur=(await getVals(m.sheetId,'Config!G1:G1'))[0][0]||''}catch(e){}
-    if(cur!==rg.sec)await putVals(m.sheetId,'Config!G1',[[rg.sec]])try{m.biz=(await getVals(m.sheetId,'BusinessSheets!A2:B200')).map(r=>[r[1]||'',r[0]||''])}catch(e){m.biz=[]}
+    if(cur!==rg.sec)await putVals(m.sheetId,'Config!G1',[[rg.sec]]);
+    try{m.biz=(await getVals(m.sheetId,'BusinessSheets!A2:B200')).map(r=>[r[1]||'',r[0]||''])}catch(e){m.biz=[]}
     renderMarket();checkHealth();loadMApk();mktTrialUI();loadSubs();
   }catch(e){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(e.message||'تعذّر التحميل')+'</div><button class="btn sec" onclick="renderHome()">رجوع</button></div>'}
 }
