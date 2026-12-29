@@ -2104,7 +2104,7 @@ function renderSubscriptionChooser(items) {
       let payload;
       try { payload = await response.json(); }
       catch (parseError) { payload = { error: 'INVALID_JSON_RESPONSE' }; }
-      out.textContent = 'HTTP ' + response.status + '\\n' + JSON.stringify(payload, null, 2);
+      out.textContent = 'HTTP ' + response.status + '\n' + JSON.stringify(payload, null, 2);
     } catch (error) {
       out.textContent = 'تعذّر تنفيذ الاختبار: ' + String(error && error.message || error);
     } finally {
