@@ -1051,6 +1051,8 @@ async function bhResSubmit(n) {
       ov.querySelector('#rMsg').textContent = 'أدخل معرّف الشيت فقط بصيغة صحيحة؛ لا تقبل الروابط هنا'; return;
     }
     ov.querySelector('#rMsg').textContent = '';
+    ov.querySelector('#rBizUrl').disabled = true;
+    ov.querySelector('#rSheetId').disabled = true;
     ov.querySelector('#rPayDetails').style.display = 'block';
     ov.querySelector('#rContinue').style.display = 'none';
     ov.querySelector('#rGo').style.display = 'block';
