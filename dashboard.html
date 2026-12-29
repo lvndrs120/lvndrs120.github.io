@@ -1004,11 +1004,11 @@ function bhDetails(title, body) {
 function bhEnd(d) { try { return d ? new Date(d).toLocaleDateString('ar') : ''; } catch (e) { return ''; } }
 function bhResSlotRow(r, n, slot, pend) {
   const base = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;';
-  if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">تم تسجيل البيانات ✓</span></div>';
-  const pendingText = pend ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">أُرسلت البيانات سابقاً؛ راجع الأدمن للنسخ اليدوي.</div>' : '';
+  if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">اعتمد الأدمن الطلب ✓</span></div>';
+  const pendingText = pend ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">طلبك مرسل للأدمن وبانتظار الاعتماد أو الرفض.</div>' : '';
   return '<div style="' + base + 'border:1px solid var(--glass-border);background:rgba(255,255,255,.03);flex-wrap:wrap;"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b>' +
     '<input id="rn_' + n + '" value="' + esc(slot ? slot.name : (pend ? pend.name : '')) + '" placeholder="اسم البزنس الذي سلّمته التطبيق" maxlength="80" style="flex:1;min-width:120px;background:transparent;border:none;border-bottom:1px solid var(--glass-border);color:#fff;font-size:13px;padding:6px 2px;outline:none;">' +
-    '<button onclick="bhResSubmit(' + n + ')" style="padding:7px 12px;border:none;border-radius:8px;background:var(--gold);color:#111;font-weight:800;font-size:11.5px;cursor:pointer;">إدخال البيانات ودفع رسم الإدراج</button>' + pendingText + '</div>';
+    '<button onclick="bhResSubmit(' + n + ')" style="padding:7px 12px;border:none;border-radius:8px;background:var(--gold);color:#111;font-weight:800;font-size:11.5px;cursor:pointer;">إرسال طلب الإدراج ودفع الرسم</button>' + pendingText + '</div>';
 }
 function bhBankRows(b) {
   const row = (l, v) => v ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);"><div style="text-align:right;min-width:0;"><div style="font-size:10px;color:var(--text-faint);">' + l + '</div><div style="font-size:13px;word-break:break-all;" dir="auto">' + esc(v) + '</div></div><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(v) + '\');this.textContent=\'✓\'" style="flex-shrink:0;padding:5px 9px;border:1px solid var(--glass-border);border-radius:8px;background:transparent;color:var(--text-dim);font-size:11px;cursor:pointer;">نسخ</button></div>' : '';
@@ -1071,7 +1071,7 @@ async function bhResPost(n, nm, st, txn, bizUrl, sheetId, msgEl) {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn, businessUrl: bizUrl || '', sheetId: sheetId || '' }) });
     const j = await r.json();
     if (j.error) { if (msgEl) msgEl.textContent = j.error; else showNotif(j.error); return false; }
-    showNotif('تم تسجيل بيانات البزنس وإرسالها للأدمن للنسخ والإدخال اليدوي ✓'); renderBuilderHub(); return true;
+    showNotif('تم إرسال طلب الريسلر للأدمن؛ بانتظار الاعتماد أو الرفض ✓'); renderBuilderHub(); return true;
   } catch (e) { if (msgEl) msgEl.textContent = 'فشل الاتصال'; else showNotif('فشل الاتصال'); return false; }
 }
 function bhResellerHtml(r) {
