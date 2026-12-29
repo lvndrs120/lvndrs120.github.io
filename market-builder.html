@@ -67,7 +67,7 @@ textarea{resize:vertical;min-height:60px}select option{background:#12121c}
 const WORKER_URL='https://weathered-rice-9b91.omsomer1.workers.dev';
 const GSI_CLIENT_ID='166264087849-c8gejdb4q5fdh49tjaarvgsigln040du.apps.googleusercontent.com';
 const G_SCOPES='https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-function mkTier(){const t=S.tiers||[];return t.some(x=>x==='tycoon'||x==='tycoon_sector')?'tycoon':(t.indexOf('franchise')>-1?'franchise':'')}
+function mkTier(){const t=S.tiers||[];return t.indexOf('tycoon_sector')>-1?'tycoon_sector':(t.indexOf('tycoon')>-1?'tycoon':(t.indexOf('franchise')>-1?'franchise':''))}
 const LIMITS={franchise:1,tycoon:20,tycoon_sector:400};
 const PREFIX='LAVNDR Market — ';
 let TOKEN='',EMAIL='';try{const ae=Number(localStorage.getItem('appb_auth_expires')||sessionStorage.getItem('appb_auth_expires')||0);if(ae&&Date.now()>=ae){if(window.LvndrAuth)window.LvndrAuth.clear('appb');else{['appb_token','appb_email','appb_auth_expires'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}}else{TOKEN=sessionStorage.getItem('appb_token')||localStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||localStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||localStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||localStorage.getItem('lavndr_email')||''}}catch(e){}
