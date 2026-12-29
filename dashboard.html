@@ -1026,10 +1026,10 @@ async function bhResSubmit(n) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:20px;';
   ov.innerHTML = '<div class="glass" style="max-width:420px;margin:30px auto;padding:22px 18px;border-radius:18px;border:1px solid rgba(201,168,76,.45);background:rgba(14,12,22,.96);text-align:right;">' +
     '<div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">ادفع ثم ارفع للأدمن — ' + esc(nm) + '</div>' +
-    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط البزنس المنشور</label>' +
+    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط البزنس من صفحة Builder (store.html)</label>' +
     '<input id="rBizUrl" type="url" inputmode="url" placeholder="https://..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
-    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">رابط Google Sheets لشيت الطلبات</label>' +
-    '<input id="rSheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
+    '<label style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">معرّف Google Sheets فقط (Sheet ID)</label>' +
+    '<input id="rSheetId" type="text" inputmode="text" placeholder="معرّف الشيت فقط" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:11px;outline:none;direction:ltr;">' +
     '<button id="rContinue" style="width:100%;margin-top:12px;padding:11px;border:1px solid var(--gold);border-radius:10px;background:rgba(201,168,76,.12);color:var(--gold);font-weight:800;cursor:pointer;">متابعة إلى الدفع</button>' +
     '<div id="rPayDetails" style="display:none;">' +
     '<div style="font-size:26px;font-weight:900;margin:14px 0 6px;">$' + esc(rh.saleFee || 22.58) + '</div>' +
@@ -1043,9 +1043,10 @@ async function bhResSubmit(n) {
   document.body.appendChild(ov);
   ov.querySelector('#rX').onclick = () => ov.remove();
   ov.querySelector('#rContinue').onclick = () => {
-    const bu = ov.querySelector('#rBizUrl').value.trim(), su = ov.querySelector('#rSheetUrl').value.trim();
-    if (!/^https?:\/\//i.test(bu)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط البزنس كاملاً'; return; }
-    if (!/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+/i.test(su)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط Google Sheets صحيحاً'; return; }
+    const bu = ov.querySelector('#rBizUrl').value.trim(), sid = ov.querySelector('#rSheetId').value.trim();
+    let u = null, backend = ''; try { u = new URL(bu); backend = u.searchParams.get('b') || ''; } catch (_) {}
+    if (!u || u.origin !== 'https://lvndrs120.github.io' || u.pathname !== '/store.html' || u.search !== '?b=' + encodeURIComponent(backend) || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backend)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط المتجر الأصلي المنشأ من Builder'; return; }
+    if (!/^[A-Za-z0-9_-]{30,100}$/.test(sid)) { ov.querySelector('#rMsg').textContent = 'أدخل معرّف الشيت فقط دون الرابط'; return; }
     ov.querySelector('#rMsg').textContent = '';
     ov.querySelector('#rPayDetails').style.display = 'block';
     ov.querySelector('#rContinue').style.display = 'none';
@@ -1055,13 +1056,13 @@ async function bhResSubmit(n) {
     if (!/^https?:\/\//i.test(bu)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط البزنس كاملاً'; return; }
     if (!/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+/i.test(su)) { ov.querySelector('#rMsg').textContent = 'أدخل رابط Google Sheets صحيحاً'; return; }
     if (t.length < 3) { ov.querySelector('#rMsg').textContent = 'أدخل مرجع المعاملة'; return; }
-    const ok = await bhResPost(n, nm, st, t, bu, su, ov.querySelector('#rMsg'));
+    const ok = await bhResPost(n, nm, st, t, bu, sid, ov.querySelector('#rMsg'));
     if (ok) ov.remove();
   };
 }
-async function bhResPost(n, nm, st, txn, bizUrl, sheetUrl, msgEl) {
+async function bhResPost(n, nm, st, txn, bizUrl, sheetId, msgEl) {
   try {
-    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn, businessUrl: bizUrl || '', sheetUrl: sheetUrl || '' }) });
+    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'builder_submit_sale', token: AUTH_TOKEN, idx: n, name: nm, status: st, txnRef: txn, businessUrl: bizUrl || '', sheetId: sheetId || '' }) });
     const j = await r.json();
     if (j.error) { if (msgEl) msgEl.textContent = j.error; else showNotif(j.error); return false; }
     showNotif('أُرسل طلبك للأدمن ✓'); renderBuilderHub(); return true;
