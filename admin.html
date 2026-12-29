@@ -734,9 +734,9 @@ document.addEventListener('click', e => { if (!e.target.closest('#bellBtn') && !
 // تحديث صامت كل دقيقة (جلب الأرقام فقط دون إعادة رسم القوائم)
 setInterval(() => { if (document.hidden || !AUTH_TOKEN) return; NOTIF_DEFS.forEach(d => { authGet(d.a).catch(() => {}); }); }, 60000);
 function resellerBusinessLinks(r) {
-  const businessUrl = String(r.businessUrl || ''), sheetUrl = String(r.sheetUrl || '');
+  const businessUrl = String(r.businessUrl || ''), sheetId = String(r.sheetId || '');
   return '<div class="meta">رابط البزنس: <a href="' + esc(businessUrl) + '" target="_blank" rel="noopener">فتح البزنس</a> · <button type="button" data-copy="' + esc(businessUrl) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button></div>' +
-    '<div class="meta">شيت الطلبات: <a href="' + esc(sheetUrl) + '" target="_blank" rel="noopener">فتح الشيت</a> · <button type="button" data-copy="' + esc(sheetUrl) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ الرابط</button></div>';
+    '<div class="meta">معرّف شيت الطلبات: <code>' + esc(sheetId) + '</code> · <button type="button" data-copy="' + esc(sheetId) + '" onclick="navigator.clipboard.writeText(this.dataset.copy)">نسخ المعرّف</button> · <a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">فتح الشيت</a></div>';
 }
 async function loadResellerReqs() {
   const el = document.getElementById('rsList');
