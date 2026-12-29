@@ -200,9 +200,9 @@ button {
     <button class="approve" id="recountBtn" type="button">🔄 إعادة العدّ الآن</button> <span id="recountMsg" style="font-size:.85rem"></span>
   </div>
 
-  <!-- طلبات المسار الثاني التي تتطلب قراراً إدارياً؛ بيانات الريسلر للنسخ اليدوي فقط -->
+  <!-- طلبات الريسلر بانتظار قرار الأدمن؛ الاعتماد لا يضيف البزنس تلقائياً -->
   <div class="glass section">
-    <h2>🧩 بيانات البزنسات المقدمة من الريسلر — للنسخ والإدخال اليدوي <span class="badge" id="rsCount">0</span></h2>
+    <h2>🧩 طلبات الريسلر — اعتماد أو رفض <span class="badge" id="rsCount">0</span></h2>
     <div id="rsList"><div class="empty">جاري التحميل...</div></div>
     <h2>🏛️ طلبات إضافة بزنس إلى أسواق الفرانشايز <span class="badge" id="fbCount">0</span></h2>
     <div id="fbList"><div class="empty">جاري التحميل...</div></div>
@@ -756,17 +756,33 @@ async function loadResellerReqs() {
     const data = await authGet('admin_reseller_requests');
     const rows = data.rows || [];
     document.getElementById('rsCount').textContent = rows.length;
-    if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد بيانات ريسلر مرسلة</div>'; return; }
-    el.innerHTML = rows.map(r => `
+    if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد طلبات ريسلر بانتظار القرار</div>'; return; }
+    el.innerHTML = rows.map((r, i) => `
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.name)} <small>· خانة ${esc(r.idx)}</small></div>
-          <div class="meta">${esc(r.email)} · ${r.status === 'sold' ? 'تم دفع رسم الإدراج: $' + esc(r.amount) + ' · مرجع التحويل: ' + esc(r.txnRef || '—') : 'سجل قديم قيد التفاوض'}</div>
-          ${r.status === 'sold' ? resellerBusinessLinks(r) : '<div class="meta">لا توجد بيانات رابط البزنس والشيت في هذا السجل القديم.</div>'}
-          <div class="meta">هذه البيانات للنسخ والإدخال اليدوي بواسطة الأدمن؛ لا يوجد اعتماد أو رفض من هذه اللوحة.</div>
+          <div class="meta">${esc(r.email)} · رسم الإدراج: $${esc(r.amount)} · مرجع الدفع: ${esc(r.txnRef || '—')}</div>
+          ${resellerBusinessLinks(r)}
+          <div class="meta">الطلب بانتظار قرار الأدمن. الاعتماد لا يضيف البزنس تلقائياً ولا ينقل ملكيته؛ الإدخال في المؤشر يدوي.</div>
         </div>
+        <div class="btns"><button class="approve" data-rs="${i}" data-d="approved">✓ اعتماد الطلب</button><button class="reject" data-rs="${i}" data-d="rejected">رفض الطلب</button></div>
       </div>`).join('');
-  } catch (e) { el.innerHTML = '<div class="empty">تعذر تحميل بيانات الريسلر</div>'; }
+    el.querySelectorAll('[data-rs]').forEach(btn => btn.onclick = async () => {
+      const r = rows[+btn.dataset.rs], decision = btn.dataset.d;
+      const label = decision === 'approved' ? 'اعتماد طلب الريسلر' : 'رفض طلب الريسلر';
+      if (!confirm(label + ' للبزنس ' + r.name + '؟')) return;
+      const buttons = el.querySelectorAll('[data-rs]');
+      buttons.forEach(x => x.disabled = true);
+      try {
+        const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'admin_decide_reseller', row: r.row, decision: decision, token: AUTH_TOKEN }) });
+        const out = await res.json();
+        if (out.error) { showToast('تعذر تنفيذ القرار: ' + out.error); buttons.forEach(x => x.disabled = false); return; }
+        showToast(decision === 'approved' ? '✓ تم اعتماد طلب الريسلر' : '✓ تم رفض طلب الريسلر');
+        loadResellerReqs();
+      } catch (e) { showToast('فشل الاتصال أثناء حفظ القرار'); buttons.forEach(x => x.disabled = false); }
+    });
+  } catch (e) { el.innerHTML = '<div class="empty">تعذر تحميل طلبات الريسلر</div>'; }
 }
 async function loadFranchiseBiz() {
   const el = document.getElementById('fbList');
