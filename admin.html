@@ -827,7 +827,7 @@ async function loadMovementRequests() {
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.email)}</div>
-          <div class="meta">${esc(r.tierName)} · ${esc(MV_STATUS_AR[r.status] || r.status)}${r.country ? ' · ' + esc(r.scopeLabel || 'النطاق') + ': ' + esc(r.country) : ''} · ${esc(r.currency || 'USD')} ${esc(r.amount)} · ${r.txnRef ? 'مرجع الدفع: ' + esc(r.txnRef) : 'بانتظار مرجع الدفع'} · ${esc(fmtDate(r.requestedAt))}${r.formId ? ' · النموذج: ' + esc(r.formStatus || 'لم يُعبَّأ') + ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح النموذج</a>' : ''}</div>
+          <div class="meta">${esc(r.tierName)} · ${esc(MV_STATUS_AR[r.status] || r.status)}${r.country ? ' · ' + esc(r.scopeLabel || 'النطاق') + ': ' + esc(r.country) : ''} · ${esc(r.currency || 'USD')} ${esc(r.amount)} · ${r.txnRef ? 'مرجع الدفع: ' + esc(r.txnRef) : 'بانتظار مرجع الدفع'} · ${esc(fmtDate(r.requestedAt))}${(r.tier === 'tycoon' || r.tier === 'tycoon_sector') ? ' · اتفاقية التمويل: ' + esc(r.formStatus || 'غير موجود') + (r.formId ? ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح النموذج</a>' : '') : (r.formId ? ' · النموذج: ' + esc(r.formStatus || 'لم يُعبَّأ') + ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح النموذج</a>' : '')}</div>
         </div>
         <div class="btns"><button class="approve" data-mv="${i}" data-d="approved">✓ قبول وتفعيل</button><button class="reject" data-mv="${i}" data-d="rejected">رفض</button></div>
       </div>`).join('');
