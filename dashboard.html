@@ -2165,6 +2165,14 @@ function renderCancelCenter(items) {
 }
 function setViewPref(v) { try { sessionStorage.setItem('lavndr_view', v); } catch (e) {} }
 async function pickSubscription(it) {
+  // Tycoon subscriptions open their dedicated market workspace from the My Subscriptions card.
+  // market-builder reads the existing lavndr session; the tier query pins the correct workspace.
+  if (it.stage === 'active' && (it.tier === 'tycoon' || it.tier === 'tycoon_sector')) {
+    const tier = it.tier;
+    closeSubscribeGateModal();
+    location.href = 'market-builder.html?tier=' + encodeURIComponent(tier);
+    return;
+  }
   if (it.stage === 'active' && it.tier !== '__business' && PATH2_TIERS.indexOf(it.tier) !== -1) {
     // المسار الثاني: صفحته الداخلية (موحّدة) ثم تمرير تلقائي إلى قسم باقته — فوري (الخادم يُحدَّث بالخلفية)
     setViewPref('builder'); setSelTier(it.tier); setSpace(getSpace());
