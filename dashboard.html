@@ -1005,8 +1005,9 @@ function bhResSlotRow(r, n, slot, pend) {
   const base = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;flex-wrap:wrap;';
   if (slot && slot.status === 'sold') return '<div style="' + base + 'border:1px solid #10B981;background:rgba(16,185,129,.08);"><b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b><div style="flex:1;min-width:0;font-size:13px;">' + esc(slot.name) + '</div><span style="font-size:11px;color:#6EE7B7;">اعتمد الأدمن الطلب ✓</span></div>';
   const q = pend || {};
-  const disabled = pend && pend.reqStatus === 'pending' ? 'disabled' : '';
-  const pendingText = pend && pend.reqStatus === 'pending' ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">طلبك مرسل للأدمن وبانتظار الاعتماد أو الرفض.</div>' : (pend && pend.reqStatus === 'rejected' ? '<div style="flex-basis:100%;font-size:10.5px;color:#FCA5A5;padding-right:34px;">رفض الأدمن الطلب؛ يمكنك تعديل البيانات وإعادة الإرسال.</div>' : '');
+  const isPending = !!(pend && pend.reqStatus === 'pending');
+  const disabled = '';
+  const pendingText = isPending ? '<div style="flex-basis:100%;font-size:10.5px;color:var(--gold);padding-right:34px;">طلبك معلّق لدى الأدمن. يمكنك تعديل البيانات ثم حفظ التعديلات على الطلب نفسه دون إنشاء طلب جديد.</div>' : (pend && pend.reqStatus === 'rejected' ? '<div style="flex-basis:100%;font-size:10.5px;color:#FCA5A5;padding-right:34px;">رفض الأدمن الطلب؛ صحّح البيانات ثم أرسل طلباً جديداً.</div>' : '');
   const inp = 'width:100%;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:9px;color:#fff;font-size:12px;padding:9px;outline:none;';
   return '<div style="' + base + 'border:1px solid var(--glass-border);background:rgba(255,255,255,.03);">' +
     '<b style="width:26px;text-align:center;color:var(--gold);font-size:13px;">' + n + '</b>' +
@@ -1015,7 +1016,7 @@ function bhResSlotRow(r, n, slot, pend) {
     '<input id="rsheet_' + n + '" value="' + esc(q.sheetId || '') + '" placeholder="معرّف Google Sheets فقط — دون الرابط" ' + disabled + ' style="flex:1 1 100%;' + inp + 'direction:ltr;text-align:left;">' +
     '<input id="rtxn_' + n + '" value="' + esc(q.txnRef || '') + '" placeholder="رقم/مرجع المعاملة البنكية" ' + disabled + ' style="flex:1 1 100%;' + inp + '">' +
     '<input type="hidden" id="rstatus_' + n + '" value="sold">' +
-    (pend && pend.reqStatus === 'pending' ? pendingText : pendingText + '<button onclick="bhResSubmit(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">إرسال للإدارة</button>') +
+    (isPending ? pendingText + '<button onclick="bhResUpdate(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">حفظ التعديلات على الطلب المعلّق</button>' : pendingText + '<button onclick="bhResSubmit(' + n + ')" style="width:100%;padding:10px;border:none;border-radius:9px;background:var(--gold);color:#111;font-weight:800;font-size:12px;cursor:pointer;">إرسال للإدارة</button>') +
     '</div>';
 }
 function bhBankRows(b) {
@@ -1035,11 +1036,39 @@ async function bhResSubmit(n) {
     showNotif('رابط البزنس لا يطابق الصيغة التي ينشئها Builder'); return;
   }
   if (!/^[A-Za-z0-9_-]{30,100}$/.test(sid)) { showNotif('أدخل معرّف الشيت فقط بصيغة صحيحة؛ لا تضع الرابط'); return; }
-  if (txn.length < 3 || txn.length > 120) { showNotif('أدخل مرجع المعاملة (3 إلى 120 حرفاً)'); return; }
+  if (txn.length < 3 || txn.length > 120 || /^(?:9|123|000|test|demo|sample|تجريبي|تجربة)$/i.test(txn)) { showNotif('أدخل مرجع التحويل الحقيقي، وليس قيمة تجريبية (3 إلى 120 حرفاً)'); return; }
   const btn = document.querySelector('[onclick="bhResSubmit(' + n + ')"]');
   if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
   const ok = await bhResPost(n, nm, st, txn, bu, sid, null);
   if (!ok && btn) { btn.disabled = false; btn.textContent = 'إرسال للإدارة'; }
+}
+
+async function bhResUpdate(n) {
+  const get = id => (document.getElementById(id) || {}).value || '';
+  const nm=get('rn_'+n).trim(),bu=get('rurl_'+n).trim(),sid=get('rsheet_'+n).trim(),txn=get('rtxn_'+n).trim();
+  if(!nm||nm.length>80){showNotif('أدخل اسم البزنس بصورة صحيحة');return;}
+  let u=null,backend='';
+  try{u=new URL(bu);backend=u.searchParams.get('b')||'';}catch(_){}
+  if(!u||u.origin!=='https://lvndrs120.github.io'||u.pathname!=='/store.html'||
+    u.search!=='?b='+encodeURIComponent(backend)||
+    !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(backend)){
+    showNotif('رابط البزنس لا يطابق الصيغة التي ينشئها Builder');return;
+  }
+  if(!/^[A-Za-z0-9_-]{30,100}$/.test(sid)){showNotif('أدخل معرّف الشيت فقط بصيغة صحيحة؛ لا تضع الرابط');return;}
+  if(txn.length<3||txn.length>120||/^(?:9|123|000|test|demo|sample|تجريبي|تجربة)$/i.test(txn)){
+    showNotif('أدخل مرجع التحويل الحقيقي، وليس قيمة تجريبية (3 إلى 120 حرفاً)');return;
+  }
+  const btn=document.querySelector('[onclick="bhResUpdate('+n+')"]');
+  if(btn){btn.disabled=true;btn.textContent='جارٍ حفظ التعديلات…';}
+  try{
+    const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'builder_update_sale',token:AUTH_TOKEN,idx:n,name:nm,status:'sold',txnRef:txn,businessUrl:bu,sheetId:sid})});
+    const j=await r.json();
+    if(!r.ok||j.error){showNotif('لم تُحفظ التعديلات: '+(j.error||'تعذّر الاتصال'));return;}
+    showNotif('تم تحديث الطلب المعلّق نفسه بنجاح؛ لم يُنشأ طلب مكرر ✓');
+    await renderBuilderHub();
+  }catch(e){showNotif('تعذّر حفظ التعديلات؛ الطلب الأصلي لم يُحذف');}
+  finally{if(btn){btn.disabled=false;btn.textContent='حفظ التعديلات على الطلب المعلّق';}}
 }
 async function bhResPost(n, nm, st, txn, bizUrl, sheetId, msgEl) {
   try {
