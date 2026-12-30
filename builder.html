@@ -237,6 +237,11 @@ async function boot(){
   // The member chooses the build workspace explicitly; never infer a path from
   // whichever entitlement happens to appear first in appb_my_builds.
   const selectedPath=new URLSearchParams(location.search).get('path')||'';
+  // OMS order-app workspace is isolated from market-builder quotas and records.
+  if(selectedPath==='oms'){
+    S.ents=S.ents.filter(e=>e&&['oms_services','oms_products'].includes(String(e.slot||'')));
+    S.builds=S.builds.filter(b=>b&&['oms_services','oms_products'].includes(String(b.slot||'')));
+  }
   if(!selectedPath){
     const sj=await api('my_subscriptions');
     if(sj&&Array.isArray(sj.items)){
@@ -270,8 +275,6 @@ function privCard(){return '<div class="card" style="border-color:rgba(143,240,2
 function renderList(){
   clearInterval(S.tick);
   let h='<h1>بناء تطبيقك</h1><p class="sub">متجر طلبات وتطبيق أندرويد باسم بزنسك، يعمل من حسابك أنت.</p>'+privCard()+'<div class="card"><b>عضو فرانشايز أو تايكون؟</b><div class="small" style="margin:6px 0 10px">أنشئ مؤشر سوقك المستقل (نسخة من LAVNDR120) داخل حسابك، وأضف إليه بزنساتك.</div><a class="btn sec" href="market-builder.html">مؤشر سوقك</a></div>';
-  const tycoonQuotas=S.ents.filter(e=>e.slot==='tycoon'||e.slot==='tycoon_sector');
-  if(tycoonQuotas.length)h+='<div class="card"><b>سعة تطبيقات التايكون</b>'+tycoonQuotas.map(e=>'<div class="small" style="margin-top:7px">'+(e.slot==='tycoon'?'تايكون المجال':'تايكون القطاع')+': '+Number(e.used)+' من '+Number(e.capacity)+' تطبيق</div>').join('')+'</div>';
   if(!S.ents.length&&!S.builds.length){
     h+='<div class="card"><div class="msg info">بناء التطبيقات متاح لأعضاء OMS والتايكون الفعّالين.</div><a class="btn sec" href="index.html?home=1#p/movement">انضم إلى الحركة الاقتصادية</a></div>';
     $('app').innerHTML=h;return;
