@@ -439,6 +439,7 @@ async function startSave(){
   readForm();const b=S.cur,errs=validateForm();
   if(errs.length){showMsg('m1',errs.join(' | '),'err');return}
   const creating=!b.appId;
+  const resumingReservation=!!(b.appId&&(!b.backendUrl||!b.scriptId||!b.deploymentId||!b.sheetId));
   let n=0;
   try{
     stepsUI(0);await gAuth();n=1;
@@ -491,7 +492,7 @@ async function startSave(){
     clearProv();
     const marketId=new URLSearchParams(location.search).get('marketId')||'';
     const j=await api('appb_my_builds',marketId?{marketId}:{});if(j.builds){S.builds=j.builds;S.ents=j.entitlements||S.ents}
-    S.cur=S.builds.find(x=>x.appId===meta.appId)||S.cur;renderDash(creating?'تم إنشاء متجرك. بقيت خطوة تفعيل الخلفية.':'تم تحديث متجرك.');
+    S.cur=S.builds.find(x=>x.appId===meta.appId)||S.cur;renderDash(creating?'تم إنشاء متجرك. بقيت خطوة تفعيل الخلفية.':(resumingReservation?'تم استكمال إنشاء متجرك بنجاح.':'تم تحديث متجرك.'));
   }catch(err){
     if(err.apiOff){stepsUI(n,'fail','فعّل Apps Script API في حسابك مرة واحدة: افتح <a class="link" style="display:inline" href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">script.google.com/home/usersettings</a> وشغّل خيار «Google Apps Script API»، ثم عُد واضغط إعادة المحاولة.');return}
     stepsUI(n,'fail',esc(err.message||'حدث خطأ'));
@@ -521,12 +522,14 @@ function marketSheetStatusHtml(b){
 }
 function renderDash(banner){
   clearInterval(S.tick);const b=S.cur;
+  const incompleteReservation=!!(b.appId&&(!b.backendUrl||!b.scriptId||!b.deploymentId||!b.sheetId));
   let h='<h1>'+esc(b.name)+'</h1><p class="sub">'+statusPill(b)+'</p>';
   if(banner)h+='<div class="msg good" style="display:block">'+esc(banner)+'</div>';
   if(b.marketId){const q=S.ents.find(e=>e.slot==='market'&&String(e.marketId||'')===String(b.marketId));h+='<div class="card"><b>حصة السوق المرتبط</b><div class="small">'+(q?Number(q.used):'—')+' / 120 تطبيقًا مستخدمًا في هذا السوق فقط.</div><a class="btn sec" href="market-builder.html" style="display:inline-block;margin-top:8px">العودة إلى صفحة السوق</a></div>';}
-  if(b.status==='trial')h+='<div class="msg info" style="display:block"><span id="left"></span><br>'+esc(b.note)+'<br>عضويتك تغطي الفتح — اضغط «فتح النسخة القابلة للنشر» بدون أي دفع إضافي.</div>';
-  if(b.status==='expired')h+='<div class="msg err" style="display:block">'+esc(b.note)+'</div>';
-  if(b.status==='trial'||b.status==='expired')h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
+  if(incompleteReservation)h+='<div class="msg info" style="display:block">حُجز هذا التطبيق، لكن الإنشاء لم يكتمل بعد. استكمل إدخال بيانات المتجر لمتابعة نفس الحجز دون استهلاك سعة جديدة.</div>';
+  else if(b.status==='trial')h+='<div class="msg info" style="display:block"><span id="left"></span><br>'+esc(b.note)+'<br>عضويتك تغطي الفتح — اضغط «فتح النسخة القابلة للنشر» بدون أي دفع إضافي.</div>';
+  if(!incompleteReservation&&b.status==='expired')h+='<div class="msg err" style="display:block">'+esc(b.note)+'</div>';
+  if(!incompleteReservation&&(b.status==='trial'||b.status==='expired'))h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
   if(b.backendUrl&&b.status!=='draft'){
     h+='<div class="card" id="actv"><h2>تفعيل الخلفية</h2><div class="small">جاري الفحص…</div></div>';
     if(b.scriptId&&b.deploymentId&&b.sheetId)h+='<div class="card"><h2>تحديث خلفية المتجر</h2><div class="small" style="line-height:1.9">يقرأ إعدادات متجرك الحالية من شيتك، ثم يحدّث كود Apps Script إلى آخر قالب متاح وينشر إصداراً جديداً على نفس رابط الخلفية. لا يغيّر الأصناف أو الأسعار أو بيانات الدفع أو الطلبات.</div><button class="btn" id="updBackendBtn" onclick="updateStoreBackend()">تحديث الخلفية الآن</button><div id="updBackendMsg" class="msg"></div></div>';
@@ -538,7 +541,7 @@ function renderDash(banner){
       '<div class="small" style="margin-top:14px">رمز الشيت (للانضمام إلى مؤشر لاڤندرز)</div><div class="link" dir="ltr" style="word-break:break-all;margin-top:6px">'+esc(b.sheetId)+'</div><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(b.sheetId)+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرمز</button>'+
       marketSheetStatusHtml(b)+'</div>';
   }
-  h+='<button class="btn sec" onclick="editBuild()">'+(b.appId&&!b.backendUrl&&!b.scriptId?'استكمال إنشاء المتجر':'تعديل الأصناف والصور')+'</button><button class="btn sec" style="border-color:#e05656;color:#ff9aa8" onclick="deleteBuild()">حذف المتجر</button><button class="btn sec" onclick="boot()">رجوع للقائمة</button>';
+  h+='<button class="btn sec" onclick="editBuild()">'+(incompleteReservation?'استكمال إنشاء المتجر':'تعديل الأصناف والصور')+'</button><button class="btn sec" style="border-color:#e05656;color:#ff9aa8" onclick="deleteBuild()">حذف المتجر</button><button class="btn sec" onclick="boot()">رجوع للقائمة</button>';
   $('app').innerHTML=h;
   if(b.status==='trial'){let s=b.secondsLeft;const t=()=>{const e=$('left');if(e)e.textContent='المتبقي من التجربة: '+fmtLeft(Math.max(0,s));if(s<=0){clearInterval(S.tick);boot();return}s--};t();S.tick=setInterval(t,1000)}
   if(b.backendUrl&&b.status!=='draft'){checkActive();if(b.status==='trial'||b.status==='paid')loadApk();loadOrders()}
