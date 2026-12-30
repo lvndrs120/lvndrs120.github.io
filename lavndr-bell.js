@@ -37,8 +37,8 @@
     var n = (d && d.unread) || 0, el = document.getElementById('lvnBellN');
     btn.classList.add('show'); btn.classList.toggle('on', n > 0); place(); setTimeout(place, 400);
     el.style.display = n ? 'block' : 'none'; el.textContent = n > 99 ? '99+' : n;
-    var items = (d && d.items) || [], h = '<div class="h">إشعاراتك ورسائلك مع الإدارة</div>';
-    if (!items.length) h += '<div class="e">لا توجد إشعارات</div>';
+    var items = ((d && d.items) || []).filter(function (x) { return x && x.unread === true; }), h = '<div class="h">الإشعارات الجديدة غير المقروءة</div>';
+    if (!items.length) h += '<div class="e">لا توجد إشعارات جديدة</div>';
     items.forEach(function (x) {
       var who = x.from === 'user' ? 'أنت' : (x.from === 'admin' ? 'الإدارة' : 'لاڤندرز');
       h += '<div class="i' + (x.unread ? ' u' : '') + '"><b>' + esc(who) + '</b> · ' + esc(x.title || '') + '<div>' + esc(x.body) + '</div><div class="t">' + esc(String(x.at || '').slice(0, 16).replace('T', ' ')) + '</div></div>';
@@ -55,7 +55,7 @@
   function start() { refresh(); timer = setInterval(refresh, 60000); }
   btn.onclick = function () {
     open = !open; panel.classList.toggle('open', open);
-    if (open) { refresh(true); call('notes_read', true).then(function () { btn.classList.remove('on'); var el = document.getElementById('lvnBellN'); if (el) el.style.display = 'none'; }); }
+    if (open) { call('notes_read', true).then(function () { refresh(true); btn.classList.remove('on'); var el = document.getElementById('lvnBellN'); if (el) el.style.display = 'none'; }); }
   };
   document.addEventListener('click', function (e) { if (open && !e.target.closest('#lvnBell') && !e.target.closest('#lvnPanel')) { open = false; panel.classList.remove('open'); } });
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
