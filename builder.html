@@ -196,7 +196,7 @@ async function loadConfigCell(sheetId){
 let TEMPLATE=null;
 async function loadTemplate(){
   if(TEMPLATE)return TEMPLATE;
-  const [c,m]=await Promise.all([fetch('user-backend.gs.txt',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل قالب الخلفية');return r.text()}),fetch('appsscript.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل إعدادات الخلفية');return r.text()})]);
+  const [c,m]=await Promise.all([fetch('https://weathered-rice-9b91.omsomer1.workers.dev/templates/user-backend.gs.txt',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل قالب الخلفية');return r.text()}),fetch('https://weathered-rice-9b91.omsomer1.workers.dev/templates/appsscript.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل إعدادات الخلفية');return r.text()})]);
   TEMPLATE={code:c,manifest:m};return TEMPLATE;
 }
 function bakeCode(tpl,app){
@@ -716,7 +716,7 @@ async function hostApk(auto){
     const ex=await ghApi('/repos/'+user+'/'+repo);
     if(ex.status===404){const c=await ghApi('/user/repos',{method:'POST',body:JSON.stringify({name:repo,description:'Store & Android app for '+b.name+' — built with Lavenders (LAVNDR120)',private:false,auto_init:true})});if(c.status>=300)throw new Error('تعذّر إنشاء الريبو');await new Promise(r=>setTimeout(r,2000))}
     else{const sj=await ghApi('/repos/'+user+'/'+repo+'/contents/store.json');if(sj.status===404||!sj.json.content||atob(sj.json.content.replace(/\n/g,'')).indexOf(b.appId)<0)throw new Error('هذا الاسم مستخدم عندك لمشروع آخر، اختر اسماً مختلفاً')}
-    const tpl=await fetch('user-backend.gs.txt',{cache:'no-cache'}).then(r=>r.text());
+    const tplRes=await fetch('https://weathered-rice-9b91.omsomer1.workers.dev/templates/user-backend.gs.txt',{cache:'no-store'});if(!tplRes.ok)throw new Error('تعذّر تحميل قالب الخلفية الخاصة');const tpl=await tplRes.text();
     const short='https://'+user.toLowerCase()+'.github.io/'+repo;
     const readme='# '+b.name+'\n\nمتجر طلبات وتطبيق أندرويد أنشأهما نظام **لاڤندرز (Lavenders · LAVNDR120)** لهذا البزنس.\n\nStore and Android app generated for this business by Lavenders.\n\n- Short link: '+short+'\n- Store: '+storeLink(b)+'\n- Android app: [apk/store.apk](apk/store.apk)\n- Backend template: [backend/Code.gs](backend/Code.gs) (Google Apps Script; the live copy runs in the owner\'s own Google account)\n- Orders sheet and images live in the owner\'s Google account, not here.\n\nNo payment details, keys or customer data are stored in this repository.\n';
     const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(b.name)+'</title><meta name="description" content="'+esc(b.name)+'"><meta property="og:title" content="'+esc(b.name)+'"><meta property="og:type" content="website"><meta name="theme-color" content="#06060c"><style>html,body{margin:0;height:100%;background:#06060c}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src="'+esc(storeLink(b))+'" allow="geolocation" title="'+esc(b.name)+'"></iframe><noscript><a href="'+esc(storeLink(b))+'">Open the store</a></noscript><script src="lvndr-state.js"><\/script>\n</body></html>';
