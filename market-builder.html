@@ -659,7 +659,8 @@ async function addBiz(){
   showMsg('m2','جاري الإضافة…','info');
   try{
     const appId=m.apkId||await mktId(m.cfg.url);
-    const verified=await api('mkt_validate_business_sources',{appId:appId,sheetIds:[sid]},true);
+    const linked=(m.biz||[]).filter(r=>r&&r[1]).map(r=>r[1]);
+    const verified=await api('mkt_validate_business_sources',{appId:appId,sheetIds:linked.concat([sid])},true);
     const result=verified&&verified.results&&verified.results[0];
     if(!verified||!verified.ok||!result||!result.valid)throw new Error((result&&result.error)||verified.error||'تعذّر التحقق من ملكية البزنس واكتمال تطبيقه');
     (m.biz=m.biz||[]).push([result.name||name,sid,new Date().toISOString().slice(0,10)]);
