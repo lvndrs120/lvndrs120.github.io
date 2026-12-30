@@ -352,7 +352,7 @@ async function createMarket(){
   if(!cap||used>=cap){showMsg('m1','اكتملت مقاعد هذا النوع ('+used+' / '+cap+').');return}
   S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier};runCreate();
 }
-function resumeMarket(i){const m=S.markets[i];if(!m)return;S.pend={name:m.name,sheetId:m.sheetId,mid:rid()};runCreate()}
+function resumeMarket(i){const m=S.markets[i];if(!m)return;S.pend={name:m.name,sheetId:m.sheetId,mid:rid(),tier:m.tier||((m.cfg&&m.cfg.tier)||S.createTier||mkTier()),scriptId:m.cfg&&m.cfg.scriptId||''};runCreate()}
 async function runCreate(){
   const P=S.pend;if(!P)return renderHome();
   let n=0;
@@ -365,7 +365,7 @@ async function runCreate(){
     const [c,m]=await Promise.all([api('mkt_core',{},true).then(j=>{if(!j||!j.code)throw new Error((j&&j.error)||'تعذّر تحميل قالب المؤشر');return j.code}),fetch('market-appsscript.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل إعدادات المؤشر');return r.text()})]);
     const mid=P.mid||(P.mid=rid());let tr=null;
     if(S.trial){const rv=await api('mkt_trial_reserve',{mid:mid},true);if(rv.error)throw new Error(rv.error);if(!rv.entitled)tr=rv}
-    const cfg={id:mid,name:name,owner:EMAIL,sheetId:sheetId,orderValue:4.275,max:120,tier:mkTier()};
+    const cfg={id:mid,name:name,owner:EMAIL,sheetId:sheetId,orderValue:4.275,max:120,tier:P.tier||S.createTier||mkTier()};
     if(tr){cfg.trialEnds=tr.trialEnds;cfg.unlockHash=tr.unlockHash}
     const json=JSON.stringify(cfg).split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
     if(!P.scriptId){const pr=await gf('https://script.googleapis.com/v1/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:PREFIX+name})});P.scriptId=pr.scriptId}
@@ -415,7 +415,9 @@ async function updateBackend(){
   try{
     await gf('https://sheets.googleapis.com/v4/spreadsheets/'+m.sheetId+':batchUpdate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{updateSpreadsheetProperties:{properties:{timeZone:'Africa/Khartoum'},fields:'timeZone'}}]})});
     const [c,mf]=await Promise.all([api('mkt_core',{},true).then(j=>{if(!j||!j.code)throw new Error((j&&j.error)||'تعذّر تحميل قالب المؤشر');return j.code}),fetch('market-appsscript.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل الإعدادات');return r.text()})]);
-    const cfg={id:m.cfg.mid||rid(),name:m.cfg.name,owner:EMAIL,sheetId:m.sheetId,orderValue:4.275,max:120,tier:mkTier()};
+    const marketTier=m.tier||m.cfg.tier||'';
+    if(!['franchise','tycoon','tycoon_sector'].includes(marketTier))throw new Error('MARKET_TIER_IDENTITY_UNAVAILABLE');
+    const cfg={id:m.cfg.mid||rid(),name:m.cfg.name,owner:EMAIL,sheetId:m.sheetId,orderValue:4.275,max:120,tier:marketTier};
     if(m.cfg.trialEnds&&m.cfg.unlockHash){cfg.trialEnds=m.cfg.trialEnds;cfg.unlockHash=m.cfg.unlockHash}
     const json=JSON.stringify(cfg).split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
     const sid=m.cfg.scriptId;
