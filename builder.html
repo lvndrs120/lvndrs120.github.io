@@ -225,7 +225,12 @@ async function probe(url){try{const r=await jsonp(url,{action:'ping'},8000);retu
 async function boot(){
   if(!TOKEN){showLogin();return}
   $('app').innerHTML='<div class="card sub">جاري التحميل…</div>';
-  const j=await api('appb_my_builds');
+  const marketId=new URLSearchParams(location.search).get('marketId')||'';
+  const selectedPath=new URLSearchParams(location.search).get('path')||'';
+  if(selectedPath==='market'&&!/^MKT-[0-9A-F]{8}$/.test(marketId)){
+    $('app').innerHTML='<div class="card"><div class="msg err">معرّف السوق غير صحيح. افتح منشئ التطبيقات من داخل السوق المطلوب.</div><a class="btn sec" href="market-builder.html">العودة إلى الأسواق</a></div>';return;
+  }
+  const j=await api('appb_my_builds',marketId?{marketId}:{});
   if(j.error){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(j.error)+'</div><button class="btn sec" onclick="boot()">إعادة المحاولة</button></div>';return}
   S.rules=j.rules||S.rules;S.ents=j.entitlements||[];S.builds=j.builds||[];SHEETREQ=j.sheetRequests||{};SHAREWITH=j.shareWith||'';
   const pendingId=lsGet('ghTransferApp'),pendingAt=Number(lsGet('ghTransferAt')||0);
@@ -236,17 +241,18 @@ async function boot(){
   }
   // The member chooses the build workspace explicitly; never infer a path from
   // whichever entitlement happens to appear first in appb_my_builds.
-  const selectedPath=new URLSearchParams(location.search).get('path')||'';
-  // OMS order-app workspace is isolated from market-builder quotas and records.
+  // OMS, Reseller and each individual market have isolated app-builder workspaces.
   const appPathSlots={
     oms:['oms_services','oms_products'],
     reseller:['reseller'],
-    franchise:['franchise']
+    franchise:['franchise'],
+    market:['market']
   };
   if(appPathSlots[selectedPath]){
     const allowed=appPathSlots[selectedPath];
     S.ents=S.ents.filter(e=>e&&allowed.includes(String(e.slot||'')));
-    S.builds=S.builds.filter(b=>b&&allowed.includes(String(b.slot||'')));
+    S.builds=S.builds.filter(b=>b&&allowed.includes(String(b.slot||''))&&
+      (selectedPath!=='market'||String(b.marketId||'')===marketId));
   }
   if(!selectedPath){
     const sj=await api('my_subscriptions');
@@ -255,10 +261,8 @@ async function boot(){
       const paths=[];
       if(active.some(x=>['oms_services','oms_products'].includes(String(x.tier||''))))paths.push({id:'oms',title:'OMS — بناء التطبيقات',desc:'تطبيق واحد للخدمات أو المنتجات',url:'builder.html?path=oms'});
       if(active.some(x=>String(x.tier||'')==='reseller'))paths.push({id:'reseller',title:'Reseller — بناء التطبيقات',desc:'حتى 8 تطبيقات لإعادة البيع',url:'builder.html?path=reseller'});
-      if(active.some(x=>String(x.tier||'')==='franchise')){
-        paths.push({id:'franchise_apps',title:'Franchise — بناء التطبيقات',desc:'حتى 120 تطبيقًا',url:'builder.html?path=franchise'});
-        paths.push({id:'franchise_market',title:'Franchise — بناء المؤشرات',desc:'إنشاء سوق مستقل واحد، يستوعب 120 تطبيقًا',url:'market-builder.html?tier=franchise'});
-      }
+      if(active.some(x=>String(x.tier||'')==='franchise'))
+        paths.push({id:'franchise_market',title:'Franchise — السوق والتطبيقات',desc:'سوق واحد مستقل، وصفحة بناء مخصصة له تستوعب 120 تطبيقًا',url:'market-builder.html?tier=franchise'});
       if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — بناء المؤشرات',desc:'20 سوقًا، يستوعب كل سوق 120 تطبيقًا',url:'market-builder.html?tier=tycoon'});
       if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — بناء المؤشرات',desc:'400 مؤشر، يستوعب كل مؤشر 120 تطبيقًا',url:'market-builder.html?tier=tycoon_sector'});
       if(paths.length){renderPathChooser(paths);return;}
@@ -283,7 +287,9 @@ function privCard(){return '<div class="card" style="border-color:rgba(143,240,2
 '• الانضمام إلى مؤشر السوق اختياري، ولا يحدث إلا حين ترسل الشيت بنفسك. عندها نجمع بيانات الطلبات فقط، دون كشف مصدرها في المؤشر العام.</div></div>'}
 function renderList(){
   clearInterval(S.tick);
-  let h='<h1>بناء التطبيقات</h1><p class="sub">أنشئ تطبيقات الطلبات ضمن حصة اشتراكك، بصورة مستقلة عن حصة بناء الأسواق والمؤشرات.</p>'+privCard();
+  const marketId=new URLSearchParams(location.search).get('marketId')||'';
+  let h='<h1>بناء التطبيقات</h1><p class="sub">أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك أو لهذا السوق فقط.</p>'+privCard();
+  if(marketId)h+='<div class="card"><b>حصة هذا السوق</b><div class="small">تطبيقات مرتبطة بهذا السوق وحده، حتى 120 تطبيقًا. لا تُخصم من حصص OMS أو Reseller أو الأسواق الأخرى.</div><a class="btn sec" href="market-builder.html">العودة إلى صفحة المؤشرات</a></div>';
   if(new URLSearchParams(location.search).get('path')==='franchise')
     h+='<div class="card"><b>حصة بناء المؤشرات</b><div class="small" style="margin:6px 0 10px">لديك مقعد سوق واحد مستقل، منفصل عن حصة التطبيقات، ويستوعب حتى 120 تطبيقًا.</div><a class="btn sec" href="market-builder.html?tier=franchise">فتح صفحة بناء المؤشرات</a></div>';
   if(!S.ents.length&&!S.builds.length){
@@ -308,7 +314,7 @@ function renderEditor(){
   const b=S.cur,slotKind=((S.ents.find(e=>e.slot===b.slot)||{}).kind)||'';
   let h='<h1>'+(b.appId?'تعديل المتجر':'تطبيق جديد')+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
-  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',franchise:'Franchise',trial:'التجربة المجانية'};
+  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',trial:'التجربة المجانية'};
   if(!b.appId&&b._new&&availableSlots.length>1){
     h+='<label>سعة التطبيق التي تريد استخدامها</label><select id="f_slot">'+availableSlots.map(e=>'<option value="'+esc(e.slot)+'"'+(e.slot===b.slot?' selected':'')+'>'+esc(slotLabels[e.slot]||e.slot)+' — '+Number(e.used)+'/'+Number(e.capacity)+'</option>').join('')+'</select>';
   }
@@ -434,7 +440,8 @@ async function startSave(){
     if(!meta){
       if(b.appId){meta={appId:b.appId,trialEnds:b.trialEnds,unlockHash:b.unlockHash,notifyKey:b.notifyKey,scriptId:b.scriptId,deploymentId:b.deploymentId,sheetId:b.sheetId,backendUrl:b.backendUrl}}
       else{
-        const rv=await api('appb_reserve',{slot:b.slot,kind:b.kind,name:b.name},true);
+        const marketId=new URLSearchParams(location.search).get('marketId')||'';
+        const rv=await api('appb_reserve',{slot:b.slot,kind:b.kind,name:b.name,marketId:marketId},true);
         if(rv.error)throw new Error(rv.message||rv.error);
         meta={appId:rv.appId,trialEnds:rv.trialEnds,unlockHash:rv.unlockHash,notifyKey:rv.notifyKey};
       }
