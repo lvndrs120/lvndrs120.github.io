@@ -319,7 +319,8 @@ function newBuild(){
 function renderEditor(){
   clearInterval(S.tick);
   const b=S.cur,slotKind=((S.ents.find(e=>e.slot===b.slot)||{}).kind)||'';
-  const resumingReservation=!!(b.appId&&!b.backendUrl&&!b.scriptId);\n  let h='<h1>'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'تعديل المتجر':'تطبيق جديد'))+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
+  const resumingReservation=!!(b.appId&&!b.backendUrl&&!b.scriptId);
+  let h='<h1>'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'تعديل المتجر':'تطبيق جديد'))+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
   const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',trial:'التجربة المجانية'};
   if(!b.appId&&b._new&&availableSlots.length>1){
