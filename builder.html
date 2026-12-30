@@ -481,7 +481,8 @@ async function startSave(){
     const rg=await api('appb_register',{appId:meta.appId,name:b.name.trim(),kind:b.kind,backendUrl:url,scriptId:scriptId,deploymentId:depId,sheetId:sheetId},true);
     if(rg.error)throw new Error(rg.message||rg.error);
     clearProv();
-    const j=await api('appb_my_builds');if(j.builds){S.builds=j.builds;S.ents=j.entitlements||S.ents}
+    const marketId=new URLSearchParams(location.search).get('marketId')||'';
+    const j=await api('appb_my_builds',marketId?{marketId}:{});if(j.builds){S.builds=j.builds;S.ents=j.entitlements||S.ents}
     S.cur=S.builds.find(x=>x.appId===meta.appId)||S.cur;renderDash(creating?'تم إنشاء متجرك. بقيت خطوة تفعيل الخلفية.':'تم تحديث متجرك.');
   }catch(err){
     if(err.apiOff){stepsUI(n,'fail','فعّل Apps Script API في حسابك مرة واحدة: افتح <a class="link" style="display:inline" href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">script.google.com/home/usersettings</a> وشغّل خيار «Google Apps Script API»، ثم عُد واضغط إعادة المحاولة.');return}
