@@ -319,7 +319,7 @@ function newBuild(){
 function renderEditor(){
   clearInterval(S.tick);
   const b=S.cur,slotKind=((S.ents.find(e=>e.slot===b.slot)||{}).kind)||'';
-  let h='<h1>'+(b.appId?'تعديل المتجر':'تطبيق جديد')+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
+  const resumingReservation=!!(b.appId&&!b.backendUrl&&!b.scriptId);\n  let h='<h1>'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'تعديل المتجر':'تطبيق جديد'))+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
   const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',trial:'التجربة المجانية'};
   if(!b.appId&&b._new&&availableSlots.length>1){
@@ -339,7 +339,7 @@ function renderEditor(){
   h+='<div class="imgrow"><img class="thumb" id="bizThumb" src="'+esc(b.pendingBiz||b.bizImage||'')+'" onerror="this.style.visibility=\'hidden\'"><label class="fbtn" style="margin:0">صورة البزنس (تظهر كخلفية)<input type="file" accept="image/*" onchange="pickImg(this,\'biz\')"></label></div></div>';
   h+='<div class="card"><h2>هوية المتجر</h2><div class="small">اختر لون الأزرار والعناصر في صفحة متجرك وتطبيقك.</div>'+stSwatches(b.accent)+'</div>';
   h+='<div class="card"><h2>الأصناف</h2><div class="small">أضف المنتجات أو الخدمات التي سيعرضها متجرك (حتى '+S.rules.maxItems+').</div><div id="items"></div><button class="btn sec" id="addBtn" onclick="addItem()">+ إضافة صنف</button></div>';
-  h+='<div class="editor-actions"><div id="m1" class="msg"></div><button class="btn" id="saveBtn" onclick="startSave()">'+(b.appId?'حفظ وتحديث المتجر':'إنشاء المتجر')+'</button><button class="btn sec" onclick="'+(b.appId?'renderDash()':'boot()')+'">رجوع</button></div>';
+  h+='<div class="editor-actions"><div id="m1" class="msg"></div><button class="btn" id="saveBtn" onclick="startSave()">'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'حفظ وتحديث المتجر':'إنشاء المتجر'))+'</button><button class="btn sec" onclick="'+(b.appId?'renderDash()':'boot()')+'">رجوع</button></div>';
   $('app').innerHTML=h;renderItems();
   const slotSelect=$('f_slot');
   if(slotSelect)slotSelect.onchange=()=>{
@@ -537,7 +537,7 @@ function renderDash(banner){
       '<div class="small" style="margin-top:14px">رمز الشيت (للانضمام إلى مؤشر لاڤندرز)</div><div class="link" dir="ltr" style="word-break:break-all;margin-top:6px">'+esc(b.sheetId)+'</div><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(b.sheetId)+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرمز</button>'+
       marketSheetStatusHtml(b)+'</div>';
   }
-  h+='<button class="btn sec" onclick="editBuild()">تعديل الأصناف والصور</button><button class="btn sec" style="border-color:#e05656;color:#ff9aa8" onclick="deleteBuild()">حذف المتجر</button><button class="btn sec" onclick="boot()">رجوع للقائمة</button>';
+  h+='<button class="btn sec" onclick="editBuild()">'+(b.appId&&!b.backendUrl&&!b.scriptId?'استكمال إنشاء المتجر':'تعديل الأصناف والصور')+'</button><button class="btn sec" style="border-color:#e05656;color:#ff9aa8" onclick="deleteBuild()">حذف المتجر</button><button class="btn sec" onclick="boot()">رجوع للقائمة</button>';
   $('app').innerHTML=h;
   if(b.status==='trial'){let s=b.secondsLeft;const t=()=>{const e=$('left');if(e)e.textContent='المتبقي من التجربة: '+fmtLeft(Math.max(0,s));if(s<=0){clearInterval(S.tick);boot();return}s--};t();S.tick=setInterval(t,1000)}
   if(b.backendUrl&&b.status!=='draft'){checkActive();if(b.status==='trial'||b.status==='paid')loadApk();loadOrders()}
@@ -590,7 +590,17 @@ async function syncPaid(b){
 }
 async function editBuild(){
   const b=S.cur;
-  if(!b.backendUrl||!b.scriptId){S.cur={appId:'',slot:b.slot,kind:b.kind||'',name:b.name||'',pay:{bank:'',account:'',iban:'',bban:'',holder:'',note:'',currency:'',rate:''},bizImage:'',items:[{name:'',desc:'',price:'',packQty:1,packLabel:'',imageUrl:''}],_new:true};renderEditor();return}
+  if(!b.backendUrl||!b.scriptId){
+    // A reserved build may have failed before its first Apps Script project was created.
+    // Keep its server-issued appId and local per-app progress so retry resumes this reservation.
+    const P=getProv();
+    b.pay=b.pay||{bank:'',account:'',iban:'',bban:'',holder:'',note:'',currency:'',rate:'' };
+    b.bizImage=b.bizImage||P.bizImage||'';
+    b.pendingBiz=null;
+    b.items=b.items&&b.items.length?b.items:[{name:'',desc:'',price:'',packQty:1,packLabel:'',imageUrl:'' }];
+    b._new=!b.appId;
+    renderEditor();return;
+  }
   $('app').innerHTML='<div class="card sub">جاري تحميل بيانات متجرك…</div>';
   try{
     await gAuth();const cfg=await loadConfigCell(b.sheetId);
