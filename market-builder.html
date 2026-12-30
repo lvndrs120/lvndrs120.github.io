@@ -658,6 +658,8 @@ async function syncFranchisePrivateBusinesses(m){
     String(r.marketId||'')===appId&&!r.marketLinkedAt&&SHEETRX.test(String(r.sheetId||''))
   );
   if(!requests.length)return 0;
+  const requestedSheets=requests.map(r=>String(r.sheetId));
+  if(new Set(requestedSheets).size!==requestedSheets.length)throw new Error('توجد طلبات فرانشايز مكررة للشيت نفسه؛ يلزم تصحيحها قبل الربط');
   const merged=(m.biz||[]).filter(r=>r&&r[1]).map(r=>[r[0]||'',r[1],r[2]||'']);
   const seen=new Set(merged.map(r=>r[1]));
   let added=0;
@@ -669,7 +671,12 @@ async function syncFranchisePrivateBusinesses(m){
   const validation=await api('mkt_validate_business_sources',{appId:appId,sheetIds:merged.map(r=>r[1])},true);
   if(!validation||!validation.ok||Number(validation.invalidCount||0)>0)
     throw new Error((validation&&validation.error)||'تعذّر التحقق من كامل قائمة البزنسات قبل ربط طلبات الفرانشايز');
-  if(added){m.biz=merged;await writeBiz()}
+  if(added){
+    m.biz=merged;await writeBiz();
+    const saved=await getVals(m.sheetId,'BusinessSheets!A2:B121');
+    const savedIds=new Set((saved||[]).map(r=>String(r[0]||'')));
+    if(merged.some(r=>!savedIds.has(String(r[1]))))throw new Error('تعذّر التحقق من حفظ كل البزنسات في شيت المؤشر');
+  }
   const marked=await api('builder_mark_business_linked',{marketId:appId,requestIds:requests.map(r=>r.requestId)},true);
   if(!marked||!marked.ok)throw new Error((marked&&marked.error)||'تمت كتابة البزنسات لكن تعذّر تثبيت سجل الربط المركزي؛ أعد فتح المؤشر للمحاولة مجدداً');
   return added;
