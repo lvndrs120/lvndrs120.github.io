@@ -396,10 +396,11 @@ async function openMarket(i){
     if(!cfg){$('app').innerHTML='<div class="card"><div class="msg err" style="display:block">إعداد هذا المؤشر لم يكتمل.</div><button class="btn" style="margin-top:10px" onclick="resumeMarket('+i+')">إكمال الإعداد</button><button class="btn sec" onclick="renderHome()">رجوع</button></div>';return}
     m.cfg=cfg;const rg=await api('mkt_register',{backendUrl:cfg.url,name:cfg.name,sheetId:m.sheetId,tier:cfg.tier},true);
     if(!rg||rg.error||!rg.sec)throw new Error((rg&&rg.message)||((rg&&rg.error)||'MARKET_REGISTRATION_UNCONFIRMED'));
-    m.tier=rg.tier||cfg.tier;m.slotNo=rg.slotNo||m.slotNo;
+    m.appId=rg.appId||m.appId;m.tier=rg.tier||cfg.tier;m.slotNo=rg.slotNo||m.slotNo;
     let cur='';try{cur=(await getVals(m.sheetId,'Config!G1:G1'))[0][0]||''}catch(e){}
     if(cur!==rg.sec)await putVals(m.sheetId,'Config!G1',[[rg.sec]]);
     try{m.biz=(await getVals(m.sheetId,'BusinessSheets!A2:B200')).map(r=>[r[1]||'',r[0]||''])}catch(e){m.biz=[]}
+    try{const appQuota=await api('appb_my_builds',{marketId:m.appId});m.appBuildCount=appQuota&&!appQuota.error?(appQuota.builds||[]).length:0;}catch(e){m.appBuildCount=0}
     renderMarket();checkHealth();loadMApk();mktTrialUI();loadSubs();
     if(m.tier==='franchise'){
       try{const added=await syncFranchisePrivateBusinesses(m);if(added>0)renderMarket()}
@@ -604,7 +605,7 @@ function adminLink(m){return location.origin+location.pathname.replace(/[^\/]*$/
 function viewLink(m){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'market.html?b='+encodeURIComponent(m.cfg.url)}
 function renderMarket(){
   const m=S.cur,n=(m.biz||[]).filter(r=>r&&r[1]).length;
-  let h='<h1>'+esc(m.name)+'</h1><p class="sub">'+(m.tier==='tycoon'?'تايكون المجال':(m.tier==='tycoon_sector'?'تايكون القطاع':'مؤشر مستقل'))+' · المقعد '+(m.slotNo||'—')+' · '+n+' / 120 تطبيق</p>';
+  let h='<h1>'+esc(m.name)+'</h1><p class="sub">'+(m.tier==='tycoon'?'تايكون المجال':(m.tier==='tycoon_sector'?'تايكون القطاع':'مؤشر مستقل'))+' · المقعد '+(m.slotNo||'—')+'</p><div class="card small">التطبيقات المنشأة لهذا السوق: '+Number(m.appBuildCount||0)+' / 120 · التطبيقات المرتبطة بالمؤشر: '+n+' / 120</div>';
   h+='<div id="mtrial"></div>';
   h+='<div class="card"><h2>إضافة تطبيق إلى هذا المؤشر</h2><div class="small" style="line-height:1.9">أنشئ تطبيقات هذا السوق مباشرة من هنا (حتى 120 تطبيقًا). ثم اربط الشيت الخاص بالتطبيق؛ لن يقبل السوق إلا تطبيقًا منشأً ومخصصًا له. لن تتم الإضافة إلا بعد التحقق من ملكيتك للتطبيق واكتمال بنائه وصلاحيته. هذا المؤشر وحده سيستقبل البزنس.</div><a class="btn sec" href="builder.html?path=market&amp;marketId='+encodeURIComponent(m.appId||'')+'" style="display:inline-block;margin:8px 0">بناء تطبيق جديد لهذا السوق</a><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>التطبيقات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
   h+='<div class="card" id="hcard"><h2>حالة المؤشر</h2><div class="small">جاري الفحص…</div></div>';
