@@ -272,7 +272,7 @@ async function boot(){
 }
 function renderPathChooser(paths){
   clearInterval(S.tick);
-  let h='<h1>اختر مسار البناء</h1><p class="sub">لديك أكثر من مسار بناء مؤهل. اختر المسار الذي تريد العمل فيه الآن.</p>';
+  let h='<h1>اختر مسار البناء</h1><p class="sub">اختر نوع البناء الذي تريد العمل فيه الآن. سيظل لكل اشتراك ولكل سوق رصيده المستقل.</p>';
   paths.forEach(p=>{
     h+='<a class="card build" style="display:flex;text-decoration:none;color:inherit;margin-bottom:12px" href="'+esc(p.url)+'"><div><b>'+esc(p.title)+'</b><div class="small">'+esc(p.desc)+'</div></div><span style="color:var(--gold2);font-size:20px">←</span></a>';
   });
@@ -289,7 +289,7 @@ function renderList(){
   clearInterval(S.tick);
   const marketId=new URLSearchParams(location.search).get('marketId')||'';
   let h='<h1>بناء التطبيقات</h1><p class="sub">أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك أو لهذا السوق فقط.</p>'+privCard();
-  if(marketId)h+='<div class="card"><b>حصة هذا السوق</b><div class="small">تطبيقات مرتبطة بهذا السوق وحده، حتى 120 تطبيقًا. لا تُخصم من حصص OMS أو Reseller أو الأسواق الأخرى.</div><a class="btn sec" href="market-builder.html">العودة إلى صفحة المؤشرات</a></div>';
+  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة هذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. هذه الحصة تخص هذا السوق وحده، ولا تُخصم من OMS أو Reseller أو أي سوق آخر.</div><a class="btn sec" href="market-builder.html">العودة إلى صفحة المؤشرات</a></div>';}
   if(new URLSearchParams(location.search).get('path')==='franchise')
     h+='<div class="card"><b>حصة بناء المؤشرات</b><div class="small" style="margin:6px 0 10px">لديك مقعد سوق واحد مستقل، منفصل عن حصة التطبيقات، ويستوعب حتى 120 تطبيقًا.</div><a class="btn sec" href="market-builder.html?tier=franchise">فتح صفحة بناء المؤشرات</a></div>';
   if(!S.ents.length&&!S.builds.length){
