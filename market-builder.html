@@ -691,8 +691,10 @@ async function addBiz(){
     const appId=m.apkId||await mktId(m.cfg.url);
     const linked=(m.biz||[]).filter(r=>r&&r[1]).map(r=>r[1]);
     const verified=await api('mkt_validate_business_sources',{appId:appId,sheetIds:linked.concat([sid])},true);
-    const result=verified&&verified.results&&verified.results[0];
-    if(!verified||!verified.ok||!result||!result.valid)throw new Error((result&&result.error)||verified.error||'تعذّر التحقق من ملكية البزنس واكتمال تطبيقه');
+    const results=verified&&Array.isArray(verified.results)?verified.results:[];
+    const result=results.length?results[results.length-1]:null;
+    if(!verified||!verified.ok||!result||!result.valid||Number(verified.invalidCount||0)>0)
+      throw new Error((result&&!result.valid&&result.error)||(results.find(x=>!x.valid)||{}).error||verified.error||'تعذّر التحقق من ملكية كل البزنسات واكتمال تطبيقاتها');
     (m.biz=m.biz||[]).push([result.name||name,sid,new Date().toISOString().slice(0,10)]);
     try{await writeBiz()}catch(writeError){m.biz.pop();throw writeError}
     renderMarket();
