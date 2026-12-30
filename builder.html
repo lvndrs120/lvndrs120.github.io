@@ -234,7 +234,32 @@ async function boot(){
     if(pendingBuild){S.cur=pendingBuild;renderDash('استعدنا عملية نقل GitHub؛ سيُستكمل النقل تلقائياً.');setTimeout(()=>hostApk(true),1200);return;}
     try{localStorage.removeItem('ghTransferApp');localStorage.removeItem('ghTransferAt')}catch(e){}
   }
+  // The member chooses the build workspace explicitly; never infer a path from
+  // whichever entitlement happens to appear first in appb_my_builds.
+  const selectedPath=new URLSearchParams(location.search).get('path')||'';
+  if(!selectedPath){
+    const sj=await api('my_subscriptions');
+    if(sj&&Array.isArray(sj.items)){
+      const active=sj.items.filter(x=>x&&x.stage==='active');
+      const paths=[];
+      if(active.some(x=>['oms_services','oms_products'].includes(String(x.tier||''))))paths.push({id:'oms',title:'OMS',desc:'بناء تطبيقات الطلبات للخدمات والمنتجات',url:'builder.html?path=oms'});
+      if(active.some(x=>String(x.tier||'')==='reseller'))paths.push({id:'reseller',title:'Reseller',desc:'مسار بناء تطبيقات إعادة البيع',url:'builder.html?path=reseller'});
+      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — تايكون المجال',desc:'الدخول إلى بناء مؤشرات المجال',url:'market-builder.html?tier=tycoon'});
+      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — تايكون القطاع',desc:'الدخول إلى بناء مؤشرات القطاع',url:'market-builder.html?tier=tycoon_sector'});
+      if(active.some(x=>String(x.tier||'')==='franchise'))paths.push({id:'franchise',title:'Franchise',desc:'الدخول إلى بناء المؤشر المستقل',url:'market-builder.html?tier=franchise'});
+      if(paths.length){renderPathChooser(paths);return;}
+    }
+  }
   renderList();
+}
+function renderPathChooser(paths){
+  clearInterval(S.tick);
+  let h='<h1>اختر مسار البناء</h1><p class="sub">لديك أكثر من مسار بناء مؤهل. اختر المسار الذي تريد العمل فيه الآن.</p>';
+  paths.forEach(p=>{
+    h+='<a class="card build" style="display:flex;text-decoration:none;color:inherit;margin-bottom:12px" href="'+esc(p.url)+'"><div><b>'+esc(p.title)+'</b><div class="small">'+esc(p.desc)+'</div></div><span style="color:var(--gold2);font-size:20px">←</span></a>';
+  });
+  h+='<button class="btn sec" onclick="doLogout()">تسجيل الخروج</button>';
+  $('app').innerHTML=h;
 }
 function statusPill(b){const m={draft:'قيد الإنشاء',trial:'تجربة',paid:'قابل للنشر',expired:'انتهت التجربة'};return '<span class="pill '+esc(b.status)+'">'+(m[b.status]||esc(b.status))+'</span>'}
 function privCard(){return '<div class="card" style="border-color:rgba(143,240,200,.35)"><h2 style="margin-top:0">بياناتك لك</h2><div class="small" style="line-height:2">'+
