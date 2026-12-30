@@ -515,6 +515,7 @@ function renderDash(banner){
   clearInterval(S.tick);const b=S.cur;
   let h='<h1>'+esc(b.name)+'</h1><p class="sub">'+statusPill(b)+'</p>';
   if(banner)h+='<div class="msg good" style="display:block">'+esc(banner)+'</div>';
+  if(b.marketId){const q=S.ents.find(e=>e.slot==='market'&&String(e.marketId||'')===String(b.marketId));h+='<div class="card"><b>حصة السوق المرتبط</b><div class="small">'+(q?Number(q.used):'—')+' / 120 تطبيقًا مستخدمًا في هذا السوق فقط.</div><a class="btn sec" href="market-builder.html" style="display:inline-block;margin-top:8px">العودة إلى صفحة السوق</a></div>';}
   if(b.status==='trial')h+='<div class="msg info" style="display:block"><span id="left"></span><br>'+esc(b.note)+'<br>عضويتك تغطي الفتح — اضغط «فتح النسخة القابلة للنشر» بدون أي دفع إضافي.</div>';
   if(b.status==='expired')h+='<div class="msg err" style="display:block">'+esc(b.note)+'</div>';
   if(b.status==='trial'||b.status==='expired')h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
