@@ -1084,7 +1084,11 @@ async function loadMovementRequests() {
           ? (d.status === 'payment_approved_waiting_agreement' ? '✓ تم اعتماد الدفع — ينتظر اعتماد الاتفاقية' : '✓ تم اعتماد الدفع وتفعيل العضوية')
           : '✓ رُفض الطلب');
         loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
-      } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
+      } catch (e) {
+        showToast('انقطع الاتصال — نتحقق من نتيجة القرار قبل إعادة المحاولة');
+        b.disabled = false;
+        loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
+      }
     });
   } catch (e) { }
 }
@@ -1302,7 +1306,11 @@ async function loadFundingForms() {
         const ac = d.activated;
         showToast(ac && ac.activated ? '✓ تم — وفُعّلت العضوية' : (ac && ac.error ? '✓ قُبل النموذج، لكن: ' + ac.error : '✓ تم'));
         loadFundingForms(); loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
-      } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
+      } catch (e) {
+        showToast('انقطع الاتصال — نتحقق من نتيجة القرار قبل إعادة المحاولة');
+        b.disabled = false;
+        loadFundingForms(); loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
+      }
     });
   } catch (e) { }
 }
