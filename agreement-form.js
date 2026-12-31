@@ -122,7 +122,7 @@
   function curDoc() { return S.kind === 'funding' ? fundDoc(S.tier) : DOC; }
   function docTitle() { return S.kind === 'funding' ? (S.tier === 'franchise' ? 'اتفاقية امتياز لاڤندرز — ' : 'صفحة اعتماد التمويل — ') + (S.name || '') : 'لاڤندرز لإدارة البزنسات — ' + (S.name || ''); }
 
-  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null, onSubmitted: null };
+  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], timer: null, onSubmitted: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m) { try { if (typeof showToast === 'function') { showToast(m); return; } } catch (e) {} alert(m); }
@@ -238,9 +238,17 @@
       var data = exportSmall(cv);
       closeSheets();
       S.sigs[key] = data; paint();
-      api('POST', { action: 'save_agreement_sig', sheetId: S.sheetId, key: key, data: data }).then(function (d) {
-        if (d.error) { toast(d.error); delete S.sigs[key]; paint(); } else toast('تم حفظ التوقيع ✓');
-      }).catch(function () { toast('تعذّر حفظ التوقيع'); });
+      var savePromise = api('POST', { action: 'save_agreement_sig', sheetId: S.sheetId, key: key, data: data }).then(function (d) {
+        if (d.error) { delete S.sigs[key]; paint(); throw new Error(d.error); }
+        toast('تم حفظ التوقيع ✓'); return true;
+      });
+      S.pendingOps.push(savePromise);
+      savePromise.then(function () {
+        S.pendingOps = S.pendingOps.filter(function (p) { return p !== savePromise; });
+      }, function () {
+        S.pendingOps = S.pendingOps.filter(function (p) { return p !== savePromise; });
+        toast('تعذّر حفظ التوقيع — أعد حفظه قبل إرسال الاتفاقية');
+      });
     };
   }
   // تصغير صورة التوقيع لتبقى ضمن حد الطلب (Worker يرفض > 10KB)
@@ -256,8 +264,8 @@
   function closeSheets() { ['agrEditor', 'agrPad'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
 
   function submit() {
-    flush().then(function () {
-      if (Object.keys(S.pending).length) { toast('لم يكتمل حفظ آخر التعديلات — أعد المحاولة بعد ظهور تم الحفظ'); return; }
+    Promise.all(S.pendingOps.slice()).then(function () { return flush(); }).then(function () {
+      if (Object.keys(S.pending).length || S.pendingOps.length) { toast('لم يكتمل حفظ آخر التعديلات أو التوقيع — أعد المحاولة بعد اكتمال الحفظ'); return; }
       if (!confirm('إرسال الاتفاقية المعبأة والموقّعة للإدارة؟ بعد الإرسال سيفتح لك إجراء الدفع مباشرة، وستراجع الإدارة الاتفاقية بالتوازي.')) return;
       var b = document.getElementById('agrSubmit'); if (b) b.disabled = true;
       api('POST', { action: 'submit_agreement_form', sheetId: S.sheetId }).then(function (d) {
@@ -347,7 +355,7 @@
       var fund = opts.kind === 'funding';
       var owner = String(opts.owner || (function () { try { return sessionStorage.getItem('lavndr_email') || ''; } catch (e) { return ''; } })()).toLowerCase();
       var sid = fund ? 'FUND:' + opts.tier + ':' + owner : opts.sheetId;
-      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
+      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
       build();
       document.getElementById('agrBody').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim,#aaa)">جاري التحميل...</div>';
       try { history.pushState({ agr: 1 }, ''); } catch (e) {}
