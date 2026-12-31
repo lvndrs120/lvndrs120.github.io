@@ -2694,8 +2694,11 @@ function renderPreSubscribedScreen(status) {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:16px;">
       طلبك محفوظ. الخطوة التالية: أكمل الإجراءات معنا عبر واتساب — الرسالة جاهزة وتتضمن العضوية التي اخترتها.
     </div>
-    ${gateFormsBox(status.tier)}
-    <button onclick="prepayNowClient('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:10px;">💳 ادفع الآن (دفع مسبق)</button>
+    <div style="margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:12px;background:rgba(255,255,255,0.04);text-align:right;">
+      <b style="color:var(--gold);display:block;margin-bottom:7px;">📑 الاتفاقية الموقّعة مطلوبة قبل الدفع</b>
+      <div style="font-size:12px;line-height:1.8;color:var(--text-dim);margin-bottom:10px;">أكمل اتفاقية باقتك ووقّعها وأرسلها للإدارة. بمجرد نجاح الإرسال ستفتح لك خطوة الدفع مباشرة، دون انتظار مراجعة الإدارة.</div>
+      <button onclick="openSubscriptionAgreement('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:14px;cursor:pointer;">✍️ إكمال الاتفاقية وإرسالها ثم متابعة الدفع</button>
+    </div>
     <div id="prepayMsg" style="font-size:12px;color:var(--red);margin-bottom:8px;"></div>
     <a href="${url}" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">متابعة عبر واتساب</a>
     <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;margin-bottom:10px;">
