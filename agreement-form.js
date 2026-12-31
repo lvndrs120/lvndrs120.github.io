@@ -122,7 +122,7 @@
   function curDoc() { return S.kind === 'funding' ? fundDoc(S.tier) : DOC; }
   function docTitle() { return S.kind === 'funding' ? (S.tier === 'franchise' ? 'اتفاقية امتياز لاڤندرز — ' : 'صفحة اعتماد التمويل — ') + (S.name || '') : 'لاڤندرز لإدارة البزنسات — ' + (S.name || ''); }
 
-  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null };
+  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null, onSubmitted: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m) { try { if (typeof showToast === 'function') { showToast(m); return; } } catch (e) {} alert(m); }
@@ -257,12 +257,20 @@
 
   function submit() {
     flush().then(function () {
-      if (!confirm('إرسال النموذج للإدارة؟ سيُراجعها الأدمن، ولن تستطيع التعديل أثناء المراجعة.')) return;
+      if (Object.keys(S.pending).length) { toast('لم يكتمل حفظ آخر التعديلات — أعد المحاولة بعد ظهور تم الحفظ'); return; }
+      if (!confirm('إرسال الاتفاقية المعبأة والموقّعة للإدارة؟ بعد الإرسال سيفتح لك إجراء الدفع مباشرة، وستراجع الإدارة الاتفاقية بالتوازي.')) return;
+      var b = document.getElementById('agrSubmit'); if (b) b.disabled = true;
       api('POST', { action: 'submit_agreement_form', sheetId: S.sheetId }).then(function (d) {
-        if (d.error) { toast(d.error); return; }
-        S.status = 'submitted'; paint(); toast('تم الإرسال — بانتظار مراجعة الإدارة');
+        if (d.error) {
+          if (b) b.disabled = false;
+          toast(d.error === 'AGREEMENT_INCOMPLETE' ? 'الاتفاقية غير مكتملة. الخانات المطلوبة: ' + (d.missing || []).join('، ') : d.error);
+          return;
+        }
+        S.status = 'submitted'; paint(); toast('تم إرسال الاتفاقية الموقّعة للإدارة — يمكنك الآن متابعة الدفع');
         try { if (typeof loadPortal === 'function') loadPortal(); } catch (e) {}
-      });
+        var cb = S.onSubmitted; S.onSubmitted = null;
+        if (typeof cb === 'function') { close(); try { cb(d); } catch (e) { toast('تم إرسال الاتفاقية؛ افتح خطوة الدفع من جديد.'); } }
+      }).catch(function () { if (b) b.disabled = false; toast('تعذّر إرسال الاتفاقية — تحقق من الاتصال'); });
     });
   }
 
@@ -339,7 +347,7 @@
       var fund = opts.kind === 'funding';
       var owner = String(opts.owner || (function () { try { return sessionStorage.getItem('lavndr_email') || ''; } catch (e) { return ''; } })()).toLowerCase();
       var sid = fund ? 'FUND:' + opts.tier + ':' + owner : opts.sheetId;
-      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null };
+      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
       build();
       document.getElementById('agrBody').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim,#aaa)">جاري التحميل...</div>';
       try { history.pushState({ agr: 1 }, ''); } catch (e) {}
