@@ -1067,7 +1067,8 @@ async function loadMovementRequests() {
       AgreementForm.open(r.formId.indexOf('FUND:') === 0 ? { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName } : { sheetId: r.formId, tier: r.tier, name: r.tierName }); });
     el.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
       const r = rows[+b.dataset.mv];
-      if (!confirm((b.dataset.d === 'approved' ? 'قبول وتفعيل ' : 'رفض ') + r.tierName + ' للمشترك ' + r.email + '؟')) return;
+      const actionLabel = b.dataset.d === 'approved' ? (r.paymentApproved ? 'إكمال التفعيل بعد اعتماد الاتفاقية' : 'اعتماد الدفع فقط — لن تُفعّل العضوية قبل اعتماد الاتفاقية') : 'رفض الاشتراك';
+      if (!confirm(actionLabel + ' لـ ' + r.tierName + ' للمشترك ' + r.email + '؟')) return;
       b.disabled = true;
       try {
         const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_decide_movement', row: r.row, decision: b.dataset.d, token: AUTH_TOKEN }) });
