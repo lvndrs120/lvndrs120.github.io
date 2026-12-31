@@ -1281,7 +1281,7 @@ async function loadFundingForms() {
   try {
     const data = await authGet('admin_funding_forms');
     const rows = data.rows || [];
-    document.getElementById('fundCount').textContent = rows.filter(r => r.status === 'submitted').length;
+    document.getElementById('fundCount').textContent = rows.filter(r => r.status === 'submitted' || r.editRequestStatus === 'pending').length;
     if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد نماذج</div>'; bulkBar('fundList'); return; }
     const PM = { direct: 'تحويل مباشر', bank_guarantee: 'ضمان بنكي', cheques: 'شيكات', guarantee_letter: 'خطاب ضمان' };
     el.innerHTML = rows.map((r, i) => {
