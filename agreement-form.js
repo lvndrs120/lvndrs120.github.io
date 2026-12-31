@@ -122,7 +122,7 @@
   function curDoc() { return S.kind === 'funding' ? fundDoc(S.tier) : DOC; }
   function docTitle() { return S.kind === 'funding' ? (S.tier === 'franchise' ? 'اتفاقية امتياز لاڤندرز — ' : 'صفحة اعتماد التمويل — ') + (S.name || '') : 'لاڤندرز لإدارة البزنسات — ' + (S.name || ''); }
 
-  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], timer: null, onSubmitted: null };
+  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], submitting: false, timer: null, onSubmitted: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m) { try { if (typeof showToast === 'function') { showToast(m); return; } } catch (e) {} alert(m); }
@@ -269,22 +269,25 @@
   function closeSheets() { ['agrEditor', 'agrPad'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
 
   function submit() {
+    if (S.submitting) return;
+    S.submitting = true;
+    var b = document.getElementById('agrSubmit'); if (b) b.disabled = true;
+    function unlock() { S.submitting = false; var btn = document.getElementById('agrSubmit'); if (btn && S.status !== 'submitted' && S.status !== 'received') btn.disabled = false; }
     Promise.all(S.pendingOps.slice()).then(function () { return flush(); }).then(function () {
-      if (Object.keys(S.pending).length || S.pendingOps.length) { toast('لم يكتمل حفظ آخر التعديلات أو التوقيع — أعد المحاولة بعد اكتمال الحفظ'); return; }
-      if (!confirm('إرسال الاتفاقية المعبأة والموقّعة للإدارة؟ بعد الإرسال سيفتح لك إجراء الدفع مباشرة، وستراجع الإدارة الاتفاقية بالتوازي.')) return;
-      var b = document.getElementById('agrSubmit'); if (b) b.disabled = true;
-      api('POST', { action: 'submit_agreement_form', sheetId: S.sheetId }).then(function (d) {
+      if (Object.keys(S.pending).length || S.pendingOps.length) { toast('لم يكتمل حفظ آخر التعديلات أو التوقيع — أعد المحاولة بعد اكتمال الحفظ'); unlock(); return; }
+      if (!confirm('إرسال الاتفاقية المعبأة والموقّعة للإدارة؟ بعد الإرسال سيفتح لك إجراء الدفع مباشرة، وستراجع الإدارة الاتفاقية بالتوازي.')) { unlock(); return; }
+      return api('POST', { action: 'submit_agreement_form', sheetId: S.sheetId }).then(function (d) {
         if (d.error) {
-          if (b) b.disabled = false;
+          unlock();
           toast(d.error === 'AGREEMENT_INCOMPLETE' ? 'الاتفاقية غير مكتملة. الخانات المطلوبة: ' + (d.missing || []).join('، ') : d.error);
           return;
         }
-        S.status = 'submitted'; paint(); toast('تم إرسال الاتفاقية الموقّعة للإدارة — يمكنك الآن متابعة الدفع');
+        S.status = 'submitted'; S.submitting = false; paint(); toast('تم إرسال الاتفاقية الموقّعة للإدارة — يمكنك الآن متابعة الدفع');
         try { if (typeof loadPortal === 'function') loadPortal(); } catch (e) {}
         var cb = S.onSubmitted; S.onSubmitted = null;
         if (typeof cb === 'function') { close(); try { cb(d); } catch (e) { toast('تم إرسال الاتفاقية؛ افتح خطوة الدفع من جديد.'); } }
-      }).catch(function () { if (b) b.disabled = false; toast('تعذّر إرسال الاتفاقية — تحقق من الاتصال'); });
-    }).catch(function () { toast('تعذّر حفظ التوقيع — أعد حفظه قبل إرسال الاتفاقية'); });
+      }).catch(function () { unlock(); toast('تعذّر إرسال الاتفاقية — تحقق من الاتصال'); });
+    }).catch(function () { unlock(); toast('تعذّر حفظ التوقيع — أعد حفظه قبل إرسال الاتفاقية'); });
   }
 
   var CSS = '.toast{z-index:10001!important;pointer-events:none!important}#agrOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg,#04040A);color:var(--text,#EDEBE4);display:flex;flex-direction:column;direction:rtl;font-family:inherit}' +
