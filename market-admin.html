@@ -1259,13 +1259,560 @@ async function loadFundingForms() {
     el.innerHTML = rows.map((r, i) => {
       const act = r.status === 'submitted' ? `<button class="approve" data-fd="${i}" data-d="received">✓ اعتماد</button><button class="reject" data-fd="${i}" data-d="rejected">رفض</button>` : '';
       const del = `<button class="cancel" data-fdel="${i}">حذف النموذج</button>`;
-      const det = r.kind === 'oms' ? '' : `${esc(PM[r.payMethod] || '—')} · ${esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—')} · `;
-      return `<div class="row"><input type="checkbox" class="sel" value="${esc(r.sheetId)}"><div class="info"><div class="email">${esc(r.tierName)} — ${esc(r.name || '—')} <span style="opacity:.6">(${esc(r.email)})</span></div>
-        <div class="meta">${det}${esc(r.status)} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">${act}${del}</div></div>`;
+      const det = r.kind === 'business' || r.kind === 'oms' ? '' : `${esc(PM[r.payMethod] || '—')} · ${esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—')} · `;
+      const pay = r.paymentStatus && r.paymentStatus !== 'not_started' ? `الدفع: ${esc(r.paymentStatus)}${r.paymentAmount !== '' ? ' · 
     }).join('');
     bulkBar('fundList', 'حذف المحدد', deleteFundingForms);
     el.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => deleteFundingForms([rows[+b.dataset.fdel].sheetId]));
-    el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open(r.kind === 'oms' ? { sheetId: r.sheetId, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
+    el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open((r.kind === 'business' || r.kind === 'oms') ? { sheetId: r.sheetId, tier: r.tier, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
+    el.querySelectorAll('[data-fd]').forEach(b => b.onclick = async () => {
+      if (!confirm('تأكيد القرار؟')) return;
+      try {
+        const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'decide_funding_form', sheetId: rows[+b.dataset.fd].sheetId, decision: b.dataset.d, token: AUTH_TOKEN }) });
+        const d = await res.json();
+        if (d.error) { showToast('خطأ: ' + d.error); return; }
+        const ac = d.activated;
+        showToast(ac && ac.activated ? '✓ تم — وفُعّلت العضوية' : (ac && ac.error ? '✓ قُبل النموذج، لكن: ' + ac.error : '✓ تم'));
+        loadFundingForms(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
+      } catch (e) { showToast('فشل الاتصال'); }
+    });
+  } catch (e) { }
+}
+async function decideBusinessRequest(r, decision) {
+  let amount = '';
+  if (decision === 'approved') {
+    amount = prompt('قيمة الشهادة الذهبية المعتمدة (USD) — المقترح $' + r.suggested + ':', r.suggested);
+    if (amount === null) return;
+  } else if (!confirm('تأكيد القرار؟')) return;
+  try {
+    const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'decide_business_request', row: r.row, decision, amount, token: AUTH_TOKEN }) });
+    const d = await res.json();
+    if (d.error) { showToast('خطأ: ' + d.error); return; }
+    showToast('✓ تم'); loadBusinessRequests();
+  } catch (e) { showToast('فشل الاتصال'); }
+}
+
+async function runPushTest() {
+  const b = document.getElementById('pushTestBtn'), o = document.getElementById('pushTestOut');
+  b.disabled = true; o.textContent = 'جاري الإرسال...';
+  try {
+    const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_push_test', token: AUTH_TOKEN }) });
+    const d = await res.json();
+    o.textContent = d.error ? ('خطأ: ' + d.error) : JSON.stringify(d, null, 2);
+    // داخل تطبيق الأندرويد: نضيف حالة الإشعارات على الجهاز نفسه
+    try {
+      if (window.LavndrApp && window.LavndrApp.pushStatus) {
+        try { window.LavndrApp.pushRetry && window.LavndrApp.pushRetry(); } catch (e) {}
+        await new Promise(r => setTimeout(r, 2500));
+        o.textContent += '\n\n── حالة التطبيق على هذا الجهاز ──\n' + JSON.stringify(JSON.parse(window.LavndrApp.pushStatus()), null, 2);
+      } else { o.textContent += '\n\n(هذه الصفحة مفتوحة في المتصفح لا في التطبيق — افتحها من التطبيق لرؤية حالة الجهاز)'; }
+    } catch (e) { o.textContent += '\nتعذّرت قراءة حالة التطبيق: ' + e; }
+  } catch (e) { o.textContent = 'تعذّر الاتصال'; }
+  b.disabled = false;
+}
+async function loadFranchises() {
+  const el = document.getElementById('franchiseList');
+  try {
+    const data = await authGet('admin_franchises');
+    const rows = data.rows || [];
+    document.getElementById('franchiseCount').textContent = rows.length + ' / ' + (data.maxFranchise || 19);
+    if (!rows.length) { el.innerHTML = '<div class="empty">لا يوجد فرانشايز مفعّل بعد</div>'; return; }
+    el.innerHTML = rows.map(r => `
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span class="email">${esc(r.email)}</span>
+          <span class="meta">${r.status === 'completed' ? 'مكتمل ✓' : 'قيد الدفع'}</span>
+        </div>
+        <div class="meta">مدفوع $${esc(r.paidUsd)} · متبقي $${esc(r.remainingUsd)} من $${esc(r.totalUsd)} · مقاعد مدفوعة ${esc(r.seatsPaid)} / 120</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="meta">بزنسات مضافة:</span>
+          <input type="number" min="0" max="120" value="${Number(r.businessesAdded) || 0}" data-email="${esc(r.email)}" style="width:70px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:inherit;">
+          <button class="approve" data-save-email="${esc(r.email)}">حفظ</button>
+          <button class="cancel" data-del-fr="${esc(r.email)}" style="margin-inline-start:auto;">🗑️ حذف الاشتراك</button>
+        </div>
+      </div>`).join('');
+    el.querySelectorAll('button[data-save-email]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-save-email');
+        const input = Array.from(el.querySelectorAll('input[data-email]')).find(i => i.getAttribute('data-email') === email);
+        btn.disabled = true;
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'admin_set_franchise_businesses', targetEmail: email, count: input.value, token: AUTH_TOKEN })
+          });
+          const d = await res.json();
+          if (d.code === 401 || d.code === 403) { clearSessionAndReset(d.error); return; }
+          showToast(d.error ? ('خطأ: ' + d.error) : 'تم الحفظ ✅');
+        } catch (e) { showToast('تعذّر الحفظ'); }
+        btn.disabled = false;
+      });
+    });
+    el.querySelectorAll('button[data-del-fr]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-del-fr');
+        const typed = prompt('⚠️ حذف اشتراك الفرانشايز للمشترك:\n' + email + '\n\nيُغلق اشتراكه ويُحذف سجل دفعاته.\nاكتب كلمة «حذف» للتأكيد:', '');
+        if (typed === null) return;
+        if (typed.trim() !== 'حذف') { showToast('لم يتم الحذف — لم تُكتب كلمة «حذف»'); return; }
+        btn.disabled = true;
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'admin_delete_franchise', targetEmail: email, token: AUTH_TOKEN })
+          });
+          const d = await res.json();
+          if (d.code === 401 || d.code === 403) { clearSessionAndReset(d.error); return; }
+          if (d.error) { showToast('خطأ: ' + d.error); btn.disabled = false; return; }
+          showToast('✓ حُذف اشتراك الفرانشايز' + (d.warnings && d.warnings.length ? ' — ' + d.warnings.join(' | ') : ''));
+          loadFranchises(); try { loadActiveSubs(); loadCapacity(); } catch (e) {}
+        } catch (e) { showToast('تعذّر الحذف — تحقق من الاتصال'); btn.disabled = false; }
+      });
+    });
+  } catch(e) { /* clearSessionAndReset already handled it */ }
+}
+
+// ✅ جديد: تقدّم بناء السوق (الأنشطة الجاهزة من أصل 120) + قائمة انتظار
+// المشتركين. التحويل لمرحلة الدفع تلقائي بالكامل (processSubscriptionWaitlistIfMarketReady
+// في الباك اند) — القسم ده للمتابعة والشفافية بس، مفيش زرار "اعتماد" هنا.
+async function loadWaitlist() {
+  const el = document.getElementById('waitlistList');
+  try {
+    const data = await authGet('admin_waitlist');
+    const rows = data.rows || [];
+    const ready = data.readyCount || 0;
+    const target = data.targetCount || 120;
+    const pct = target > 0 ? Math.min(100, Math.round((ready / target) * 100)) : 0;
+    document.getElementById('marketProgressText').textContent = ready + ' / ' + target;
+    document.getElementById('marketProgressFill').style.width = pct + '%';
+    document.getElementById('waitlistCount').textContent = rows.length;
+    if (!rows.length) {
+      bulkBar('waitlistList');
+      el.innerHTML = target - ready > 0
+        ? '<div class="empty">مفيش حد في قائمة الانتظار حاليًا</div>'
+        : '<div class="empty">السوق مكتمل ✓ — أي اشتراك جديد بيكمل عادي من غير انتظار</div>';
+      return;
+    }
+    el.innerHTML = rows.map(r => `
+      <div class="row">
+        <input type="checkbox" class="sel" value="${r.row}">
+        <div class="info">
+          <div class="email">${esc(r.email)}</div>
+          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)}${r.category === 'movement' ? ' · مسار البناء والحركة الاقتصادية' : ' · مسار الانضمام إلى لاڤندرز'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''} · طلب بتاريخ ${esc(fmtDate(r.requestedAt))}</div>
+        </div>
+        <div class="btns"><button class="cancel" data-cancel-row="${r.row}" data-cancel-label="${esc(TIER_LABELS_AR[r.tier] || r.tier)} — ${esc(r.email)}">إلغاء الطلب</button></div>
+      </div>
+    `).join('');
+    bulkBar('waitlistList', 'إلغاء المحدد', bulkCancelRequests);
+  } catch(e) { /* clearSessionAndReset already handled it */ }
+}
+
+
+// قبل ما يتحط في innerHTML، حتى لو فاليديشن الباك اند اتخطّى بأي طريقة أو حقل جديد
+// اتضاف بعدين بدون نفس الفحص. الأمان هنا ما يعتمدش على طبقة واحدة بس.
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+async function authGet(action) {
+  const res = await fetch(WORKER_URL + '?action=' + action + '&token=' + encodeURIComponent(AUTH_TOKEN));
+  const txt = await res.text();
+  let data; try { data = JSON.parse(txt); } catch (e) { data = null; }
+  if (!data) { showToast('خطأ في ' + action + ' (HTTP ' + res.status + ')'); throw new Error('bad response'); }
+  if (data.code === 403) { redirectToDashboard('هذه اللوحة للأدمن فقط'); throw new Error('denied'); }
+  if (data.code === 401) { clearSessionAndReset(data.error); throw new Error('denied'); }
+  if (data.error) { showToast(action + ': ' + data.error); }
+  try { window.__adm = window.__adm || {}; if (!data.error) { window.__adm[action] = data; updateBell(); } } catch (e) {}
+  return data;
+}
+
+async function loadSubscriptions() {
+  try {
+    const data = await authGet('admin_pending_subscriptions');
+    const rows = data.rows || [];
+    document.getElementById('subsCount').textContent = rows.filter(r => r.state === 'review').length;
+    const el = document.getElementById('subsList');
+    if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه اشتراكات بانتظار المراجعة</div>'; bulkBar('subsList'); return; }
+    el.innerHTML = rows.map(r => {
+      const review = r.state === 'review';
+      return `
+      <div class="row">
+        ${review ? '' : `<input type="checkbox" class="sel" value="${r.row}">`}
+        <div class="info">
+          <div class="email">${esc(r.email)}</div>
+          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · $${esc(r.amount)} · ${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
+        </div>
+        <div class="btns">
+          ${review ? `<button class="approve" onclick="decideSub(${r.row}, 'approved', this)">اعتماد</button>
+          <button class="reject" onclick="decideSub(${r.row}, 'rejected', this)">رفض</button>` : `<button class="cancel" data-cancel-row="${r.row}" data-cancel-label="${esc(TIER_LABELS_AR[r.tier] || r.tier)} — ${esc(r.email)}">إلغاء الطلب</button>`}
+        </div>
+      </div>`;
+    }).join('');
+    bulkBar('subsList', 'إلغاء المحدد', bulkCancelRequests);
+  } catch(e) { /* تعاملت معها authGet */ }
+}
+
+async function decideSub(row, decision, btn) {
+  // ✅ جديد: نفس مبدأ decide — تأكيد قبل التنفيذ الفوري
+  const label = decision === 'approved' ? 'اعتماد' : 'رفض';
+  if (!confirm('متأكد إنك عايز ' + label + ' طلب الاشتراك ده؟')) return;
+  btn.closest('.row').querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'admin_decide_subscription', row, decision, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.closest('.row').querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    showToast(decision === 'approved' ? 'تم الاعتماد ✅' : 'تم الرفض');
+    loadSubscriptions();
+  } catch(e) {
+    showToast('فشل الاتصال');
+    btn.closest('.row').querySelectorAll('button').forEach(b => b.disabled = false);
+  }
+}
+
+async function loadParticipants() {
+  try {
+    const data = await authGet('admin_participants');
+    const rows = data.rows || [];
+    document.getElementById('participantsCount').textContent = rows.length;
+    const el = document.getElementById('participantsList');
+    if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه مشاركين بعد</div>'; return; }
+    el.innerHTML = rows.map(r => `
+      <div class="row">
+        <div class="info">
+          <div class="email">${esc(r.email)}</div>
+          <div class="meta">${esc(r.status)} · NAV دخول: $${r.entryNAV} · القيمة الحالية: $${r.currentValue}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { /* clearSessionAndReset already handled it */ }
+}
+
+// ✅ جديد: عرض سجل التدقيق — تهريب XSS كامل لأن التفاصيل ممكن تحتوي نصوص من مصادر
+// متعددة (إيميلات مستخدمين، تفاصيل JSON)
+async function loadAuditLog() {
+  try {
+    const data = await authGet('admin_audit_log');
+    const rows = data.rows || [];
+    const el = document.getElementById('auditLogList');
+    if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه عمليات مسجّلة بعد</div>'; return; }
+    el.innerHTML = rows.map(r => `
+      <div class="row">
+        <div class="info">
+          <div class="email">${esc(r.action)}</div>
+          <div class="meta">${esc(r.actor)} · ${esc(r.timestamp)}</div>
+          <div class="meta" style="font-size:10px;opacity:0.7;">${esc(r.details)}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { /* clearSessionAndReset already handled it */ }
+}
+
+// ✅ جديد: استحقاقات البزنسات — النظام يحسب الاستحقاق رقمياً فور الشراء، لكن التحويل
+// الفعلي يدوي بره النظام وله 3 مراحل: متاح → البزنس قابل (وعليه شيك ضمان 36% من
+// قيمة طلباته) → الأدمن أكّد استلام الضمان فعلياً (هنا بس التحويل الفعلي يُسمح بيه)
+// ✅ جديد: إدارة ربط البزنسات (SheetID) بإيميلات أصحابها — الأدمن يضيفها يدوياً
+// لما بزنس يسجّل دخول لأول مرة
+async function loadBusinessList() {
+  const el = document.getElementById('businessListEl');
+  if (!el) return;
+  el.innerHTML = '<div class="empty">جاري تحميل الأنشطة…</div>';
+  try {
+    const data = await authGet('admin_business_list');
+    if (data && data.error) {
+      const detail = String(data.message || data.error);
+      el.innerHTML = '<div class="empty" style="white-space:normal;color:#F43F5E;">تعذر تحميل قائمة الأنشطة: ' + esc(detail) +
+        '<div style="margin-top:10px"><button class="approve" onclick="loadBusinessList()">إعادة المحاولة</button></div></div>';
+      return;
+    }
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه بزنسات مسجّلة بعد</div>'; return; }
+    el.innerHTML = rows.map(r => `
+      <div class="row" style="flex-direction:column;align-items:stretch;${r.closed ? 'opacity:0.55;' : ''}">
+        <div class="info" style="word-break:break-all;">
+          <div class="email">${esc(r.name) || '(بدون اسم)'} ${r.closed ? '<span style="color:#F43F5E;font-size:11px;">(مقفول)</span>' : ''}</div>
+          <div class="meta">SheetID: ${esc(r.sheetId)} · طلبات: ${r.orders || 0}</div>
+          <div class="meta" style="${r.email ? '' : 'color:#F43F5E;'}">${r.email ? esc(r.email) : '⚠️ مش مربوط بإيميل'}</div>
+          <div class="meta" style="${r.category || r.externalLink ? 'color:var(--gold);' : 'color:var(--text-dim);'}">
+            🌋 الفئة: ${r.category ? esc(r.category) : 'غير محددة'} · الرابط: ${r.externalLink ? '<a href="'+esc(r.externalLink)+'" target="_blank" rel="noopener noreferrer">فتح الرابط</a>' : 'غير مضاف'}
+          </div>
+          <div class="meta">${r.location ? '📍 الموقع: '+esc(r.location) : '📍 الموقع: غير مسجل'} · ${r.verified ? '✓ موثّق' : 'غير موثّق'}</div>
+          <div class="meta" style="${r.sourceStatus === 'readable' ? '' : 'color:#F43F5E;'}">${r.sourceStatus === 'readable' ? 'مصدر الطلبات متاح' : 'تنبيه مصدر الطلبات: '+esc(r.sourceStatus||'غير معروف')}</div>
+          <div class="meta" style="${r.metadataComplete ? 'color:var(--gold);' : 'color:#F43F5E;'}">${r.metadataComplete ? 'بيانات الدليل الأساسية مكتملة' : 'بيانات الدليل ناقصة — يلزم استكمال الفئة والرابط'}</div>
+        </div>
+        <div class="btns" style="flex-wrap:wrap;margin-top:8px;">
+          ${r.email ? `<button class="${r.autoAccept ? 'approve' : 'reject'}" onclick="toggleAutoAccept('${esc(r.sheetId)}', ${!r.autoAccept}, this)">
+            ${r.autoAccept ? '✓ تلقائي' : 'يدوي'}
+          </button>` : ''}
+          <button class="approve" onclick="editBusinessCategoryLink('${esc(r.sheetId)}', '${esc(r.category||'').replace(/'/g,"&#39;")}', '${esc(r.externalLink||'').replace(/'/g,"&#39;")}')">🌋 فئة/رابط</button>
+          <button class="${r.closed ? 'approve' : 'reject'}" onclick="${r.closed ? 'reopenBusiness' : 'closeBusiness'}('${esc(r.sheetId)}', this)">
+            ${r.closed ? 'إعادة فتح' : 'إغلاق البزنس'}
+          </button>
+          <button class="reject" style="opacity:.85" onclick="deleteBusiness('${esc(r.sheetId)}', '${esc(r.name||'').replace(/'/g,"&#39;")}', this)">🗑️ حذف نهائي</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    if (!el.querySelector('button')) {
+      el.innerHTML = '<div class="empty" style="white-space:normal;color:#F43F5E;">تعذر تحميل قائمة الأنشطة: ' + esc(e && e.message || 'فشل الاتصال') +
+        '<div style="margin-top:10px"><button class="approve" onclick="loadBusinessList()">إعادة المحاولة</button></div></div>';
+    }
+  }
+}
+
+// ✅ جديد: تعديل سريع لفئة البزنس ورابطه الخارجي — أساس دليل الـ120 نشاط لمشترك
+// ماقما. بدون رابط، البزنس ما يظهرش أصلاً في الدليل (مفيش فايدة من كارت بدون وجهة).
+async function editBusinessCategoryLink(sheetId, currentCategory, currentLink) {
+  const category = prompt('فئة/تصنيف البزنس (يظهر في دليل ماقما، مثلاً: مطعم، بقالة، صيدلية):', currentCategory || '');
+  if (category === null) return; // ألغى
+  const link = prompt('الرابط الخارجي للبزنس (لازم يبدأ بـ http:// أو https://):', currentLink || '');
+  if (link === null) return; // ألغى
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'set_business_category_link', sheetId, category, link, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); return; }
+    showToast('تم التحديث ✓');
+    loadBusinessList();
+  } catch(e) { showToast('فشل الاتصال'); }
+}
+
+// ✅ جديد: إغلاق بزنس منطقيًا (بزنس حقيقي قفل) — بيختفي فورًا من كل حساب وزن/NAV
+async function closeBusiness(sheetId, btn) {
+  if (!confirm('متأكد إن هذا البزنس قفل فعليًا؟ هيختفي من حساب الوزن/NAV فورًا (استحقاقاته القديمة تفضل قابلة للتسوية عادي).')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'close_business', sheetId, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; }
+    else { showToast('اتقفل البزنس ✓'); loadBusinessList(); }
+  } catch(e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+// حذف بزنس نهائياً من السوق (لا يمسّ عضوية صاحبه). يتطلب كتابة اسم البزنس للتأكيد.
+async function deleteBusiness(sheetId, name, btn) {
+  const typed = prompt('حذف «' + (name || sheetId) + '» نهائياً من السوق؟\nلا يلغي عضوية صاحبه ولا يحذف شيته من Google.\nاكتب اسم البزنس للتأكيد:');
+  if (typed === null) return;
+  if (name && typed.trim() !== name.trim()) { showToast('الاسم غير مطابق — لم يُحذف'); return; }
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'delete_business', sheetId, token: AUTH_TOKEN }) });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; return; }
+    showToast('حُذف البزنس ✓ — سيُعاد عدّ الطلبات تلقائياً (أو اضغط «إعادة العدّ الآن»)'); loadBusinessList();
+  } catch (e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+// ✅ جديد: التراجع عن الإغلاق
+async function reopenBusiness(sheetId, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'reopen_business', sheetId, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; }
+    else { showToast('اترفتح البزنس ✓'); loadBusinessList(); }
+  } catch(e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+// ✅ جديد: تبديل إعداد القبول التلقائي/اليدوي — متاح في أي وقت
+async function toggleAutoAccept(sheetId, enabled, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'set_auto_accept', sheetId, enabled, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; return; }
+    showToast(enabled ? 'بقى تلقائي ✓' : 'بقى يدوي');
+    loadBusinessList();
+  } catch(e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+async function linkBusiness() {
+  const sheetId = document.getElementById('linkSheetId').value.trim();
+  const businessName = document.getElementById('linkBusinessName').value.trim();
+  const email = document.getElementById('linkEmail').value.trim();
+  if (!sheetId || !email) { showToast('SheetID والإيميل مطلوبين على الأقل'); return; }
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'link_business', sheetId, targetEmail: email, businessName, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); return; }
+    showToast('تم الربط ✓');
+    document.getElementById('linkSheetId').value = '';
+    document.getElementById('linkBusinessName').value = '';
+    document.getElementById('linkEmail').value = '';
+    loadBusinessList();
+  } catch(e) { showToast('فشل الاتصال'); }
+}
+
+async function loadEntitlements() {
+  try {
+    const data = await authGet('admin_entitlements');
+    const rows = data.rows || [];
+    document.getElementById('entitlementsCount').textContent = rows.filter(r => r.status !== 'completed').length;
+    const el = document.getElementById('entitlementsList');
+    if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه استحقاقات مسجّلة بعد</div>'; return; }
+    el.innerHTML = rows.map(r => {
+      let actionHtml = '';
+      if (r.status === 'available') {
+        actionHtml = `<button class="approve" onclick="acceptEntitlement(${r.row}, this)">تسجيل قبول البزنس</button>`;
+      } else if (r.status === 'accepted_awaiting_guarantee') {
+        actionHtml = `<div style="color:var(--gold);font-size:11px;margin-bottom:6px;">⏳ بانتظار استلام شيك ضمان بقيمة $${r.guaranteeAmount}</div>
+          <button class="approve" onclick="confirmGuarantee(${r.row}, this)">تأكيد استلام الضمان</button>`;
+      } else {
+        actionHtml = `<div style="color:var(--text-dim);font-size:11px;">✓ مكتمل</div>`;
+      }
+      return `
+        <div class="row">
+          <div class="info">
+            <div class="email">${esc(r.name)}</div>
+            <div class="meta">استحقاق: $${r.entitlement} · وزن: ${r.weight}% · طلبات: ${r.orders}</div>
+            <div class="meta" style="font-size:10px;opacity:0.7;">شيك مطالبة: $${r.guaranteeAmount} (36% × ${r.orders} طلب × $4.275)</div>
+          </div>
+          <div class="btns" style="flex-direction:column;align-items:flex-end;">${actionHtml}</div>
+        </div>
+      `;
+    }).join('');
+  } catch(e) { /* clearSessionAndReset already handled it */ }
+}
+
+async function acceptEntitlement(row, btn) {
+  if (!confirm('متأكد إنك تواصلت مع البزنس فعلياً ووافق على استلام الاستحقاق؟ هيتطلب منه شيك ضمان بعد كده.')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'accept_entitlement', row, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; return; }
+    showToast('تم — مطلوب شيك ضمان بقيمة $' + data.guaranteeAmount);
+    loadEntitlements();
+  } catch(e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+async function confirmGuarantee(row, btn) {
+  // ✅ تأكيد مضاعف — العملية دي بتفتح الباب للتحويل الفعلي للفلوس بره النظام
+  if (!confirm('متأكد إنك استلمت شيك الضمان فعلياً بيدك من البزنس ده؟ هذا التأكيد لا يمكن التراجع عنه.')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'confirm_guarantee', row, token: AUTH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
+    if (data.error) { showToast('خطأ: ' + data.error); btn.disabled = false; return; }
+    showToast('تم التأكيد ✅ — تقدر تحوّل الفلوس فعلياً دلوقتي');
+    loadEntitlements();
+  } catch(e) { showToast('فشل الاتصال'); btn.disabled = false; }
+}
+
+window.addEventListener('load', async function() { try { await window.MKT_CFG; } catch (e) {}
+  if (typeof google !== 'undefined' && google.accounts) {
+    google.accounts.id.initialize(MKT_wrapGSI({ client_id: GSI_CLIENT_ID, callback: handleCredentialResponse }));
+    google.accounts.id.renderButton(
+      document.getElementById('gsiButtonWrap'),
+      { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ar' }
+    );
+  }
+  if (AUTH_TOKEN && USER_EMAIL) { boot(); } else { showLoginUI(); }
+});
+</script>
+<script>
+/* تطبيق الأندرويد: Google تمنع تسجيل الدخول داخل WebView، فيُستبدل زر Google بزر يستدعي الدخول الأصلي ثم يمرّر النتيجة إلى handleCredentialResponse */
+(function(){
+  if (!window.LavndrApp) return;
+  var w = document.getElementById('gsiButtonWrap'); if (!w) return;
+  function mk(){
+    if (w.querySelector('#lavndrNativeBtn')) return;
+    w.innerHTML = '<button id="lavndrNativeBtn" type="button" style="width:100%;max-width:320px;padding:13px 18px;border-radius:100px;border:1px solid #C9A84C;background:#C9A84C;color:#1a1230;font-size:15px;font-weight:800;cursor:pointer">تسجيل الدخول بحساب Google</button>';
+    w.querySelector('#lavndrNativeBtn').onclick = function(){ window.LavndrApp.signIn(); };
+  }
+  mk();
+  new MutationObserver(mk).observe(w, { childList: true });
+})();
+</script>
+
+
+<script>
+/* ✨ تفاعل الأزرار: ضغط مرئي فوري + حالة «جارٍ التنفيذ» حتى ينتهي الطلب المرتبط بالزر */
+(function () {
+  if (window.__lvnPress) return; window.__lvnPress = 1;
+  var st = document.createElement('style');
+  st.textContent = 'button,.btn,[role=button]{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .2s ease,opacity .2s ease}' +
+    'button:active:not(:disabled),.btn:active,[role=button]:active{transform:scale(.95)}' +
+    '.lvn-press{box-shadow:0 0 0 3px rgba(201,168,76,.45)!important}' +
+    '.lvn-busy{opacity:.65!important;pointer-events:none!important;position:relative}' +
+    '.lvn-busy::after{content:"";display:inline-block;width:13px;height:13px;margin-inline-start:8px;vertical-align:-2px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:lvnSpin .7s linear infinite}' +
+    '@keyframes lvnSpin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+  var last = null, lastAt = 0;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button,.btn,[role=button]');
+    if (!b || b.disabled || b.id === 'lvnBell') return;
+    b.classList.add('lvn-press'); setTimeout(function () { b.classList.remove('lvn-press'); }, 260);
+    last = b; lastAt = Date.now();
+  }, true);
+  var of = window.fetch;
+  if (typeof of !== 'function') return;
+  window.fetch = function () {
+    var btn = last && Date.now() - lastAt < 1500 && document.body.contains(last) ? last : null, p = of.apply(this, arguments);
+    if (btn) {
+      btn.__lvnN = (btn.__lvnN || 0) + 1; btn.classList.add('lvn-busy');
+      var done = function () { setTimeout(function () { if (--btn.__lvnN <= 0) btn.classList.remove('lvn-busy'); }, 250); };
+      p.then(done, done);
+    }
+    return p;
+  };
+})();
+
+</script>
+<script>
+(function(){var n=0;setInterval(function(){var w=document.getElementById('gsiButtonWrap');if(!w||!window.MKT_loginUI)return;if(!document.getElementById('mktLg'))MKT_loginUI();else if(document.getElementById('mktToCode')==null&&document.getElementById('mktE')||document.getElementById('mktK')||document.getElementById('mktG'))w.style.display='none';},500);})();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d361bba7041d4a1bbc4d5aba1003356b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+ + esc(r.paymentAmount) : ''}` : 'الدفع: لم يبدأ بعد';
+      return `<div class="row"><input type="checkbox" class="sel" value="${esc(r.sheetId)}"><div class="info"><div class="email">${esc(r.tierName)} — ${esc(r.name || '—')} <span style="opacity:.6">(${esc(r.email)})</span></div>
+        <div class="meta">${det}${esc(r.status)} · ${pay} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">${act}${del}</div></div>`;
+    }).join('');
+    bulkBar('fundList', 'حذف المحدد', deleteFundingForms);
+    el.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => deleteFundingForms([rows[+b.dataset.fdel].sheetId]));
+    el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open((r.kind === 'business' || r.kind === 'oms') ? { sheetId: r.sheetId, tier: r.tier, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
     el.querySelectorAll('[data-fd]').forEach(b => b.onclick = async () => {
       if (!confirm('تأكيد القرار؟')) return;
       try {
