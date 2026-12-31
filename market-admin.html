@@ -1045,14 +1045,20 @@ async function loadMovementRequests() {
       const pay = 'مراجعة الدفع: ' + (MV_STATUS_AR[r.status] || r.status) +
         ' · المبلغ: ' + (r.amount === '' || r.amount == null ? '—' : esc(r.amount) + ' ' + esc(r.currency || 'USD')) +
         ' · مرجع الدفع: ' + (r.txnRef ? esc(r.txnRef) : 'لم يُرسل');
-      const agreement = 'مراجعة الاتفاقية: ' + (r.formStatus ? esc(r.formStatus) : 'غير مرسلة');
+      const agreement = 'مراجعة الاتفاقية: ' + (r.formConflict ? 'تعارض — توجد سجلات اتفاقية متعددة' : (r.formStatus ? esc(r.formStatus) : 'غير مرسلة'));
+      const paymentAction = r.paymentApproved
+        ? (r.formStatus === 'received'
+          ? '<button class="approve" data-mv="' + i + '" data-d="approved">✓ إكمال التفعيل بعد اعتماد الاتفاقية</button>'
+          : '<span style="font-size:11px;color:var(--gold);">✓ الدفع معتمد — بانتظار اعتماد الاتفاقية</span>')
+        : '<button class="approve" data-mv="' + i + '" data-d="approved">✓ اعتماد الدفع</button>';
+      const rejectAction = r.paymentApproved ? '' : '<button class="reject" data-mv="' + i + '" data-d="rejected">رفض الاشتراك</button>';
       return `
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.email)}</div>
           <div class="meta">${esc(r.tierName)}${r.country ? ' · ' + esc(r.country) : ''} · ${pay} · ${agreement}${r.formId ? ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح الاتفاقية</a>' : ''}</div>
         </div>
-        <div class="btns"><button class="approve" data-mv="${i}" data-d="approved">✓ اعتماد الدفع</button><button class="reject" data-mv="${i}" data-d="rejected">رفض الاشتراك</button></div>
+        <div class="btns">${paymentAction}${rejectAction}</div>
       </div>`;
     }).join('');
     el.querySelectorAll('[data-mvf]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.mvf];
@@ -1065,7 +1071,9 @@ async function loadMovementRequests() {
         const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_decide_movement', row: r.row, decision: b.dataset.d, token: AUTH_TOKEN }) });
         const d = await res.json();
         if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
-        showToast(b.dataset.d === 'approved' ? '✓ فُعّلت العضوية' : '✓ رُفض الطلب');
+        showToast(b.dataset.d === 'approved'
+          ? (d.status === 'payment_approved_waiting_agreement' ? '✓ تم اعتماد الدفع — ينتظر اعتماد الاتفاقية' : '✓ تم اعتماد الدفع وتفعيل العضوية')
+          : '✓ رُفض الطلب');
         loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
       } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
     });
@@ -1283,7 +1291,7 @@ async function loadFundingForms() {
         if (d.error) { showToast('خطأ: ' + d.error); return; }
         const ac = d.activated;
         showToast(ac && ac.activated ? '✓ تم — وفُعّلت العضوية' : (ac && ac.error ? '✓ قُبل النموذج، لكن: ' + ac.error : '✓ تم'));
-        loadFundingForms(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
+        loadFundingForms(); loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
       } catch (e) { showToast('فشل الاتصال'); }
     });
   } catch (e) { }
