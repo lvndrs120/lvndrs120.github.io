@@ -2737,7 +2737,7 @@ function gateFormsBox(tier, noBuild) {
   return `<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;">
       <b style="color:var(--gold);">📑 اتفاقية «لاڤندرز لإدارة البزنسات»</b><br>
       <a href="agreement.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF قابلة للتعبئة</a>
-      <button onclick="openOmsAgreementForm()" style="${btn}">✍️ تعبئة وتوقيع الاتفاقية هنا</button></div>`;
+      <button onclick="openSubscriptionAgreement('${tier}')" style="${btn}">✍️ تعبئة وتوقيع الاتفاقية هنا</button></div>`;
 }
 function openOmsAgreementForm(tier, onSubmitted) {
   if (typeof AgreementForm === 'undefined') { alert('تعذّر تحميل النموذج — حدّث الصفحة'); return; }
@@ -2752,7 +2752,7 @@ function openFundingForm(tier, onSubmitted) {
 }
 function openSubscriptionAgreement(tier, country) {
   const countryEl = document.getElementById('gateCountry');
-  const selectedCountry = country || (countryEl ? countryEl.value.trim() : '');
+  const selectedCountry = country || (countryEl ? countryEl.value.trim() : '') || (currentSubCtx && currentSubCtx.country) || '';
   const resume = function () { prepayNowClient(tier, selectedCountry); };
   if (tier === 'oms_services' || tier === 'oms_products') openOmsAgreementForm(tier, resume);
   else openFundingForm(tier, resume);
@@ -3117,6 +3117,7 @@ async function prepayNow() {
     const data = await res.json();
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(currentSubCtx.tier, () => prepayNow()); return; }
+    if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') { reEnable(); openSubscriptionAgreement(currentSubCtx.tier, currentSubCtx.country); return; }
     if (data.error) { if (msgEl) msgEl.textContent = data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
