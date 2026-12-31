@@ -2649,6 +2649,7 @@ function gateHelpWhatsAppUrl(tier) {
 }
 
 function renderPreSubscribedScreen(status) {
+  currentSubCtx = { tier: status.tier, country: status.country || '' };
   const tierLabel = tierNameAr(status.tier);
   const url = buildPreSubscriptionWhatsAppUrl(status.tier, status.country || '');
   const ready = status.readyCount || 0, target = status.targetCount || 120;
