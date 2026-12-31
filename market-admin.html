@@ -1041,14 +1041,21 @@ async function loadMovementRequests() {
     const rows = data.rows || [];
     document.getElementById('mvCount').textContent = rows.length;
     if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد طلبات معلّقة للمسار الثاني</div>'; return; }
-    el.innerHTML = rows.map((r, i) => `
+    el.innerHTML = rows.map((r, i) => {
+      const paymentReady = r.status === 'review' || r.status === 'awaiting_review';
+      const paymentInfo = 'مراجعة الدفع: ' + (MV_STATUS_AR[r.status] || r.status) +
+        ' · المبلغ: ' + (r.amount === '' || r.amount == null ? '—' : esc(r.amount) + ' ' + esc(r.currency || 'USD')) +
+        ' · مرجع الدفع: ' + (r.txnRef ? esc(r.txnRef) : 'لم يُرسل');
+      const agreementInfo = 'مراجعة الاتفاقية: ' + (r.formStatus ? esc(r.formStatus) : 'غير مرسلة');
+      return `
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.email)}</div>
-          <div class="meta">${esc(r.tierName)}${r.country ? ' · ' + esc(r.country) : ''} · ${esc(MV_STATUS_AR[r.status] || r.status)}${r.formId ? ' · النموذج: ' + esc(r.formStatus || 'لم يُعبَّأ') + ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح النموذج</a>' : ''}</div>
+          <div class="meta">${esc(r.tierName)}${r.country ? ' · ' + esc(r.country) : ''} · ${paymentInfo} · ${agreementInfo}${r.formId ? ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح الاتفاقية</a>' : ''}</div>
         </div>
-        <div class="btns"><button class="approve" data-mv="${i}" data-d="approved">✓ قبول وتفعيل</button><button class="reject" data-mv="${i}" data-d="rejected">رفض</button></div>
-      </div>`).join('');
+        <div class="btns">${paymentReady ? '<button class="approve" data-mv="' + i + '" data-d="approved">✓ اعتماد الدفع والتفعيل</button><button class="reject" data-mv="' + i + '" data-d="rejected">رفض الدفع</button>' : '<span class="meta">بانتظار إرسال الدفع</span>'}</div>
+      </div>`;
+    }).join('');
     el.querySelectorAll('[data-mvf]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.mvf];
       AgreementForm.open(r.formId.indexOf('FUND:') === 0 ? { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName } : { sheetId: r.formId, name: r.tierName }); });
     el.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
