@@ -270,17 +270,6 @@
   }
   function closeSheets() { ['agrEditor', 'agrPad'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
 
-  function requestEdit() {
-    if (S.editRequestStatus === 'pending' || S.editAllowed || S.status !== 'received') return;
-    var reason = prompt('اشرح سبب حاجتك إلى تعديل الاتفاقية:');
-    if (reason === null) return;
-    api('POST', { action: 'request_agreement_edit', sheetId: S.sheetId, reason: String(reason).trim() }).then(function (d) {
-      if (d.error) { toast('تعذّر إرسال طلب التعديل: ' + d.error); return; }
-      S.editRequestStatus = d.status || 'pending'; paint();
-      toast(d.status === 'approved' ? 'وافقت الإدارة مسبقاً — يمكنك تعديل الاتفاقية الآن.' : 'تم إرسال طلب التعديل إلى الإدارة. ستبقى الاتفاقية مقفلة حتى الموافقة.');
-    }).catch(function () { toast('تعذّر إرسال طلب التعديل — تحقق من الاتصال'); });
-  }
-
   function startEdit() { if (!S.editAllowed || S.status !== 'received') return; S.editMode = true; paint(); toast('يمكنك الآن تعديل الاتفاقية. بعد الانتهاء أرسلها للإدارة للمراجعة من جديد.'); }
 
   function requestEdit() {
