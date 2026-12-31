@@ -1066,6 +1066,7 @@ async function loadMovementRequests() {
     el.querySelectorAll('[data-mvf]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.mvf];
       AgreementForm.open(r.formId.indexOf('FUND:') === 0 ? { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName } : { sheetId: r.formId, tier: r.tier, name: r.tierName }); });
     el.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
+      if (b.disabled) return;
       const r = rows[+b.dataset.mv];
       const actionLabel = b.dataset.d === 'approved' ? (r.paymentApproved ? 'إكمال التفعيل بعد اعتماد الاتفاقية' : 'اعتماد الدفع فقط — لن تُفعّل العضوية قبل اعتماد الاتفاقية') : 'رفض الاشتراك';
       if (!confirm(actionLabel + ' لـ ' + r.tierName + ' للمشترك ' + r.email + '؟')) return;
