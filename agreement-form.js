@@ -352,6 +352,7 @@
     setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {} setTimeout(function () { fr.remove(); }, 60000); }, 500);
   }
   function close() {
+    if (S.submitting) { toast('جارٍ إرسال الاتفاقية — انتظر اكتمال العملية قبل الإغلاق'); return; }
     flush();
     var o = document.getElementById('agrOverlay'); if (o) o.remove();
     S.open = false;
@@ -360,6 +361,7 @@
 
   window.AgreementForm = {
     open: function (opts) {
+      if (S.submitting) { toast('جارٍ إرسال الاتفاقية الحالية — انتظر اكتمال العملية'); return; }
       var fund = opts.kind === 'funding';
       var owner = String(opts.owner || (function () { try { return sessionStorage.getItem('lavndr_email') || ''; } catch (e) { return ''; } })()).toLowerCase();
       var sid = fund ? 'FUND:' + opts.tier + ':' + owner : opts.sheetId;
@@ -376,5 +378,9 @@
     close: close
   };
   // زر الرجوع في المتصفح/الجوال يغلق النموذج أولاً
-  window.addEventListener('popstate', function () { if (S.open && document.getElementById('agrOverlay')) { flush(); document.getElementById('agrOverlay').remove(); S.open = false; } });
+  window.addEventListener('popstate', function () {
+    if (!S.open || !document.getElementById('agrOverlay')) return;
+    if (S.submitting) { try { history.pushState({ agr: 1 }, ''); } catch (e) {} toast('جارٍ إرسال الاتفاقية — لا يمكن إغلاقها قبل اكتمال العملية'); return; }
+    flush(); document.getElementById('agrOverlay').remove(); S.open = false;
+  });
 })();
