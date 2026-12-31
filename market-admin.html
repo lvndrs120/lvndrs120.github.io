@@ -1260,7 +1260,7 @@ async function loadFundingForms() {
       const act = r.status === 'submitted' ? `<button class="approve" data-fd="${i}" data-d="received">✓ اعتماد</button><button class="reject" data-fd="${i}" data-d="rejected">رفض</button>` : '';
       const del = `<button class="cancel" data-fdel="${i}">حذف النموذج</button>`;
       const det = r.kind === 'business' || r.kind === 'oms' ? '' : (esc(PM[r.payMethod] || '—') + ' · ' + esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—') + ' · ');
-      const pay = 'الدفع: ' + (r.paymentStatus && r.paymentStatus !== 'not_started' ? esc(r.paymentStatus) : 'لم يبدأ بعد') + (r.paymentAmount !== '' ? ' · 
+      const pay = 'الدفع: ' + (r.paymentStatus && r.paymentStatus !== 'not_started' ? esc(r.paymentStatus) : 'لم يبدأ بعد') + (r.paymentAmount !== '' ? ' · المبلغ ' + esc(r.paymentAmount) : '') + (r.paymentReference ? ' · المرجع ' + esc(r.paymentReference) : '');
       return '<div class="row"><input type="checkbox" class="sel" value="' + esc(r.sheetId) + '"><div class="info"><div class="email">' + esc(r.tierName) + ' — ' + esc(r.name || '—') + ' <span style="opacity:.6">(' + esc(r.email) + ')</span></div><div class="meta">' + det + esc(r.status) + ' · ' + pay + ' · ' + esc(fmtDate(r.updatedAt)) + ' · <a href="#" data-ff="' + i + '" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">' + act + del + '</div></div>';
     }).join('');
     bulkBar('fundList', 'حذف المحدد', deleteFundingForms);
