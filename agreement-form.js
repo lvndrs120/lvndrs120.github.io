@@ -276,7 +276,10 @@
     if (S.editRequestStatus === 'pending' || S.editAllowed || S.status !== 'received') return;
     var reason = prompt('اشرح سبب حاجتك إلى تعديل الاتفاقية:');
     if (reason === null) return;
-    api('POST', { action: 'request_agreement_edit', sheetId: S.sheetId, reason: String(reason).trim() }).then(function (d) {
+    reason = String(reason).trim();
+    if (!reason) { toast('اكتب سبب طلب التعديل قبل الإرسال.'); return; }
+    if (reason.length > 1000) { toast('سبب الطلب طويل جداً — الحد الأقصى 1000 حرف.'); return; }
+    api('POST', { action: 'request_agreement_edit', sheetId: S.sheetId, reason: reason }).then(function (d) {
       if (d.error) { toast('تعذّر إرسال طلب التعديل: ' + d.error); return; }
       S.editRequestStatus = d.status || 'pending'; S.editAllowed = !!d.editAllowed; paint();
       toast(d.status === 'approved' ? 'وافقت الإدارة مسبقاً — اضغط زر تعديل الاتفاقية للبدء.' : 'تم إرسال طلب التعديل إلى الإدارة. ستبقى الاتفاقية مقفلة حتى الموافقة.');
