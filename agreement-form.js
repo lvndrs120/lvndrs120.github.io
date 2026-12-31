@@ -131,7 +131,7 @@
     var ak = f ? FUND_ADMIN_KEYS : ADMIN_KEYS, as = f ? FUND_ADMIN_SIGS : ADMIN_SIGS, bk = f ? FUND_USER_KEYS : BUSINESS_KEYS, bs = f ? FUND_USER_SIGS : BUSINESS_SIGS;
     return S.isAdmin ? ak.indexOf(k) !== -1 || as.indexOf(k) !== -1 : (bk.indexOf(k) !== -1 || bs.indexOf(k) !== -1);
   }
-  function locked() { return !S.isAdmin && S.status === 'received' && !S.editMode; }
+  function locked() { return !S.isAdmin && (S.status === 'submitted' || (S.status === 'received' && !S.editMode)); }
 
   function api(method, body, query) {
     var url = WORKER_URL + (query ? '?' + query + '&token=' + encodeURIComponent(AUTH_TOKEN) : '');
