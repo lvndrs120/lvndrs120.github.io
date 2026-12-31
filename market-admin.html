@@ -1041,16 +1041,22 @@ async function loadMovementRequests() {
     const rows = data.rows || [];
     document.getElementById('mvCount').textContent = rows.length;
     if (!rows.length) { el.innerHTML = '<div class="empty">لا توجد طلبات معلّقة للمسار الثاني</div>'; return; }
-    el.innerHTML = rows.map((r, i) => `
+    el.innerHTML = rows.map((r, i) => {
+      const pay = 'مراجعة الدفع: ' + (MV_STATUS_AR[r.status] || r.status) +
+        ' · المبلغ: ' + (r.amount === '' || r.amount == null ? '—' : esc(r.amount) + ' ' + esc(r.currency || 'USD')) +
+        ' · مرجع الدفع: ' + (r.txnRef ? esc(r.txnRef) : 'لم يُرسل');
+      const agreement = 'مراجعة الاتفاقية: ' + (r.formStatus ? esc(r.formStatus) : 'غير مرسلة');
+      return `
       <div class="row">
         <div class="info">
           <div class="email">${esc(r.email)}</div>
-          <div class="meta">${esc(r.tierName)}${r.country ? ' · ' + esc(r.country) : ''} · ${esc(MV_STATUS_AR[r.status] || r.status)}${r.formId ? ' · النموذج: ' + esc(r.formStatus || 'لم يُعبَّأ') + ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح النموذج</a>' : ''}</div>
+          <div class="meta">${esc(r.tierName)}${r.country ? ' · ' + esc(r.country) : ''} · ${pay} · ${agreement}${r.formId ? ' · <a href="#" data-mvf="' + i + '" style="color:var(--gold);">فتح الاتفاقية</a>' : ''}</div>
         </div>
-        <div class="btns"><button class="approve" data-mv="${i}" data-d="approved">✓ قبول وتفعيل</button><button class="reject" data-mv="${i}" data-d="rejected">رفض</button></div>
-      </div>`).join('');
+        <div class="btns"><button class="approve" data-mv="${i}" data-d="approved">✓ اعتماد الدفع</button><button class="reject" data-mv="${i}" data-d="rejected">رفض الاشتراك</button></div>
+      </div>`;
+    }).join('');
     el.querySelectorAll('[data-mvf]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.mvf];
-      AgreementForm.open(r.formId.indexOf('FUND:') === 0 ? { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName } : { sheetId: r.formId, name: r.tierName }); });
+      AgreementForm.open(r.formId.indexOf('FUND:') === 0 ? { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName } : { sheetId: r.formId, tier: r.tier, name: r.tierName }); });
     el.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
       const r = rows[+b.dataset.mv];
       if (!confirm((b.dataset.d === 'approved' ? 'قبول وتفعيل ' : 'رفض ') + r.tierName + ' للمشترك ' + r.email + '؟')) return;
@@ -1259,13 +1265,16 @@ async function loadFundingForms() {
     el.innerHTML = rows.map((r, i) => {
       const act = r.status === 'submitted' ? `<button class="approve" data-fd="${i}" data-d="received">✓ اعتماد</button><button class="reject" data-fd="${i}" data-d="rejected">رفض</button>` : '';
       const del = `<button class="cancel" data-fdel="${i}">حذف النموذج</button>`;
-      const det = r.kind === 'oms' ? '' : `${esc(PM[r.payMethod] || '—')} · ${esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—')} · `;
+      const det = (r.kind === 'business' || r.kind === 'oms') ? '' : (esc(PM[r.payMethod] || '—') + ' · ' + esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—') + ' · ');
+      const pay = 'الدفع: ' + (r.paymentStatus && r.paymentStatus !== 'not_started' ? esc(r.paymentStatus) : 'لم يبدأ بعد') +
+        (r.paymentAmount !== '' && r.paymentAmount != null ? ' · المبلغ ' + esc(r.paymentAmount) : '') +
+        (r.paymentReference ? ' · المرجع ' + esc(r.paymentReference) : '');
       return `<div class="row"><input type="checkbox" class="sel" value="${esc(r.sheetId)}"><div class="info"><div class="email">${esc(r.tierName)} — ${esc(r.name || '—')} <span style="opacity:.6">(${esc(r.email)})</span></div>
-        <div class="meta">${det}${esc(r.status)} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">${act}${del}</div></div>`;
+        <div class="meta">${det}${esc(r.status)} · ${pay} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">${act}${del}</div></div>`;
     }).join('');
     bulkBar('fundList', 'حذف المحدد', deleteFundingForms);
     el.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => deleteFundingForms([rows[+b.dataset.fdel].sheetId]));
-    el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open(r.kind === 'oms' ? { sheetId: r.sheetId, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
+    el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open((r.kind === 'business' || r.kind === 'oms') ? { sheetId: r.sheetId, tier: r.tier, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
     el.querySelectorAll('[data-fd]').forEach(b => b.onclick = async () => {
       if (!confirm('تأكيد القرار؟')) return;
       try {
