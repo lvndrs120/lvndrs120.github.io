@@ -2878,7 +2878,7 @@ function renderPreSubscribedScreen(status) {
   `);
 }
 
-async async function prepayNowClient(tier, country) {
+async function prepayNowClient(tier, country) {
   const m = document.getElementById('prepayMsg'); if (m) m.textContent = 'جاري التجهيز...';
   try {
     const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'prepay_now', tier: tier, country: country || '', token: AUTH_TOKEN }) });
