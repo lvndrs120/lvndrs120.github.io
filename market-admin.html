@@ -1286,15 +1286,16 @@ async function loadFundingForms() {
     el.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => deleteFundingForms([rows[+b.dataset.fdel].sheetId]));
     el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open((r.kind === 'business' || r.kind === 'oms') ? { sheetId: r.sheetId, tier: r.tier, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
     el.querySelectorAll('[data-fd]').forEach(b => b.onclick = async () => {
-      if (!confirm('تأكيد القرار؟')) return;
+      if (b.disabled || !confirm('تأكيد القرار؟')) return;
+      b.disabled = true;
       try {
         const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'decide_funding_form', sheetId: rows[+b.dataset.fd].sheetId, decision: b.dataset.d, token: AUTH_TOKEN }) });
         const d = await res.json();
-        if (d.error) { showToast('خطأ: ' + d.error); return; }
+        if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
         const ac = d.activated;
         showToast(ac && ac.activated ? '✓ تم — وفُعّلت العضوية' : (ac && ac.error ? '✓ قُبل النموذج، لكن: ' + ac.error : '✓ تم'));
         loadFundingForms(); loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
-      } catch (e) { showToast('فشل الاتصال'); }
+      } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
     });
   } catch (e) { }
 }
