@@ -131,7 +131,7 @@
     var ak = f ? FUND_ADMIN_KEYS : ADMIN_KEYS, as = f ? FUND_ADMIN_SIGS : ADMIN_SIGS, bk = f ? FUND_USER_KEYS : BUSINESS_KEYS, bs = f ? FUND_USER_SIGS : BUSINESS_SIGS;
     return S.isAdmin ? ak.indexOf(k) !== -1 || as.indexOf(k) !== -1 : (bk.indexOf(k) !== -1 || bs.indexOf(k) !== -1);
   }
-  function locked() { return !S.isAdmin && S.status === 'received' && !S.editAllowed; }
+  function locked() { return !S.isAdmin && S.status === 'received' && !S.editMode; }
 
   function api(method, body, query) {
     var url = WORKER_URL + (query ? '?' + query + '&token=' + encodeURIComponent(AUTH_TOKEN) : '');
@@ -173,8 +173,9 @@
     body.innerHTML = renderDoc();
     body.scrollTop = top;
     var st = document.getElementById('agrStatus'); if (st) st.textContent = (STATUS_AR[S.status] || S.status);
-    var sb = document.getElementById('agrSubmit'); if (sb) sb.style.display = (!S.isAdmin && S.status !== 'submitted' && (S.status !== 'received' || S.editAllowed)) ? '' : 'none';
+    var sb = document.getElementById('agrSubmit'); if (sb) sb.style.display = (!S.isAdmin && S.status !== 'submitted' && (S.status !== 'received' || S.editMode)) ? '' : 'none';
     var er = document.getElementById('agrEditRequest'); if (er) { er.style.display = (!S.isAdmin && S.status === 'received' && !S.editAllowed) ? '' : 'none'; er.disabled = S.editRequestStatus === 'pending'; er.textContent = S.editRequestStatus === 'pending' ? 'طلب التعديل قيد مراجعة الإدارة' : 'طلب تعديل الاتفاقية'; }
+    var eb = document.getElementById('agrStartEdit'); if (eb) eb.style.display = (!S.isAdmin && S.status === 'received' && S.editAllowed && !S.editMode) ? '' : 'none';
     var hint = document.getElementById('agrHint');
     if (hint) hint.textContent = locked() ? 'الاتفاقية معتمدة ومقفلة. إذا احتجت تغييرها أرسل طلب تعديل للإدارة.' : (S.editAllowed ? 'وافقت الإدارة على طلب التعديل. عدّل البيانات ثم أرسل الاتفاقية للمراجعة من جديد.' : (S.isAdmin ? (S.kind === 'funding' ? 'أنت تعبّئ خانات الإدارة فقط (الاسم والتوقيع والتاريخ).' : 'أنت تعبّئ خانات الإدارة فقط (نموذج 3 + اعتماد الإدارة).') : 'المس أي خانة لتعبئتها، والمس خانة التوقيع لترسم توقيعك.'));
   }
@@ -280,6 +281,19 @@
     }).catch(function () { toast('تعذّر إرسال طلب التعديل — تحقق من الاتصال'); });
   }
 
+  function startEdit() { if (!S.editAllowed || S.status !== 'received') return; S.editMode = true; paint(); toast('يمكنك الآن تعديل الاتفاقية. بعد الانتهاء أرسلها للإدارة للمراجعة من جديد.'); }
+
+  function requestEdit() {
+    if (S.editRequestStatus === 'pending' || S.editAllowed || S.status !== 'received') return;
+    var reason = prompt('اشرح سبب حاجتك إلى تعديل الاتفاقية:');
+    if (reason === null) return;
+    api('POST', { action: 'request_agreement_edit', sheetId: S.sheetId, reason: String(reason).trim() }).then(function (d) {
+      if (d.error) { toast('تعذّر إرسال طلب التعديل: ' + d.error); return; }
+      S.editRequestStatus = d.status || 'pending'; S.editAllowed = !!d.editAllowed; paint();
+      toast(d.status === 'approved' ? 'وافقت الإدارة مسبقاً — اضغط زر تعديل الاتفاقية للبدء.' : 'تم إرسال طلب التعديل إلى الإدارة. ستبقى الاتفاقية مقفلة حتى الموافقة.');
+    }).catch(function () { toast('تعذّر إرسال طلب التعديل — تحقق من الاتصال'); });
+  }
+
   function submit() {
     if (S.submitting) return;
     S.submitting = true;
@@ -328,13 +342,14 @@
       '<span id="agrSaved" style="font-size:11px;color:#6EE7B7"></span><button class="agr-btn" id="agrPrint">🖨 PDF</button></div>' +
       '<div style="padding:6px 14px;font-size:11.5px;color:var(--text-dim,#aaa);display:flex;gap:10px;flex-wrap:wrap"><span id="agrStatus"></span><span id="agrHint"></span></div>' +
       '<div id="agrBody"></div>' +
-      '<div style="position:fixed;bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,var(--bg,#04040A) 40%);display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="agr-btn" id="agrEditRequest" style="display:none">طلب تعديل الاتفاقية</button><button class="agr-btn gold" id="agrSubmit" style="min-width:60%">إرسال للإدارة</button></div>';
+      '<div style="position:fixed;bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,var(--bg,#04040A) 40%);display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="agr-btn" id="agrEditRequest" style="display:none">طلب تعديل الاتفاقية</button><button class="agr-btn" id="agrStartEdit" style="display:none">تعديل الاتفاقية</button><button class="agr-btn gold" id="agrSubmit" style="min-width:60%">إرسال للإدارة</button></div>';
     document.body.appendChild(o);
     document.getElementById('agrBody').addEventListener('click', onBodyClick);
     document.getElementById('agrClose').onclick = close;
     document.getElementById('agrPrint').onclick = printClean;
     document.getElementById('agrSubmit').onclick = submit;
     document.getElementById('agrEditRequest').onclick = requestEdit;
+    document.getElementById('agrStartEdit').onclick = startEdit;
   }
 
   // طباعة/حفظ PDF من نسخة نظيفة مستقلة (بدون خلفية الموقع ولا الزجاج ولا العناصر الثابتة)
