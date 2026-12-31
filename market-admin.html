@@ -1285,17 +1285,34 @@ async function loadFundingForms() {
     const PM = { direct: 'تحويل مباشر', bank_guarantee: 'ضمان بنكي', cheques: 'شيكات', guarantee_letter: 'خطاب ضمان' };
     el.innerHTML = rows.map((r, i) => {
       const act = r.status === 'submitted' ? `<button class="approve" data-fd="${i}" data-d="received">✓ اعتماد</button><button class="reject" data-fd="${i}" data-d="rejected">رفض</button>` : '';
+      const editAct = r.editRequestStatus === 'pending' ? `<button class="approve" data-aer="${i}" data-ad="approved">السماح بالتعديل</button><button class="reject" data-aer="${i}" data-ad="rejected">رفض طلب التعديل</button>` : '';
       const del = `<button class="cancel" data-fdel="${i}">حذف النموذج</button>`;
       const det = (r.kind === 'business' || r.kind === 'oms') ? '' : (esc(PM[r.payMethod] || '—') + ' · ' + esc(r.currency === 'local' ? 'عملة محلية' : r.currency === 'usd' ? 'دولار' : '—') + ' · ');
       const pay = 'الدفع: ' + (r.paymentStatus && r.paymentStatus !== 'not_started' ? esc(r.paymentStatus) : 'لم يبدأ بعد') +
         (r.paymentAmount !== '' && r.paymentAmount != null ? ' · المبلغ ' + esc(r.paymentAmount) : '') +
         (r.paymentReference ? ' · المرجع ' + esc(r.paymentReference) : '');
       return `<div class="row"><input type="checkbox" class="sel" value="${esc(r.sheetId)}"><div class="info"><div class="email">${esc(r.tierName)} — ${esc(r.name || '—')} <span style="opacity:.6">(${esc(r.email)})</span></div>
-        <div class="meta">${det}${esc(r.status)} · ${pay} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div></div><div class="btns">${act}${del}</div></div>`;
+        <div class="meta">${det}${esc(r.status)} · ${pay} · ${esc(fmtDate(r.updatedAt))} · <a href="#" data-ff="${i}" style="color:var(--gold);">فتح النموذج</a></div>${r.editRequestStatus && r.editRequestStatus !== 'none' ? `<div class="meta" style="color:var(--gold)">طلب تعديل الاتفاقية: ${esc(r.editRequestStatus)}${r.editRequestReason ? ' · السبب: ' + esc(r.editRequestReason) : ''}</div>` : ''}</div><div class="btns">${act}${editAct}${del}</div></div>`;
     }).join('');
     bulkBar('fundList', 'حذف المحدد', deleteFundingForms);
     el.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => deleteFundingForms([rows[+b.dataset.fdel].sheetId]));
     el.querySelectorAll('[data-ff]').forEach(l => l.onclick = ev => { ev.preventDefault(); const r = rows[+l.dataset.ff]; AgreementForm.open((r.kind === 'business' || r.kind === 'oms') ? { sheetId: r.sheetId, tier: r.tier, name: r.tierName } : { kind: 'funding', tier: r.tier, owner: r.email, name: r.tierName }); });
+    el.querySelectorAll('[data-aer]').forEach(b => b.onclick = async () => {
+      if (b.disabled) return;
+      const r = rows[+b.dataset.aer], decision = b.dataset.ad;
+      if (!confirm(decision === 'approved' ? 'السماح لصاحب الاتفاقية بتعديلها؟ سيظهر له زر التعديل.' : 'رفض طلب تعديل الاتفاقية؟')) return;
+      b.disabled = true;
+      try {
+        const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_decide_agreement_edit', requestTarget: r.editRequestTarget, decision, token: AUTH_TOKEN }) });
+        const d = await res.json();
+        if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
+        showToast(decision === 'approved' ? '✓ تمت الموافقة — سيظهر زر تعديل الاتفاقية للمشترك.' : 'تم رفض طلب التعديل.');
+        loadFundingForms();
+      } catch (e) {
+        showToast('انقطع الاتصال — نتحقق من نتيجة القرار قبل إعادة المحاولة');
+        b.disabled = false; loadFundingForms();
+      }
+    });
     el.querySelectorAll('[data-fd]').forEach(b => b.onclick = async () => {
       if (b.disabled || !confirm('تأكيد القرار؟')) return;
       b.disabled = true;
