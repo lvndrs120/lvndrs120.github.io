@@ -353,7 +353,23 @@
   }
   function close() {
     if (S.submitting) { toast('جارٍ إرسال الاتفاقية — انتظر اكتمال العملية قبل الإغلاق'); return; }
-    flush();
+    if (S.closing) return;
+    clearTimeout(S.timer);
+    if (Object.keys(S.pending).length || S.pendingOps.length) {
+      S.closing = true;
+      Promise.all(S.pendingOps.slice()).then(function () { return flush(); }).then(function () {
+        S.closing = false;
+        if (Object.keys(S.pending).length || S.pendingOps.length) {
+          toast('لم يكتمل حفظ بعض التعديلات — بقي النموذج مفتوحاً حتى لا تضيع البيانات');
+          return;
+        }
+        close();
+      }).catch(function () {
+        S.closing = false;
+        toast('تعذّر حفظ التعديلات — بقي النموذج مفتوحاً لحمايتها');
+      });
+      return;
+    }
     var o = document.getElementById('agrOverlay'); if (o) o.remove();
     S.open = false;
     if (history.state && history.state.agr) { try { history.back(); } catch (e) {} }
@@ -361,11 +377,11 @@
 
   window.AgreementForm = {
     open: function (opts) {
-      if (S.submitting) { toast('جارٍ إرسال الاتفاقية الحالية — انتظر اكتمال العملية'); return; }
+      if (S.submitting || S.closing) { toast('جارٍ إنهاء العملية الحالية — انتظر اكتمالها'); return; }
       var fund = opts.kind === 'funding';
       var owner = String(opts.owner || (function () { try { return sessionStorage.getItem('lavndr_email') || ''; } catch (e) { return ''; } })()).toLowerCase();
       var sid = fund ? 'FUND:' + opts.tier + ':' + owner : opts.sheetId;
-      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
+      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', pending: {}, pendingOps: [], submitting: false, closing: false, timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
       build();
       document.getElementById('agrBody').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim,#aaa)">جاري التحميل...</div>';
       try { history.pushState({ agr: 1 }, ''); } catch (e) {}
