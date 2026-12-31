@@ -177,7 +177,7 @@
     var er = document.getElementById('agrEditRequest'); if (er) { er.style.display = (!S.isAdmin && S.status === 'received' && !S.editAllowed) ? '' : 'none'; er.disabled = S.editRequestStatus === 'pending'; er.textContent = S.editRequestStatus === 'pending' ? 'طلب التعديل قيد مراجعة الإدارة' : 'طلب تعديل الاتفاقية'; }
     var eb = document.getElementById('agrStartEdit'); if (eb) eb.style.display = (!S.isAdmin && S.status === 'received' && S.editAllowed && !S.editMode) ? '' : 'none';
     var hint = document.getElementById('agrHint');
-    if (hint) hint.textContent = locked() ? 'الاتفاقية معتمدة ومقفلة. إذا احتجت تغييرها أرسل طلب تعديل للإدارة.' : (S.editAllowed ? 'وافقت الإدارة على طلب التعديل. عدّل البيانات ثم أرسل الاتفاقية للمراجعة من جديد.' : (S.isAdmin ? (S.kind === 'funding' ? 'أنت تعبّئ خانات الإدارة فقط (الاسم والتوقيع والتاريخ).' : 'أنت تعبّئ خانات الإدارة فقط (نموذج 3 + اعتماد الإدارة).') : 'المس أي خانة لتعبئتها، والمس خانة التوقيع لترسم توقيعك.'));
+    if (hint) hint.textContent = locked() ? 'الاتفاقية معتمدة ومقفلة. إذا احتجت تغييرها أرسل طلب تعديل للإدارة.' : (S.editAllowed ? (S.editMode ? 'تم فتح التعديل بموافقة الإدارة. بعد الانتهاء أرسل الاتفاقية للمراجعة من جديد.' : 'وافقت الإدارة على طلب التعديل. اضغط زر تعديل الاتفاقية لفتح الخانات.')  : (S.isAdmin ? (S.kind === 'funding' ? 'أنت تعبّئ خانات الإدارة فقط (الاسم والتوقيع والتاريخ).' : 'أنت تعبّئ خانات الإدارة فقط (نموذج 3 + اعتماد الإدارة).') : 'المس أي خانة لتعبئتها، والمس خانة التوقيع لترسم توقيعك.'));
   }
 
   // ── الاستجابة للمس
