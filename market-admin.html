@@ -945,7 +945,7 @@ const NOTIF_DEFS = [
   { a: 'admin_donations',          t: 'تبرعات الشهادات (طلبات/صفقات جارية)',       el: 'donAdminList', n: d => (d.openRequests || []).length + (d.offers || []).filter(o => o.status === 'pending' || o.status === 'accepted').length },
   { a: 'admin_business_requests',     t: 'طلبات بزنسات (اتفاقية / شهادة ذهبية)',      el: 'brList',   n: d => (d.rows || []).filter(r => r.status === 'submitted' || r.status === 'pending').length },
   { a: 'admin_appb_sheet_requests', t: 'طلبات إدراج شيت متجر في المؤشر', el: 'asrList', n: d => (d.rows || []).filter(r => r.status === 'pending').length },
-  { a: 'admin_funding_forms',         t: 'نماذج اعتماد تمويل/امتياز مقدَّمة',          el: 'fundList', n: d => (d.rows || []).filter(r => r.status === 'submitted').length },
+  { a: 'admin_funding_forms',         t: 'الاتفاقيات وطلبات تعديلها بانتظار مراجعتك', el: 'fundList', n: d => (d.rows || []).filter(r => r.status === 'submitted' || r.editRequestStatus === 'pending').length },
   { a: 'admin_pending_subscriptions', t: 'اشتراكات بانتظار المراجعة',                 el: 'subsList', n: d => (d.rows || []).filter(r => r.state === 'review').length },
   { a: 'admin_verify_requests',       t: 'طلبات توثيق مرفوعة من البزنسات',            el: 'vrList',   n: d => (d.rows || []).filter(r => r.status === 'submitted').length },
   { a: 'admin_verification',          t: 'بزنسات بانتظار التوثيق',                    el: 'vfList',   n: d => (d.rows || []).filter(r => r.pending).length },
@@ -969,6 +969,7 @@ function updateBell() {
 function toggleBell() { document.getElementById('bellPanel').classList.toggle('open'); }
 function goNotif(elId) {
   document.getElementById('bellPanel').classList.remove('open');
+  if (elId === 'fundList') loadFundingForms();
   const el = document.getElementById(elId); if (!el) return;
   const sec = el.closest('.section') || el;
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
