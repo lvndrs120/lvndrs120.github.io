@@ -122,7 +122,7 @@
   function curDoc() { return S.kind === 'funding' ? fundDoc(S.tier) : DOC; }
   function docTitle() { return S.kind === 'funding' ? (S.tier === 'franchise' ? 'اتفاقية امتياز لاڤندرز — ' : 'صفحة اعتماد التمويل — ') + (S.name || '') : 'لاڤندرز لإدارة البزنسات — ' + (S.name || ''); }
 
-  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', editAllowed: false, editRequestStatus: 'none', pending: {}, pendingOps: [], submitting: false, timer: null, onSubmitted: null };
+  var S = { open: false, kind: 'business', tier: '', sheetId: '', name: '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', editAllowed: false, editMode: false, editRequestStatus: 'none', pending: {}, pendingOps: [], submitting: false, timer: null, onSubmitted: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m) { try { if (typeof showToast === 'function') { showToast(m); return; } } catch (e) {} alert(m); }
@@ -394,7 +394,7 @@
       var fund = opts.kind === 'funding';
       var owner = String(opts.owner || (function () { try { return sessionStorage.getItem('lavndr_email') || ''; } catch (e) { return ''; } })()).toLowerCase();
       var sid = fund ? 'FUND:' + opts.tier + ':' + owner : opts.sheetId;
-      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', editAllowed: false, editRequestStatus: 'none', pending: {}, pendingOps: [], submitting: false, closing: false, timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
+      S = { open: true, kind: fund ? 'funding' : 'business', tier: opts.tier || '', sheetId: sid, name: opts.name || '', isAdmin: false, fields: {}, sigs: {}, status: 'draft', editAllowed: false, editMode: false, editRequestStatus: 'none', pending: {}, pendingOps: [], submitting: false, closing: false, timer: null, onSubmitted: typeof opts.onSubmitted === 'function' ? opts.onSubmitted : null };
       build();
       document.getElementById('agrBody').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim,#aaa)">جاري التحميل...</div>';
       try { history.pushState({ agr: 1 }, ''); } catch (e) {}
