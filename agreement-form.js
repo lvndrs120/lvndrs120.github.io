@@ -279,7 +279,7 @@
         var cb = S.onSubmitted; S.onSubmitted = null;
         if (typeof cb === 'function') { close(); try { cb(d); } catch (e) { toast('تم إرسال الاتفاقية؛ افتح خطوة الدفع من جديد.'); } }
       }).catch(function () { if (b) b.disabled = false; toast('تعذّر إرسال الاتفاقية — تحقق من الاتصال'); });
-    });
+    }).catch(function () { toast('تعذّر حفظ التوقيع — أعد حفظه قبل إرسال الاتفاقية'); });
   }
 
   var CSS = '.toast{z-index:10001!important;pointer-events:none!important}#agrOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg,#04040A);color:var(--text,#EDEBE4);display:flex;flex-direction:column;direction:rtl;font-family:inherit}' +
