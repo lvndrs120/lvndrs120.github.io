@@ -191,10 +191,15 @@
   function flush() {
     var keys = Object.keys(S.pending); if (!keys.length) return Promise.resolve();
     var payload = S.pending; S.pending = {};
-    return api('POST', { action: 'save_agreement_fields', sheetId: S.sheetId, fields: payload }).then(function (d) {
+    var tracked;
+    tracked = api('POST', { action: 'save_agreement_fields', sheetId: S.sheetId, fields: payload }).then(function (d) {
       if (d.error) { toast(d.error); Object.keys(payload).forEach(function (k) { S.pending[k] = payload[k]; }); }
       else { var el = document.getElementById('agrSaved'); if (el) { el.textContent = 'تم الحفظ ✓'; setTimeout(function () { el.textContent = ''; }, 1500); } }
-    }).catch(function () { Object.keys(payload).forEach(function (k) { S.pending[k] = payload[k]; }); toast('تعذّر الحفظ — تحقق من الاتصال'); });
+    }).catch(function () { Object.keys(payload).forEach(function (k) { S.pending[k] = payload[k]; }); toast('تعذّر الحفظ — تحقق من الاتصال'); }).then(function () {
+      S.pendingOps = S.pendingOps.filter(function (p) { return p !== tracked; });
+    });
+    S.pendingOps.push(tracked);
+    return tracked;
   }
 
   // ── لوحة الكتابة (يفتح الكيبورد المناسب: حروف / أرقام)
