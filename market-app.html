@@ -2724,7 +2724,7 @@ function gateFormsBox(tier, noBuild) {
   if (tier === 'franchise') return `<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;">
       <b style="color:var(--gold);">📑 اتفاقية امتياز لاڤندرز</b><br>
       <a href="franchise-agreement.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF من الاتفاقية</a>
-      <button onclick="openFundingForm('franchise')" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع اتفاقية الامتياز هنا</button></div>`;
+      <button onclick="openSubscriptionAgreement('franchise')" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع اتفاقية الامتياز هنا</button></div>`;
   const isFund = tier === 'tycoon' || tier === 'tycoon_sector';
   const isOms = ['oms_services', 'oms_products'].indexOf(tier) !== -1;
   if (!isFund && !isOms) return '';
@@ -2733,26 +2733,29 @@ function gateFormsBox(tier, noBuild) {
       <b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br>
       <a href="roadmap.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">🗺️ خارطة مقترح الشراكة والاستثمار (PDF)</a><br>
       <a href="funding.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF قابلة للتعبئة</a>
-      <button onclick="openFundingForm('${tier}')" style="${btn}">✍️ تعبئة وتوقيع صفحة اعتماد التمويل هنا</button></div>`;
+      <button onclick="openSubscriptionAgreement('${tier}')" style="${btn}">✍️ تعبئة وتوقيع صفحة اعتماد التمويل هنا</button></div>`;
   return `<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;">
       <b style="color:var(--gold);">📑 اتفاقية «لاڤندرز لإدارة البزنسات»</b><br>
       <a href="agreement.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF قابلة للتعبئة</a>
       <button onclick="openOmsAgreementForm()" style="${btn}">✍️ تعبئة وتوقيع الاتفاقية هنا</button></div>`;
 }
-async function openOmsAgreementForm() {
-  try {
-    const r = await fetch(WORKER_URL + '?action=my_business_portal&token=' + encodeURIComponent(AUTH_TOKEN));
-    const d = await r.json();
-    const b = d && d.businesses && d.businesses[0];
-    if (b) AgreementForm.open({ sheetId: b.sheetId, name: b.name });
-    else AgreementForm.open({ sheetId: 'OMS:' + String(USER_EMAIL || '').toLowerCase(), name: 'اتفاقية OMS' }); // قبل ربط البزنس: تُحفظ كمسودة وتنتقل لبزنسك عند الربط
-  } catch (e) { alert('تعذّر فتح النموذج — تحقق من الاتصال'); }
+function openOmsAgreementForm(tier, onSubmitted) {
+  if (typeof AgreementForm === 'undefined') { alert('تعذّر تحميل النموذج — حدّث الصفحة'); return; }
+  tier = tier || 'oms_services';
+  AgreementForm.open({ sheetId: 'OMS:' + tier + ':' + String(USER_EMAIL || '').toLowerCase(), tier: tier, name: tierNameAr(tier), onSubmitted: onSubmitted });
 }
 
 // ── صفحة اعتماد التمويل (التايكون): نموذج داخل الصفحة ──
-function openFundingForm(tier) {
+function openFundingForm(tier, onSubmitted) {
   if (typeof AgreementForm === 'undefined') { alert('تعذّر تحميل النموذج — حدّث الصفحة'); return; }
-  AgreementForm.open({ kind: 'funding', tier: tier, owner: USER_EMAIL || '' });
+  AgreementForm.open({ kind: 'funding', tier: tier, owner: USER_EMAIL || '', onSubmitted: onSubmitted });
+}
+function openSubscriptionAgreement(tier, country) {
+  const countryEl = document.getElementById('gateCountry');
+  const selectedCountry = country || (countryEl ? countryEl.value.trim() : '');
+  const resume = function () { prepayNowClient(tier, selectedCountry); };
+  if (tier === 'oms_services' || tier === 'oms_products') openOmsAgreementForm(tier, resume);
+  else openFundingForm(tier, resume);
 }
 (function () { try { if (new URLSearchParams(location.search).get('funding')) { window.addEventListener('load', function () { setTimeout(function () { var t = new URLSearchParams(location.search).get('funding'); if (AUTH_TOKEN) openFundingForm(t); }, 1500); }); } } catch (e) {} })();
 
@@ -2880,6 +2883,7 @@ async function prepayNowClient(tier, country) {
     const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'prepay_now', tier: tier, country: country || '', token: AUTH_TOKEN }) });
     const d = await res.json();
     if (d.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
+    if (d.error === 'AGREEMENT_REQUIRED' || d.error === 'AGREEMENT_REJECTED') { openSubscriptionAgreement(tier, country); return; }
     if (d.error) { if (m) m.textContent = d.error; return; }
     if (d.status === 'awaiting_review') return renderSubscribePendingScreen({ tier: tier, amount: d.amount });
     currentSubCtx = { tier: d.tier || tier, country: country || '' };
@@ -2903,6 +2907,11 @@ async function startSubscribe(tier) {
     const data = await res.json();
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(tier, () => startSubscribe(tier)); return; }
+    if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') {
+      reEnable();
+      if (msgEl) msgEl.textContent = data.error === 'AGREEMENT_REJECTED' ? 'الاتفاقية مرفوضة — افتحها وصحّح المطلوب ثم أعد إرسالها.' : 'إكمال الاتفاقية وتوقيعها وإرسالها للإدارة مطلوب قبل الدفع.';
+      openSubscriptionAgreement(tier, country); return;
+    }
     if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     // السوق قيد البناء: طلبه اتحفظ — الحركة الاقتصادية ← ما قبل الاشتراك + واتساب؛ غيرها ← قائمة الانتظار
