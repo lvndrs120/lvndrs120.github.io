@@ -396,7 +396,7 @@
   // زر الرجوع في المتصفح/الجوال يغلق النموذج أولاً
   window.addEventListener('popstate', function () {
     if (!S.open || !document.getElementById('agrOverlay')) return;
-    if (S.submitting) { try { history.pushState({ agr: 1 }, ''); } catch (e) {} toast('جارٍ إرسال الاتفاقية — لا يمكن إغلاقها قبل اكتمال العملية'); return; }
-    flush(); document.getElementById('agrOverlay').remove(); S.open = false;
+    try { history.pushState({ agr: 1 }, ''); } catch (e) {}
+    close();
   });
 })();
