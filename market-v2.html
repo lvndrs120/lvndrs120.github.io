@@ -2580,7 +2580,10 @@ function openFundingForm(tier, onSubmitted) {
   AgreementForm.open({ kind: 'funding', tier: tier, owner: USER_EMAIL || '', onSubmitted: onSubmitted });
 }
 function openSubscriptionAgreement(tier, country) {
-  const resume = function () { startSubscribe(tier); };
+  const countryEl = document.getElementById('gateCountry');
+  const selectedCountry = country || (countryEl ? countryEl.value.trim() : '');
+  // Agreement submission unlocks the payment step immediately, even while the market is waitlisted.
+  const resume = function () { prepayNowClient(tier, selectedCountry); };
   if (tier === 'oms_services' || tier === 'oms_products') openOmsAgreementForm(tier, resume);
   else openFundingForm(tier, resume);
 }
