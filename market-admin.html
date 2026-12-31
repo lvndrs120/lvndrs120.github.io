@@ -774,7 +774,12 @@ async function deleteFundingForms(ids) {
   if (!confirm('حذف ' + ids.length + ' نموذج نهائياً (بياناته وتواقيعه)؟')) return;
   try {
     const d = await postAdmin({ action: 'admin_delete_funding_forms', sheetIds: ids });
-    if (d.error) { showToast('خطأ: ' + d.error); return; }
+    if (d.error) {
+      showToast(d.error === 'AGREEMENT_LINKED_TO_SUBSCRIPTION'
+        ? 'لا يمكن حذف الاتفاقية لأنها مرتبطة بطلب اشتراك قائم أو نشط.'
+        : 'خطأ: ' + d.error);
+      return;
+    }
     showToast('✓ حُذف ' + d.deleted + ' نموذج'); loadFundingForms();
   } catch (e) { showToast('فشل الاتصال'); }
 }
