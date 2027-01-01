@@ -269,9 +269,9 @@ async function boot(){
       if(active.some(x=>['oms_services','oms_products'].includes(String(x.tier||''))))paths.push({id:'oms',title:'OMS — بناء التطبيقات',desc:'تطبيق واحد للخدمات أو المنتجات',url:'builder.html?path=oms'});
       if(active.some(x=>String(x.tier||'')==='reseller'))paths.push({id:'reseller',title:'Reseller — بناء التطبيقات',desc:'حتى 8 تطبيقات لإعادة البيع',url:'builder.html?path=reseller'});
       if(active.some(x=>String(x.tier||'')==='franchise'))
-        paths.push({id:'franchise_market',title:'Franchise — السوق والتطبيقات',desc:'سوق واحد مستقل، وصفحة بناء مخصصة له تستوعب 120 تطبيقًا',url:'market-builder.html?tier=franchise'});
-      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — بناء المؤشرات',desc:'20 سوقًا، يستوعب كل سوق 120 تطبيقًا',url:'market-builder.html?tier=tycoon'});
-      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — بناء المؤشرات',desc:'400 مؤشر، يستوعب كل مؤشر 120 تطبيقًا',url:'market-builder.html?tier=tycoon_sector'});
+        paths.push({id:'franchise_market',title:'Franchise — مقر الامتياز',desc:'إدارة مؤشر الامتياز ومساحة مستقلة لبناء 120 تطبيقاً مرتبطاً به',url:'market-builder.html?tier=franchise'});
+      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — مقر إدارة الأسواق والتطبيقات',desc:'20 مؤشراً مستقلاً، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon'});
+      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — مقر إدارة الأسواق والتطبيقات',desc:'400 مؤشر مستقل، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon_sector'});
       if(paths.length){renderPathChooser(paths);return;}
     }
   }
@@ -295,8 +295,10 @@ function privCard(){return '<div class="card" style="border-color:rgba(143,240,2
 function renderList(){
   clearInterval(S.tick);
   const marketId=new URLSearchParams(location.search).get('marketId')||'';
-  let h='<h1>بناء التطبيقات</h1><p class="sub">أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك أو لهذا السوق فقط.</p>'+privCard();
-  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة هذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. هذه الحصة تخص هذا السوق وحده، ولا تُخصم من OMS أو Reseller أو أي سوق آخر.</div><a class="btn sec" href="market-builder.html">العودة إلى صفحة المؤشرات</a></div>';}
+  const qs=new URLSearchParams(location.search),marketTier=qs.get('tier')||'';
+  const marketLabel=marketTier==='franchise'?'الفرانشايز':(marketTier==='tycoon'?'تايكون المجال':(marketTier==='tycoon_sector'?'تايكون القطاع':'السوق'));
+  let h='<h1>'+(marketId?'بناء تطبيقات '+marketLabel:'بناء التطبيقات')+'</h1><p class="sub">'+(marketId?'مساحة بناء مستقلة لهذا السوق، مرتبطة بعضوية '+marketLabel+'. يمكنك إنشاء حتى 120 تطبيقاً لهذا السوق وحده.':'أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك.')+'</p>'+privCard();
+  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة التطبيقات لهذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. هذه الحصة مستقلة عن المؤشر نفسه وعن أي اشتراك أو سوق آخر.</div><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى مقر '+marketLabel+'</a></div>';}
   if(new URLSearchParams(location.search).get('path')==='franchise')
     h+='<div class="card"><b>حصة بناء المؤشرات</b><div class="small" style="margin:6px 0 10px">لديك مقعد سوق واحد مستقل، منفصل عن حصة التطبيقات، ويستوعب حتى 120 تطبيقًا.</div><a class="btn sec" href="market-builder.html?tier=franchise">فتح صفحة بناء المؤشرات</a></div>';
   if(!S.ents.length&&!S.builds.length){
