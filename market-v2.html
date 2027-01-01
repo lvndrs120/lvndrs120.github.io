@@ -1282,7 +1282,7 @@ async function bhSubmitBiz() {
   if (msg) msg.textContent = 'جاري الإرسال...';
   try {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') || ''), ack: !!(ack && ack.checked) }) });
+      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') ? g('bzDefaultPlacement').value : ''), ack: !!(ack && ack.checked) }) });
     const j = await r.json();
     if (j.error) {
       const friendly={
@@ -3966,7 +3966,7 @@ async function bhSubmitBiz() {
   if (msg) msg.textContent = 'جاري الإرسال...';
   try {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') || ''), ack: !!(ack && ack.checked) }) });
+      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') ? g('bzDefaultPlacement').value : ''), ack: !!(ack && ack.checked) }) });
     const j = await r.json();
     if (j.error) {
       const friendly={
@@ -9265,7 +9265,7 @@ async function bhSubmitBiz() {
   if (msg) msg.textContent = 'جاري الإرسال...';
   try {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') || ''), ack: !!(ack && ack.checked) }) });
+      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') ? g('bzDefaultPlacement').value : ''), ack: !!(ack && ack.checked) }) });
     const j = await r.json();
     if (j.error) {
       const friendly={
