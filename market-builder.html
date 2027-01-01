@@ -680,7 +680,7 @@ async function syncFranchisePrivateBusinesses(m){
     r&&r.requestId&&r.status==='approved'&&r.placement==='private'&&
     String(r.marketId||'')===appId&&SHEETRX.test(String(r.sheetId||''))
   );
-  const unlinkedRequests=requests.filter(r=>!r.marketLinkedAt);
+  const unlinkedRequests=requests.filter(r=>!r.marketLinkedAt||!r.marketLinkedSheetId);
   if(!requests.length)return 0;
   const requestedSheets=requests.map(r=>String(r.sheetId));
   if(new Set(requestedSheets).size!==requestedSheets.length)throw new Error('توجد طلبات فرانشايز مكررة للشيت نفسه؛ يلزم تصحيحها قبل الربط');
