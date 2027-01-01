@@ -249,7 +249,7 @@ function drawHome(h){
   types.forEach(t=>{
     const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
     const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':(t==='trial'?'مؤشر تجريبي واحد — 24 ساعة':'فرانشايز'));
-    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' تطبيق</div><div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>';
+    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>';
     items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1));
     const bySlot=new Map();
     items.forEach(x=>{const n=Number(x.m.slotNo)||0;if(n>=1&&n<=cap&&!bySlot.has(n))bySlot.set(n,x)});
@@ -738,7 +738,7 @@ async function addBiz(){
   if(!name){showMsg('m2','اكتب اسم البزنس');return}
   if(!SHEETRX.test(sid)){showMsg('m2','رمز الشيت غير صحيح');return}
   if((m.biz||[]).some(r=>r&&r[1]===sid)){showMsg('m2','هذا الشيت مضاف مسبقاً');return}
-  if((m.biz||[]).filter(r=>r&&r[1]).length>=120){showMsg('m2','وصل المؤشر إلى 120 تطبيقاً');return}
+  if((m.biz||[]).filter(r=>r&&r[1]).length>=120){showMsg('m2','وصل المؤشر إلى 120 بزنساً');return}
   showMsg('m2','جاري الإضافة…','info');
   try{
     const appId=m.apkId||await mktId(m.cfg.url);
