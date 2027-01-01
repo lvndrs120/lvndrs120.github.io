@@ -118,7 +118,11 @@ async function api(action,params,post){
 }
 function logout(){TOKEN='';EMAIL='';try{['appb_token','appb_email','appb_auth_expires'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}catch(e){}showLogin('سجّل دخولك للمتابعة')}
 function showLogin(m){
-  $('app').innerHTML='<div class="card" style="text-align:center"><h1>بناء تطبيقك</h1><p class="sub">'+esc(m||'سجّل دخولك بحساب Google')+'</p><div id="gsi"></div></div>';
+  const qs=new URLSearchParams(location.search),tier=qs.get('tier')||'',marketPath=qs.get('path')==='market';
+  const label=tier==='franchise'?'الفرانشايز':(tier==='tycoon'?'تايكون المجال':(tier==='tycoon_sector'?'تايكون القطاع':'السوق'));
+  const heading=marketPath?'بناء تطبيقات '+label:'بناء تطبيقك';
+  document.title=heading+' — لاڤندرز';
+  $('app').innerHTML='<div class="card" style="text-align:center"><h1>'+esc(heading)+'</h1><p class="sub">'+esc(m||(marketPath?'سجّل دخولك لفتح مساحة بناء التطبيقات المخصصة لهذا السوق.':'سجّل دخولك بحساب Google'))+'</p><div id="gsi"></div></div>';
   if(window.LavndrApp&&typeof window.LavndrApp.signIn==='function'){window.handleCredentialResponse=onCred;$('gsi').innerHTML='<button class="btn" onclick="LavndrApp.signIn()">تسجيل الدخول بحساب Google</button>';return}
   const go=()=>{if(window.google&&google.accounts&&google.accounts.id){google.accounts.id.initialize({client_id:GSI_CLIENT_ID,callback:onCred});google.accounts.id.renderButton($('gsi'),{theme:'filled_black',size:'large',shape:'pill',locale:'ar'})}else setTimeout(go,300)};go();
 }
@@ -129,12 +133,16 @@ async function onCred(resp){
     const j=await r.json();
     if(!j.token){showLogin('فشل تسجيل الدخول — حاول مرة أخرى');return}
     TOKEN=j.token;EMAIL=j.email;try{const ex=String(Date.now()+24*60*60*1000);sessionStorage.setItem('appb_token',TOKEN);sessionStorage.setItem('appb_email',EMAIL);sessionStorage.setItem('appb_auth_expires',ex);localStorage.setItem('appb_token',TOKEN);localStorage.setItem('appb_email',EMAIL);localStorage.setItem('appb_auth_expires',ex)}catch(e){}
-    // مشترك فعّال يدخل عبر صفحة البناء ← واجهة «اشتراكاتك» في الداشبورد؛ غير المشترك يبقى في صفحة البناء
-    try{
-      const r2=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',idToken:resp.credential})});const j2=await r2.json();
-      if(j2.token){const sj=await (await fetch(WORKER_URL+'?action=my_subscriptions&token='+encodeURIComponent(j2.token))).json();
-        if(sj&&sj.items&&sj.items.some(x=>x.stage==='active')){const ex=String(Date.now()+24*60*60*1000);sessionStorage.setItem('lavndr_token',j2.token);sessionStorage.setItem('lavndr_email',j2.email);sessionStorage.setItem('lavndr_auth_expires',ex);localStorage.setItem('lavndr_token',j2.token);localStorage.setItem('lavndr_email',j2.email);localStorage.setItem('lavndr_auth_expires',ex);sessionStorage.setItem('lavndr_login_chooser','1');sessionStorage.setItem('lavndr_fresh_login',String(Date.now()));try{sessionStorage.removeItem('appb_token');sessionStorage.removeItem('appb_email')}catch(e){}location.href='dashboard.html';return}}
-    }catch(e){}
+    // مسار السوق يجب أن يبقى داخل مساحة بناء تطبيقاته المخصصة؛ لا نحوله إلى لوحة الاشتراكات العامة.
+    const qs=new URLSearchParams(location.search),marketWorkspace=qs.get('path')==='market'&&/^MKT-[0-9A-F]{8}$/.test(qs.get('marketId')||'');
+    if(!marketWorkspace){
+      // المشترك العام يدخل عبر واجهة «اشتراكاتك» في الداشبورد؛ غير ذلك يبقى في صفحة البناء.
+      try{
+        const r2=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',idToken:resp.credential})});const j2=await r2.json();
+        if(j2.token){const sj=await (await fetch(WORKER_URL+'?action=my_subscriptions&token='+encodeURIComponent(j2.token))).json();
+          if(sj&&sj.items&&sj.items.some(x=>x.stage==='active')){const ex=String(Date.now()+24*60*60*1000);sessionStorage.setItem('lavndr_token',j2.token);sessionStorage.setItem('lavndr_email',j2.email);sessionStorage.setItem('lavndr_auth_expires',ex);localStorage.setItem('lavndr_token',j2.token);localStorage.setItem('lavndr_email',j2.email);localStorage.setItem('lavndr_auth_expires',ex);sessionStorage.setItem('lavndr_login_chooser','1');sessionStorage.setItem('lavndr_fresh_login',String(Date.now()));try{sessionStorage.removeItem('appb_token');sessionStorage.removeItem('appb_email')}catch(e){}location.href='dashboard.html';return}}
+      }catch(e){}
+    }
     boot();
   }catch(e){showLogin('فشل الاتصال — حاول مرة أخرى')}
 }
@@ -269,9 +277,9 @@ async function boot(){
       if(active.some(x=>['oms_services','oms_products'].includes(String(x.tier||''))))paths.push({id:'oms',title:'OMS — بناء التطبيقات',desc:'تطبيق واحد للخدمات أو المنتجات',url:'builder.html?path=oms'});
       if(active.some(x=>String(x.tier||'')==='reseller'))paths.push({id:'reseller',title:'Reseller — بناء التطبيقات',desc:'حتى 8 تطبيقات لإعادة البيع',url:'builder.html?path=reseller'});
       if(active.some(x=>String(x.tier||'')==='franchise'))
-        paths.push({id:'franchise_market',title:'Franchise — السوق والتطبيقات',desc:'سوق واحد مستقل، وصفحة بناء مخصصة له تستوعب 120 تطبيقًا',url:'market-builder.html?tier=franchise'});
-      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — بناء المؤشرات',desc:'20 سوقًا، يستوعب كل سوق 120 تطبيقًا',url:'market-builder.html?tier=tycoon'});
-      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — بناء المؤشرات',desc:'400 مؤشر، يستوعب كل مؤشر 120 تطبيقًا',url:'market-builder.html?tier=tycoon_sector'});
+        paths.push({id:'franchise_market',title:'Franchise — مقر الامتياز',desc:'إدارة مؤشر الامتياز ومساحة مستقلة لبناء 120 تطبيقاً مرتبطاً به',url:'market-builder.html?tier=franchise'});
+      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — مقر إدارة الأسواق والتطبيقات',desc:'20 مؤشراً مستقلاً، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon'});
+      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — مقر إدارة الأسواق والتطبيقات',desc:'400 مؤشر مستقل، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon_sector'});
       if(paths.length){renderPathChooser(paths);return;}
     }
   }
@@ -295,8 +303,10 @@ function privCard(){return '<div class="card" style="border-color:rgba(143,240,2
 function renderList(){
   clearInterval(S.tick);
   const marketId=new URLSearchParams(location.search).get('marketId')||'';
-  let h='<h1>بناء التطبيقات</h1><p class="sub">أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك أو لهذا السوق فقط.</p>'+privCard();
-  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة هذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. هذه الحصة تخص هذا السوق وحده، ولا تُخصم من OMS أو Reseller أو أي سوق آخر.</div><a class="btn sec" href="market-builder.html">العودة إلى صفحة المؤشرات</a></div>';}
+  const qs=new URLSearchParams(location.search),marketTier=qs.get('tier')||'';
+  const marketLabel=marketTier==='franchise'?'الفرانشايز':(marketTier==='tycoon'?'تايكون المجال':(marketTier==='tycoon_sector'?'تايكون القطاع':'السوق'));
+  let h='<h1>'+(marketId?'بناء تطبيقات '+marketLabel:'بناء التطبيقات')+'</h1><p class="sub">'+(marketId?'مساحة بناء مستقلة لهذا السوق، مرتبطة بعضوية '+marketLabel+'. يمكنك إنشاء حتى 120 تطبيقاً لهذا السوق وحده.':'أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك.')+'</p>'+privCard();
+  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة التطبيقات لهذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. هذه الحصة مستقلة عن المؤشر نفسه وعن أي اشتراك أو سوق آخر.</div><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى مقر '+marketLabel+'</a></div>';}
   if(new URLSearchParams(location.search).get('path')==='franchise')
     h+='<div class="card"><b>حصة بناء المؤشرات</b><div class="small" style="margin:6px 0 10px">لديك مقعد سوق واحد مستقل، منفصل عن حصة التطبيقات، ويستوعب حتى 120 تطبيقًا.</div><a class="btn sec" href="market-builder.html?tier=franchise">فتح صفحة بناء المؤشرات</a></div>';
   if(!S.ents.length&&!S.builds.length){
