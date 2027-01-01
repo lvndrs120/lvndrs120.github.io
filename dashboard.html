@@ -1451,6 +1451,7 @@ function openDemoView(kind) {
     body.innerHTML = bhTycoonDemoHtml();
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بناء تطبيقات مؤشر الفرانشايز','market-builder.html']].map(function (c) { return '<div onclick="location.href=\\''+c[2]+'\\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
+  }
   const offer = DEMO_OFFER[kind];
   document.getElementById('demoSubBtn').onclick = function () {
     closeDemoView();
