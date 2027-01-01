@@ -1291,7 +1291,7 @@ function bhFranchiseHtml(f) {
   const slotBy = {}; (f.slots || []).forEach(function (s) { slotBy[s.idx] = s; });
   const live = (f.slots || []).filter(function (s) { return s.status === 'live' && s.idx <= paid; }).length;
   const named = (f.slots || []).filter(function (s) { return s.name && s.idx <= paid; }).length;
-  const pct = f.totalUsd > 0 ? Math.min(100, Math.round(f.paidUsd / f.totalUsd * 100)) : 0;
+  const pct = total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 0;
   const done = f.status === 'completed';
   let dots = ''; for (let i = 1; i <= total; i++) {
     const sl = slotBy[i], c = i > paid ? 'rgba(255,255,255,.08)' : (sl && sl.status === 'live' ? '#10B981' : (sl && sl.name ? '#C9A84C' : 'rgba(201,168,76,.35)'));
@@ -1313,8 +1313,8 @@ function bhFranchiseHtml(f) {
     bhKpi('بزنسات مسمّاة', '<span dir="ltr">' + named + ' / ' + paid + '</span>', '#fff') + bhKpi('تعمل في سوقك', live, '#10B981') + '</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-top:12px;"><span>تقدّم تمويل الامتياز</span><span>' + pct + '%</span></div>' +
     bhBar(pct, '#34D399') +
-    (done ? '<div style="text-align:center;font-size:14px;color:#6EE7B7;margin-bottom:12px;">اكتمل الدفع ✓</div>'
-      : '<button onclick="payFranchise()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:6px;">ادفع $' + esc(f.nextAmountUsd) + ' · افتح المقعد التالي</button>') + pend +
+    (done ? '<div style="text-align:center;font-size:14px;color:#6EE7B7;margin-bottom:12px;">اكتملت المقاعد الـ120 ✓ لا توجد تسوية إضافية.</div>'
+      : '<label for="frPaySeats" style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">عدد المقاعد المطلوب فتحها (المتبقي '+(total-paid)+')</label><input id="frPaySeats" type="number" min="1" max="'+(total-paid)+'" step="1" value="'+Math.min(4,total-paid)+'" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.05);color:#fff;margin-bottom:8px;"><div style="font-size:11px;color:var(--text-faint);line-height:1.8;margin-bottom:8px;">90$ تفتح 4 مقاعد، أو 22.58$ للمقعد الواحد أو عدة مقاعد. لا توجد دفعة تسوية بعد اكتمال 120.</div><button onclick="payFranchise()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:6px;">متابعة الدفع</button>') + pend +
     '<div id="subscribeMsg" style="font-size:12px;color:var(--red);"></div>' +
     bhAddBizHtml(f) +
     '<div style="font-size:12px;color:var(--text-dim);margin:14px 0 8px;">بزنسات سوقك — تُفتح خانة بكل مقعد مدفوع (' + (f.perSeat || 22.58) + '$ للمقعد)</div>' +
@@ -2754,42 +2754,44 @@ async function startSubscribe(tier) {
 
 // ── شاشة الفرانشايز الرقمية: أرقام + زر "ادفع" فقط ──
 function renderFranchiseScreen(fr) {
-  const pct = fr.totalUsd > 0 ? Math.min(100, Math.round((fr.paidUsd / fr.totalUsd) * 100)) : 0;
-  const done = fr.status === 'completed';
+  const total=Number(fr.totalSeats||120),paid=Number(fr.seatsPaid||0),left=Math.max(0,total-paid);
+  const pct=total>0?Math.min(100,Math.round(paid/total*100)):0;
+  const done=fr.status==='completed'||left===0;
   subscribeGateShell(`
     <div style="font-size:11px;letter-spacing:2px;color:#6EE7B7;margin-bottom:6px;">🏛️ FRANCHISE</div>
     <div style="font-size:15px;color:#ccc;margin-bottom:16px;">امتياز لاڤندرز</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;"><div style="font-size:10px;color:var(--text-faint);">المدفوع</div><div style="font-size:22px;font-weight:900;color:#6EE7B7;">$${esc(fr.paidUsd)}</div></div>
-      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;"><div style="font-size:10px;color:var(--text-faint);">المتبقي</div><div style="font-size:22px;font-weight:900;color:var(--gold);">$${esc(fr.remainingUsd)}</div></div>
+      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;"><div style="font-size:10px;color:var(--text-faint);">المدفوع فعلياً</div><div style="font-size:22px;font-weight:900;color:#6EE7B7;">$${esc(fr.paidUsd)}</div></div>
+      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;"><div style="font-size:10px;color:var(--text-faint);">المتبقي حسب المقاعد</div><div style="font-size:22px;font-weight:900;color:var(--gold);">$${esc(fr.remainingUsd)}</div></div>
     </div>
     <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;margin-bottom:16px;">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-bottom:6px;"><span>المقاعد المدفوعة</span><span>${esc(fr.seatsPaid)} / ${esc(fr.totalSeats)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-bottom:6px;"><span>المقاعد المدفوعة</span><span>${esc(paid)} / ${esc(total)}</span></div>
       <div style="height:6px;border-radius:100px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:#34D399;border-radius:100px;"></div></div>
     </div>
     ${done
-      ? '<div style="font-size:14px;color:#6EE7B7;">اكتمل الدفع ✓</div>'
-      : `<button onclick="payFranchise()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:16px;cursor:pointer;">ادفع $${esc(fr.nextAmountUsd)}</button>`}
+      ? '<div style="font-size:14px;color:#6EE7B7;">اكتملت المقاعد الـ120 ✓ لا توجد دفعة تسوية إضافية.</div>'
+      : '<label for="frPaySeats" style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;">عدد المقاعد المطلوب فتحها (المتبقي '+left+')</label><input id="frPaySeats" type="number" min="1" max="'+left+'" step="1" value="'+Math.min(4,left)+'" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.05);color:#fff;font-size:15px;margin-bottom:8px;"><div style="font-size:11px;color:var(--text-faint);line-height:1.8;margin-bottom:10px;">دفعة 90$ تفتح 4 مقاعد، ويمكن دفع 22.58$ لمقعد واحد أو عدة مقاعد. لا تُحصّل تسوية منفصلة بعد اكتمال 120 مقعداً.</div><button onclick="payFranchise()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:16px;cursor:pointer;">متابعة الدفع</button>'}
     <div id="subscribeMsg" style="margin-top:12px;font-size:12px;color:var(--red);"></div>
     ${gateRefundNote()}
   `);
 }
-async function payFranchise() {
-  const msgEl = document.getElementById('subscribeMsg');
-  if (msgEl) msgEl.textContent = 'جاري الإرسال...';
+async function payFranchise(requestedSeats) {
+  const msgEl=document.getElementById('subscribeMsg');
+  const seatInput=document.getElementById('frPaySeats');
+  const seats=Number(requestedSeats||((seatInput&&seatInput.value)||4));
+  if(!Number.isInteger(seats)||seats<1||seats>120){if(msgEl)msgEl.textContent='أدخل عدداً صحيحاً من 1 إلى 120 مقعداً.';return;}
+  if(msgEl)msgEl.textContent='جاري الإرسال...';
   try {
-    const res = await fetch(WORKER_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'franchise_pay', token: AUTH_TOKEN })
-    });
-    const data = await res.json();
-    if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
-    if (data.code === 451) { showTermsModal('franchise', () => payFranchise()); return; }
-    if (data.error) { if (msgEl) msgEl.textContent = data.error; return; }
-    if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
-    if (data.status === 'completed') return showSubscribeGate();
-    renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount });
-  } catch(e) { if (msgEl) msgEl.textContent = 'فشل الاتصال'; }
+    const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'franchise_pay',token:AUTH_TOKEN,seats:seats})});
+    const data=await res.json();
+    if(data.code===401){clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني');return;}
+    if(data.code===451){showTermsModal('franchise',()=>payFranchise(seats));return;}
+    if(data.error){if(msgEl)msgEl.textContent=data.error;return;}
+    if(data.stage==='awaiting_review')return renderSubscribePendingScreen();
+    if(data.status==='completed')return showSubscribeGate();
+    renderSubscribeOtpScreen({tier:data.tier,amount:data.amount});
+  }catch(e){if(msgEl)msgEl.textContent='فشل الاتصال';}
 }
 
 function renderMembershipActiveScreen(status) {
