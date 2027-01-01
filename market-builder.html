@@ -238,7 +238,7 @@ async function loadMarkets(){
 }
 function drawHome(h){
   const types=S.createTier?[S.createTier]:(['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0).length?['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0):(S.trial?['trial']:[]));
-  h+='<div class="card"><b>مقر إدارة مؤشرات التايكون</b><div class="small" style="line-height:1.9;margin-top:6px">اختر بطاقة المقعد المطلوب. كل بطاقة تمثل مؤشراً مستقلاً، وتفتح لوحة بنائه وإدارته الخاصة. سعة كل مؤشر 120 تطبيق بزنس.</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
+  h+='<div class="card"><b>مقر إدارة مؤشرات الفرانشايز وتايكون</b><div class="small" style="line-height:1.9;margin-top:6px">اختر بطاقة المقعد المطلوب. كل بطاقة تمثل مؤشراً مستقلاً، وتفتح لوحة بنائه وإدارته الخاصة. سعة كل مؤشر 120 تطبيق بزنس.</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
   types.forEach(t=>{
     const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
     const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':(t==='trial'?'مؤشر تجريبي واحد — 24 ساعة':'فرانشايز'));
@@ -256,7 +256,7 @@ function drawHome(h){
       if(x){
         const m=x.m;
         const appUrl='builder.html?path=market&marketId='+encodeURIComponent(m.appId||'')+'&tier='+encodeURIComponent(t);
-        const appEntry=(t!=='trial'&&m.appId)?'<a class="btn sec sm" href="'+esc(appUrl)+'" onclick="event.stopPropagation()">إدارة تطبيقات هذا السوق</a>':'';
+        const appEntry=(t!=='trial'&&m.appId)?'<a class="btn sec sm" href="'+esc(appUrl)+'" onclick="event.stopPropagation()">بناء وإدارة تطبيقات هذا السوق</a>':'';
         h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · إدارة المؤشر · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنساً مرتبطاً</div>'+appEntry+'</div>';
       }else{
         h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(\''+t+'\'):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
@@ -610,7 +610,7 @@ function renderMarket(){
   const m=S.cur,n=(m.biz||[]).filter(r=>r&&r[1]).length;
   let h='<h1>'+esc(m.name)+'</h1><p class="sub">'+(m.tier==='tycoon'?'تايكون المجال':(m.tier==='tycoon_sector'?'تايكون القطاع':'مؤشر الفرانشايز'))+' · المقعد '+(m.slotNo||'—')+'</p><div class="card small">البزنسات المرتبطة بهذا المؤشر: '+n+' / 120</div>';
   h+='<div id="mtrial"></div>';
-  h+='<div class="card"><h2>ربط بزنس موجود بالمؤشر</h2><div class="small" style="line-height:1.9">هذه وظيفة ربط وإدارة للمؤشر فقط، وليست أداة لبناء التطبيقات. أنشئ التطبيق من مساحة بناء التطبيقات المستقلة في مقر اشتراكك أولاً، ثم أدخل اسم البزنس ومعرّف شيت الطلبات للتحقق من ملكيته وربطه بهذا المؤشر. هذا المؤشر لا يمنح صلاحية بناء التطبيقات.</div><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>التطبيقات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
+  h+='<div class="card"><h2>ربط بزنس موجود بالمؤشر</h2><div class="small" style="line-height:1.9">هذه وظيفة ربط وإدارة للمؤشر فقط، وليست أداة لبناء التطبيقات. أنشئ التطبيق من مساحة بناء التطبيقات المستقلة في مقر اشتراكك أولاً، ثم أدخل اسم البزنس ومعرّف شيت الطلبات للتحقق من ملكيته وربطه بهذا المؤشر. هذا المؤشر لا يمنح صلاحية بناء التطبيقات.</div><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>البزنسات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
   h+='<div class="card" id="hcard"><h2>حالة المؤشر</h2><div class="small">جاري الفحص…</div></div>';
   h+='<div class="card"><h2>رابط بطاقة المؤشر</h2><a class="link" href="'+esc(viewLink(m))+'" target="_blank" rel="noopener">'+esc(viewLink(m))+'</a><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(viewLink(m))+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرابط</button></div>';
   h+='<div class="card"><h2>لوحة إدارة المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">نفس لوحة أدمن لاڤندرز تماماً: التطبيقات المرتبطة، المشتركون واعتماد الاشتراكات، الإشعارات، وكل ما فيها. سجّل الدخول ببريدك <b dir="ltr">'+esc(EMAIL)+'</b>.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(adminLink(m))+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>';
@@ -645,7 +645,7 @@ async function checkHealth(){
     if(r&&r.status==='ok'){
       const c=await callBack(m.cfg.url,{action:'config'}).catch(()=>null);
       if(c&&c.status==='locked'){el.innerHTML='<h2>حالة المؤشر</h2><div class="small" style="color:#ffb3c0">⛔ متوقف — انتهت التجربة المؤقتة</div>';return}
-      el.innerHTML='<h2>حالة المؤشر</h2><div class="small" style="color:#8ff0c8">✓ يعمل</div><div class="small" style="margin-top:8px;line-height:1.9">'+(r.mail==='ok'?'':'⚠ البريد غير مفعَّل: افتح <a class="link" href="'+esc(m.cfg.url)+'?action=ping" target="_blank" rel="noopener">رابط الخلفية</a> ووافق على الصلاحيات. ')+'اربط التطبيقات (حتى 120) من صفحة المؤشر؛ تكتمل سعة المؤشر عند 120 تطبيقاً.</div>';
+      el.innerHTML='<h2>حالة المؤشر</h2><div class="small" style="color:#8ff0c8">✓ يعمل</div><div class="small" style="margin-top:8px;line-height:1.9">'+(r.mail==='ok'?'':'⚠ البريد غير مفعَّل: افتح <a class="link" href="'+esc(m.cfg.url)+'?action=ping" target="_blank" rel="noopener">رابط الخلفية</a> ووافق على الصلاحيات. ')+'اربط البزنسات المقبولة (حتى 120) بالمؤشر؛ تكتمل سعته عند 120 بزنساً.</div>';
       return}
     throw 0;
   }catch(e){
