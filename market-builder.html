@@ -706,7 +706,25 @@ async function syncFranchisePrivateBusinesses(m){
   }
   if(unlinkedRequests.length){
     const marked=await api('builder_mark_business_linked',{marketId:appId,requestIds:unlinkedRequests.map(r=>r.requestId)},true);
-    if(!marked||!marked.ok)throw new Error((marked&&marked.error)||'تمت كتابة البزنسات لكن تعذّر تثبيت سجل الربط المركزي؛ أعد فتح المؤشر للمحاولة مجدداً');
+    if(!marked||!marked.ok){
+      // A delete may mark a request as deleting between source validation and
+      // the local write. Roll back only those unconfirmed sheet IDs so a stale
+      // BusinessSheets row cannot survive after its app is purged.
+      const removeIds=new Set(unlinkedRequests.map(r=>String(r.sheetId)));
+      try{
+        const current=await getVals(m.sheetId,'BusinessSheets!A2:C121');
+        const kept=(current||[]).filter(r=>r&&r[0]&&!removeIds.has(String(r[0])));
+        await clearVals(m.sheetId,'BusinessSheets!A2:C121');
+        if(kept.length)await putVals(m.sheetId,'BusinessSheets!A2',kept);
+        const verify=await getVals(m.sheetId,'BusinessSheets!A2:C121');
+        if((verify||[]).some(r=>r&&removeIds.has(String(r[0]||''))))
+          throw new Error('rollback verification failed');
+        m.biz=kept.map(r=>[r[1]||'',r[0]||'',r[2]||'']);
+      }catch(rollbackError){
+        throw new Error('فشل تثبيت الربط المركزي وتعذّر التراجع عن كتابة البزنس غير المؤكد؛ راجع قائمة BusinessSheets قبل متابعة الحذف.');
+      }
+      throw new Error((marked&&marked.error)||'تعذّر تثبيت الربط المركزي؛ أزلنا الصفوف غير المؤكدة ويمكن إعادة المزامنة لاحقاً.');
+    }
   }
   return added;
 }
