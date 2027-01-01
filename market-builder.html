@@ -777,7 +777,12 @@ async function addBiz(){
     (m.biz=m.biz||[]).push([result.name||name,sid,new Date().toISOString().slice(0,10)]);
     try{await writeBiz()}catch(writeError){
       m.biz.pop();
-      try{await api('mkt_unlink_business_source',{appId:appId,sheetId:sid},true)}catch(rollbackError){}
+      let release=null,releaseError='';
+      try{release=await api('mkt_unlink_business_source',{appId:appId,sheetId:sid},true);}
+      catch(rollbackError){releaseError=String(rollbackError&&rollbackError.message||rollbackError);}
+      if(!release||!release.ok)throw new Error('فشلت كتابة قائمة البزنسات؛ '+
+        (releaseError||String(release&&release.error||'تعذّر تحرير الارتباط المركزي'))+
+        '. تحقّق من ارتباط هذا البزنس قبل إعادة المحاولة.');
       throw writeError
     }
     renderMarket();
@@ -795,7 +800,11 @@ async function rmBiz(i){
     renderMarket()
   }catch(e){
     m.biz.splice(i,0,row);
-    try{await writeBiz()}catch(rollbackError){}
+    try{await writeBiz();}
+    catch(rollbackError){
+      alert('فشل تحرير الارتباط المركزي وتعذّرت استعادة صف البزنس في شيت المؤشر. لا تكرر الحذف قبل مراجعة BusinessSheets.');
+      return;
+    }
     alert(e.message||'تعذّر الحذف')
   }
 }
