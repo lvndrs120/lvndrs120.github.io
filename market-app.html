@@ -2305,7 +2305,9 @@ async function showSubscribeGate(forcePicker) {
 }
 
 const SUB_STAGE_LABEL = {
-  active: ['✅ فعّال', '#6EE7B7'], awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
+  active: ['✅ فعّال', '#6EE7B7'], expired: ['⛔ منتهٍ — لا تجديد', '#FCA5A5'],
+  cancelled: ['مُلغى', '#FCA5A5'], revoked: ['موقوف', '#FCA5A5'], rejected: ['مرفوض', '#FCA5A5'],
+  awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
   awaiting_otp: ['💳 بانتظار إكمال الدفع', '#FCD34D'], waitlisted: ['📝 في قائمة الانتظار', '#93C5FD']
 };
 function renderSubscriptionChooser(items) {
@@ -2314,7 +2316,7 @@ function renderSubscriptionChooser(items) {
   const cards = items.map((it, i) => {
     const lab = SUB_STAGE_LABEL[it.stage] || ['', '#ccc'];
     const meta = TIER_META[it.tier] || {};
-    const extra = it.stage === 'active' && it.endDate ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">حتى ' + esc(String(it.endDate).slice(0, 10)) + '</div>' : '';
+    const extra = it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '';
     return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
