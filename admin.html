@@ -841,8 +841,12 @@ async function loadMovementRequests() {
         const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_decide_movement', row: r.row, decision: b.dataset.d, token: AUTH_TOKEN }) });
         const d = await res.json();
         if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
-        showToast(b.dataset.d === 'approved' ? '✓ فُعّلت العضوية' : '✓ رُفض الطلب');
-        loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
+        if (d.status === 'payment_approved_waiting_agreement') {
+          showToast(d.agreementStatus === 'rejected' ? 'تم اعتماد الدفع، لكن الاتفاقية مرفوضة وتحتاج إلى تصحيح وإعادة إرسال.' : 'تم اعتماد الدفع؛ التفعيل ينتظر اعتماد الاتفاقية من الإدارة.');
+        } else {
+          showToast(b.dataset.d === 'approved' ? '✓ فُعّلت العضوية' : '✓ رُفض الطلب');
+        }
+        loadMovementRequests(); loadFundingForms(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
       } catch (e) { showToast('فشل الاتصال'); b.disabled = false; }
     });
   } catch (e) { }
