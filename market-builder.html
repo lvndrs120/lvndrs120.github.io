@@ -504,17 +504,33 @@ async function delMarket(){
   const t=($('dname').value||'').trim();
   if(t!==m.name){showMsg('m6','اكتب اسم المؤشر بالضبط للتأكيد');return}
   $('dbtn').disabled=true;showMsg('m6','جاري إيقاف التسجيل المركزي وتحرير المقعد…','info');
-  const tr=id=>gf('https://www.googleapis.com/drive/v3/files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+  const fileUrl=id=>'https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?fields=id,trashed';
+  const trashAndVerify=async id=>{
+    if(!id)throw new Error('تعذّر تحديد ملف من ملفات المؤشر للحذف.');
+    let state=await gf(fileUrl(id));
+    if(!state.trashed)await gf(fileUrl(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+    state=await gf(fileUrl(id));
+    if(state.trashed!==true)throw new Error('لم تؤكد Google نقل أحد ملفات المؤشر إلى سلة المهملات.');
+  };
   try{
     const appId=m.appId||await mktId(m.cfg.url);
     const retired=await api('mkt_delete',{appId:appId,backendUrl:m.cfg.url},true);
     if(!retired||!retired.ok)throw new Error((retired&&retired.message)||((retired&&retired.error)||'تعذّر تحرير مقعد المؤشر مركزياً'));
-    showMsg('m6','تم تحرير المقعد؛ جاري نقل ملفات المؤشر إلى سلة Drive…','info');
-    try{await gf('https://script.googleapis.com/v1/projects/'+m.cfg.scriptId+'/deployments/'+m.cfg.deploymentId,{method:'DELETE'})}catch(e){}
-    try{await tr(m.cfg.scriptId)}catch(e){}
-    await tr(m.sheetId);
+    showMsg('m6','تم تحرير المقعد والارتباطات؛ جاري إيقاف نشر المؤشر والتحقق من حذف ملفاته…','info');
+    if(m.cfg.scriptId&&m.cfg.deploymentId){
+      const base='https://script.googleapis.com/v1/projects/'+encodeURIComponent(m.cfg.scriptId)+'/deployments';
+      const listed=await gf(base);
+      const deployments=Array.isArray(listed.deployments)?listed.deployments:[];
+      const active=deployments.some(x=>String(x.deploymentId||'')===String(m.cfg.deploymentId));
+      if(active)await gf(base+'/'+encodeURIComponent(m.cfg.deploymentId),{method:'DELETE'});
+      const verified=await gf(base);
+      if((verified.deployments||[]).some(x=>String(x.deploymentId||'')===String(m.cfg.deploymentId)))
+        throw new Error('تعذّر التحقق من إيقاف نشر المؤشر؛ لم نكمل إزالة ملفاته من الواجهة.');
+    }
+    await trashAndVerify(m.cfg.scriptId);
+    await trashAndVerify(m.sheetId);
     S.markets=S.markets.filter(x=>x.sheetId!==m.sheetId);S.cur=null;saveCount();renderHome();
-  }catch(e){$('dbtn').disabled=false;showMsg('m6',e.message||'تعذّر الحذف')}
+  }catch(e){$('dbtn').disabled=false;showMsg('m6',(e.message||'تعذّر الحذف')+' يمكنك إعادة المحاولة؛ تحرير الارتباطات المركزية قابل لإعادة التنفيذ.')}
 }
 
 // ───── نقل بطاقة المؤشر إلى حساب GitHub الخاص بالمستخدم ─────
@@ -797,15 +813,23 @@ async function rmBiz(i){
     await writeBiz();
     const released=await api('mkt_unlink_business_source',{appId:appId,sheetId:sid},true);
     if(!released||!released.ok)throw new Error((released&&released.error)||'تعذّر تحرير ارتباط البزنس في السجل المركزي');
-    renderMarket()
+    renderMarket();
   }catch(e){
     m.biz.splice(i,0,row);
     try{await writeBiz();}
     catch(rollbackError){
-      alert('فشل تحرير الارتباط المركزي وتعذّرت استعادة صف البزنس في شيت المؤشر. لا تكرر الحذف قبل مراجعة BusinessSheets.');
+      alert('فشل تحرير الارتباط المركزي وتعذّرت استعادة صف البزنس في شيت المؤشر. لا تكرر العملية قبل مراجعة BusinessSheets.');
       return;
     }
-    alert(e.message||'تعذّر الحذف')
+    // The unlink request may have succeeded even if its response was lost.
+    // Re-assert the original binding after restoring the local row.
+    const rebound=await api('mkt_link_business_sources',{appId:appId,sheetIds:[sid]},true);
+    if(!rebound||!rebound.ok){
+      alert('أُعيد صف البزنس محلياً، لكن تعذّرت إعادة تأكيد ارتباطه المركزي ('+
+        String(rebound&&rebound.error||'فشل الاتصال')+'). لا تحاول نقله إلى مؤشر آخر قبل مراجعة الارتباط.');
+      return;
+    }
+    alert(e.message||'تعذّر الحذف');
   }
 }
 
