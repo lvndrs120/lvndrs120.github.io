@@ -732,9 +732,30 @@ async function syncFranchisePrivateBusinesses(m){
 }
 async function writeBiz(){
   const m=S.cur,rows=(m.biz||[]).filter(r=>r&&r[1]);
-  await clearVals(m.sheetId,'BusinessSheets!A2:C121');
-  if(rows.length)await putVals(m.sheetId,'BusinessSheets!A2',rows.map(r=>[r[1],r[0]||'',r[2]||'']));
-  m.biz=rows;
+  const range='BusinessSheets!A2:C121';
+  const previous=await getVals(m.sheetId,range);
+  const expected=rows.map(r=>[String(r[1]||''),String(r[0]||''),String(r[2]||'')]);
+  const sameRows=(actual,wanted)=>{
+    const normalized=(actual||[]).map(r=>[String(r&&r[0]||''),String(r&&r[1]||''),String(r&&r[2]||'')]);
+    return normalized.length===wanted.length&&wanted.every((r,i)=>r.every((v,j)=>v===normalized[i][j]));
+  };
+  try{
+    await clearVals(m.sheetId,range);
+    if(expected.length)await putVals(m.sheetId,'BusinessSheets!A2',expected);
+    const saved=await getVals(m.sheetId,range);
+    if(!sameRows(saved,expected))throw new Error('BUSINESS_SHEETS_WRITE_UNVERIFIED');
+    m.biz=rows;
+  }catch(writeError){
+    try{
+      await clearVals(m.sheetId,range);
+      if(previous.length)await putVals(m.sheetId,'BusinessSheets!A2',previous);
+      const restored=await getVals(m.sheetId,range);
+      if(!sameRows(restored,previous))throw new Error('BUSINESS_SHEETS_ROLLBACK_UNVERIFIED');
+    }catch(rollbackError){
+      throw new Error('BUSINESS_SHEETS_WRITE_AND_ROLLBACK_FAILED: '+String(rollbackError&&rollbackError.message||rollbackError));
+    }
+    throw writeError;
+  }
 }
 async function addBiz(){
   const m=S.cur,name=($('bname').value||'').trim(),sid=($('bsid').value||'').trim();
