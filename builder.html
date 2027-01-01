@@ -546,7 +546,7 @@ function renderDash(banner){
   if(incompleteReservation)h+='<div class="msg info" style="display:block">حُجز هذا التطبيق، لكن الإنشاء لم يكتمل بعد. استكمل إدخال بيانات المتجر لمتابعة نفس الحجز دون استهلاك سعة جديدة.</div>';
   else if(b.status==='trial')h+='<div class="msg info" style="display:block"><span id="left"></span><br>'+esc(b.note)+'<br>عضويتك تغطي الفتح — اضغط «فتح النسخة القابلة للنشر» بدون أي دفع إضافي.</div>';
   if(!incompleteReservation&&b.status==='expired')h+='<div class="msg err" style="display:block">'+esc(b.note)+'</div>';
-  if(!incompleteReservation&&(b.status==='trial'||b.status==='expired'))h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
+  if(!incompleteReservation&&b.status==='trial')h+='<button class="btn ok" id="unlBtn" onclick="unlock()">فتح النسخة القابلة للنشر</button><div id="m4" class="msg"></div>';
   if(b.backendUrl&&b.status!=='draft'){
     h+='<div class="card" id="actv"><h2>تفعيل الخلفية</h2><div class="small">جاري الفحص…</div></div>';
     if(b.scriptId&&b.deploymentId&&b.sheetId)h+='<div class="card"><h2>تحديث خلفية المتجر</h2><div class="small" style="line-height:1.9">يقرأ إعدادات متجرك الحالية من شيتك، ثم يحدّث كود Apps Script إلى آخر قالب متاح وينشر إصداراً جديداً على نفس رابط الخلفية. لا يغيّر الأصناف أو الأسعار أو بيانات الدفع أو الطلبات.</div><button class="btn" id="updBackendBtn" onclick="updateStoreBackend()">تحديث الخلفية الآن</button><div id="updBackendMsg" class="msg"></div></div>';
