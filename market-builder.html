@@ -296,7 +296,7 @@ function drawHome(h){
 function renderNew(tier){
   if(tier)S.createTier=tier;
   const t=S.createTier||mkTier();
-  if(S.tiers.indexOf(t)<0){S.createTier='';alert('انتهت صلاحية هذه العضوية أو لا توجد عضوية فعّالة. المؤشرات القائمة محفوظة، لكن إنشاء مؤشر جديد يتطلب تجديد الاشتراك.');renderHome();return;}
+  if(S.tiers.indexOf(t)<0){S.createTier='';alert('انتهت صلاحية هذه العضوية أو لا توجد عضوية فعّالة. المؤشرات القائمة محفوظة، لكن لا يمكن تجديد العضوية المنتهية أو إنشاء مؤشرات جديدة بها.');renderHome();return;}
   const label=t==='tycoon'?'تايكون المجال':(t==='tycoon_sector'?'تايكون القطاع':'الفرانشايز');
   $('app').innerHTML='<h1>إنشاء مؤشر — '+label+'</h1><p class="sub">سيُربط المؤشر بمقعد من نوع '+label+' ولا يمكن نقله إلى نوع آخر.</p><div class="card"><label>اسم المؤشر</label><input id="mname" maxlength="60" placeholder="مثال: سوق المطاعم"><div class="small" style="margin-top:12px">لون المؤشر:</div>'+mkSwatches(S.newAcc,'pickNewAcc')+'<div class="small" style="margin-top:8px">يُنشأ المؤشر في حسابك: '+esc(EMAIL)+'</div><button class="btn" style="margin-top:12px" onclick="createMarket()">إنشاء</button><button class="btn sec" onclick="renderHome()">رجوع</button><div id="m1" class="msg"></div></div>';
 }
