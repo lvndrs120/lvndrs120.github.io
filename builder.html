@@ -631,7 +631,7 @@ async function editBuild(){
 }
 async function deleteBuild(){
   const b=S.cur;
-  if(!confirm('حذف بزنس «'+b.name+'» نهائياً؟\\nسيُحذف تطبيقه وشيت الطلبات وخلفية Apps Script وبياناته وطلب ربطه، ويُزال من المؤشر المرتبط إن وُجد، ويُحرر مقعد البناء المدفوع لإعادة استخدامه. يبقى اشتراك Franchise نفسه نشطاً. لا يمكن التراجع.'))return;
+  if(!confirm('حذف بزنس «'+b.name+'» نهائياً؟\\nسيُحذف تطبيقه وشيت الطلبات وخلفية Apps Script وبياناته وطلب ربطه، ويُزال من المؤشر المرتبط إن وُجد، ويُحرر مقعد البناء المدفوع لإعادة استخدامه. يبقى اشتراكك الذي منحك حصة البناء نشطاً. لا يمكن التراجع.'))return;
   try{
     const j=await api('appb_delete',{appId:b.appId},true);
     if(j.error)throw new Error(j.message||j.error);
