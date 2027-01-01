@@ -631,9 +631,8 @@ async function editBuild(){
 }
 async function deleteBuild(){
   const b=S.cur;
-  if(!confirm('حذف متجر «'+b.name+'»؟\nسيتوقف المتجر والتطبيق ويُحذف سكربته من حسابك، ويبقى شيت الطلبات عندك. لا يمكن التراجع.'))return;
+  if(!confirm('حذف بزنس «'+b.name+'» نهائياً؟\\nسيُحذف تطبيقه وشيت الطلبات وخلفية Apps Script وبياناته وطلب ربطه، ويُزال من المؤشر المرتبط إن وُجد، ويُحرر مقعد البناء المدفوع لإعادة استخدامه. يبقى اشتراك Franchise نفسه نشطاً. لا يمكن التراجع.'))return;
   try{
-    if(b.scriptId){try{await gAuth();await gf('https://www.googleapis.com/drive/v3/files/'+b.scriptId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){}}
     const j=await api('appb_delete',{appId:b.appId},true);
     if(j.error)throw new Error(j.message||j.error);
     boot();
