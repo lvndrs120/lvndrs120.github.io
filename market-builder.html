@@ -622,10 +622,14 @@ function renderMarket(){
   const m=S.cur,n=(m.biz||[]).filter(r=>r&&r[1]).length;
   let h='<h1>'+esc(m.name)+'</h1><p class="sub">'+(m.tier==='tycoon'?'تايكون المجال':(m.tier==='tycoon_sector'?'تايكون القطاع':'مؤشر الفرانشايز'))+' · المقعد '+(m.slotNo||'—')+'</p><div class="card small">البزنسات المرتبطة بهذا المؤشر: '+n+' / 120</div>';
   h+='<div id="mtrial"></div>';
-  h+='<div class="card"><h2>ربط بزنس موجود بالمؤشر</h2><div class="small" style="line-height:1.9">هذه وظيفة ربط وإدارة للمؤشر فقط، وليست أداة لبناء التطبيقات. أنشئ التطبيق من مساحة بناء التطبيقات المستقلة في مقر اشتراكك أولاً، ثم أدخل اسم البزنس ومعرّف شيت الطلبات للتحقق من ملكيته وربطه بهذا المؤشر. هذا المؤشر لا يمنح صلاحية بناء التطبيقات.</div><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>البزنسات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
+  if(m.tier==='franchise'){
+    h+='<div class="card"><h2>بزنسات سوق الفرانشايز المعتمدة</h2><div class="small" style="line-height:1.9">تُضاف البزنسات إلى هذا المؤشر تلقائياً بعد تقديم طلب البزنس من بوابة الفرانشايز واعتماد الإدارة. لا توجد إضافة أو إزالة مباشرة من لوحة المؤشر؛ كل مقعد مرتبط بطلب معتمد وبالتطبيق المملوك لصاحب الامتياز.</div><div style="margin-top:12px"><b>البزنسات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map(r=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div></div>').join('')+'</div>';
+  }else{
+    h+='<div class="card"><h2>ربط بزنس موجود بالمؤشر</h2><div class="small" style="line-height:1.9">هذه وظيفة ربط وإدارة للمؤشر فقط، وليست أداة لبناء التطبيقات. أنشئ التطبيق من مساحة بناء التطبيقات المستقلة في مقر اشتراكك أولاً، ثم أدخل اسم البزنس ومعرّف شيت الطلبات للتحقق من ملكيته وربطه بهذا المؤشر. هذا المؤشر لا يمنح صلاحية بناء التطبيقات.</div><label>اسم البزنس</label><input id="bname" maxlength="80" placeholder="اسم البزنس"><label>معرّف Google Sheet فقط</label><input id="bsid" maxlength="80" dir="ltr" placeholder="معرّف الشيت"><button class="btn" style="margin-top:10px" onclick="addBiz()">التحقق والإضافة إلى هذا المؤشر</button><div id="m2" class="msg"></div><div style="margin-top:12px"><b>البزنسات المرتبطة: '+n+' / 120</b></div>'+(m.biz||[]).filter(r=>r&&r[1]).map((r,i)=>'<div class="card" style="margin-top:8px"><b>'+esc(r[0])+'</b><div class="small" dir="ltr">'+esc(r[1])+'</div><button class="btn bad sm" style="margin-top:6px" onclick="rmBiz('+i+')">إزالة من هذا المؤشر</button></div>').join('')+'</div>';
+  }
   h+='<div class="card" id="hcard"><h2>حالة المؤشر</h2><div class="small">جاري الفحص…</div></div>';
-  h+='<div class="card"><h2>رابط بطاقة المؤشر</h2><a class="link" href="'+esc(viewLink(m))+'" target="_blank" rel="noopener">'+esc(viewLink(m))+'</a><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\''+esc(viewLink(m))+'\');this.textContent=\'تم النسخ ✓\'">نسخ الرابط</button></div>';
-  h+='<div class="card"><h2>لوحة إدارة المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">نفس لوحة أدمن لاڤندرز تماماً: التطبيقات المرتبطة، المشتركون واعتماد الاشتراكات، الإشعارات، وكل ما فيها. سجّل الدخول ببريدك <b dir="ltr">'+esc(EMAIL)+'</b>.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(adminLink(m))+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>';
+  h+='<div class="card"><h2>رابط بطاقة المؤشر</h2><a class="link" href="'+esc(viewLink(m))+'" target="_blank" rel="noopener">'+esc(viewLink(m))+'</a><button class="btn sec sm" style="margin-top:8px" onclick="copyTxt(\\''+esc(viewLink(m))+'\\');this.textContent=\\'تم النسخ ✓\\'">نسخ الرابط</button></div>';
+  h+='<div class="card"><h2>لوحة إدارة المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">لوحة إدارة مستقلة لهذا المؤشر: البزنسات المرتبطة، حالة البيانات، وإعدادات المؤشر. سجّل الدخول ببريدك <b dir="ltr">'+esc(EMAIL)+'</b>.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(adminLink(m))+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>';
   h+='<div class="card"><h2>لون المؤشر</h2><div class="small">لون العناوين والتمييز في بطاقة مؤشرك.</div>'+mkSwatches(m.acc,'pickMAcc')+'<div id="m9" class="msg"></div></div>';
   h+=planCard(m);
   h+='<div class="card"><h2>خلفية المؤشر</h2>'+mImgBox(m)+'</div>';
@@ -634,7 +638,7 @@ function renderMarket(){
   h+='<div class="card"><h2>تحديث الخلفية</h2><div class="small" style="line-height:1.9;margin-bottom:8px">إن ظهر خطأ عند فتح رابط البطاقة، اضغط هنا لتثبيت آخر نسخة من كود المؤشر في حسابك (يبقى الرابط نفسه).</div><button class="btn sec" onclick="updateBackend()">تحديث الخلفية</button><div id="m3" class="msg"></div></div>';
   h+='<div class="card"><h2>حذف المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">يُوقف رابط البطاقة ويُنقل شيت المؤشر وكوده إلى سلة Drive في حسابك (تستطيع استعادتهما منها). لا يمسّ شيتات البزنسات ولا متاجرها. بعد الحذف يتحرر مقعد من حدّك.</div><label>اكتب اسم المؤشر للتأكيد</label><input id="dname" maxlength="60"><button class="btn bad" id="dbtn" style="margin-top:10px" onclick="delMarket()">حذف المؤشر</button><div id="m6" class="msg"></div></div>';
   h+='<div class="card"><h2>الشيت الكامل</h2><a class="link" href="https://docs.google.com/spreadsheets/d/'+esc(m.sheetId)+'" target="_blank" rel="noopener">فتح الشيت في حسابك</a></div>';
-  h+='<button class="btn sec" onclick="renderHome()">العودة إلى مقر إدارة المؤشرات والتطبيقات</button>';
+  h+='<button class="btn sec" onclick="renderHome()">العودة إلى مقر إدارة المؤشر</button>';
   $('app').innerHTML=h;
 }
 async function mktTrialUI(){
@@ -671,8 +675,9 @@ async function syncFranchisePrivateBusinesses(m){
   const appId=m.apkId||await mktId(m.cfg.url);
   const requests=(hub.franchise.requests||[]).filter(r=>
     r&&r.requestId&&r.status==='approved'&&r.placement==='private'&&
-    String(r.marketId||'')===appId&&!r.marketLinkedAt&&SHEETRX.test(String(r.sheetId||''))
+    String(r.marketId||'')===appId&&SHEETRX.test(String(r.sheetId||''))
   );
+  const unlinkedRequests=requests.filter(r=>!r.marketLinkedAt);
   if(!requests.length)return 0;
   const requestedSheets=requests.map(r=>String(r.sheetId));
   if(new Set(requestedSheets).size!==requestedSheets.length)throw new Error('توجد طلبات فرانشايز مكررة للشيت نفسه؛ يلزم تصحيحها قبل الربط');
@@ -693,8 +698,10 @@ async function syncFranchisePrivateBusinesses(m){
     const savedIds=new Set((saved||[]).map(r=>String(r[0]||'')));
     if(merged.some(r=>!savedIds.has(String(r[1]))))throw new Error('تعذّر التحقق من حفظ كل البزنسات في شيت المؤشر');
   }
-  const marked=await api('builder_mark_business_linked',{marketId:appId,requestIds:requests.map(r=>r.requestId)},true);
-  if(!marked||!marked.ok)throw new Error((marked&&marked.error)||'تمت كتابة البزنسات لكن تعذّر تثبيت سجل الربط المركزي؛ أعد فتح المؤشر للمحاولة مجدداً');
+  if(unlinkedRequests.length){
+    const marked=await api('builder_mark_business_linked',{marketId:appId,requestIds:unlinkedRequests.map(r=>r.requestId)},true);
+    if(!marked||!marked.ok)throw new Error((marked&&marked.error)||'تمت كتابة البزنسات لكن تعذّر تثبيت سجل الربط المركزي؛ أعد فتح المؤشر للمحاولة مجدداً');
+  }
   return added;
 }
 async function writeBiz(){
