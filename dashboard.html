@@ -1159,8 +1159,17 @@ function bhFranchiseHtml(f) {
     const sl = slotBy[i], c = i > paid ? 'rgba(255,255,255,.08)' : (sl && sl.status === 'live' ? '#10B981' : (sl && sl.name ? '#C9A84C' : 'rgba(201,168,76,.35)'));
     dots += '<i title="' + i + '" style="width:9px;height:9px;border-radius:3px;background:' + c + ';display:block;"></i>';
   }
+  const requestByIdx={};(f.requests||[]).forEach(function(r){
+    const idx=Number(r.idx),prior=requestByIdx[idx],active=['pending','approved','deleting'].indexOf(String(r.status||''))>=0;
+    if(!prior||active||['pending','approved','deleting'].indexOf(String(prior.status||''))<0)requestByIdx[idx]=r;
+  });
   const rows = []; const show = Math.min(total, Math.max(paid, 0));
-  for (let i = 1; i <= show; i++) rows.push(bhSlotRow('franchise', i, slotBy[i], false));
+  for (let i = 1; i <= show; i++) {
+    const req=requestByIdx[i],market=(f.markets||[]).find(function(m){return req&&m.id===req.marketId;});
+    const dest=req?(req.placement==='platform'?'مؤشر المنصة العامة':'مؤشر الامتياز الخاص'+(market?' «'+market.name+'»':'')):'';
+    const state=req?(req.status==='deleting'?' · جارٍ الحذف':(req.status==='pending'?' · بانتظار مراجعة الإدارة':(req.status==='approved'?' · معتمد':(req.status==='rejected'?' · مرفوض':'')))):'';
+    rows.push(bhSlotRow('franchise',i,slotBy[i],false)+(dest?'<div style="font-size:10.5px;color:var(--text-faint);margin:-3px 2px 4px 36px;">وجهة التطبيق: '+esc(dest+state)+'</div>':''));
+  }
   if (paid < total) rows.push(bhSlotRow('franchise', paid + 1, null, true));
   const pend = f.pendingStage === 'awaiting_review' ? '<div style="font-size:12px;color:var(--gold);margin-top:10px;">دفعتك قيد المراجعة ⏳</div>' : '';
   return '<div class="glass" style="padding:20px 16px;margin-bottom:16px;position:relative;overflow:hidden;">' +
@@ -1169,10 +1178,10 @@ function bhFranchiseHtml(f) {
     '<div dir="ltr" style="font-family:\'Playfair Display\',serif;font-size:46px;line-height:1;color:var(--gold);">' + paid + '<span style="font-size:20px;color:var(--text-dim);"> / ' + total + '</span></div>' +
     '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">مقعداً مدفوعاً — كل مقعد يخصص لبزنس/براند وتطبيق مستقل، وتختار لكل طلب مؤشر المنصة أو مؤشر الامتياز الخاص.</div></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:16px auto 6px;max-width:300px;direction:ltr;">' + dots + '</div>' +
-    '<div style="display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--text-faint);margin-bottom:14px;"><span>■ يعمل</span><span style="color:#C9A84C">■ مُسمّى</span><span style="color:rgba(201,168,76,.6)">■ مدفوع</span><span>■ مقفل</span></div>' +
+    '<div style="display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--text-faint);margin-bottom:14px;"><span>■ معتمد</span><span style="color:#C9A84C">■ مُسمّى</span><span style="color:rgba(201,168,76,.6)">■ مدفوع</span><span>■ مقفل</span></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;">' +
     bhKpi('المدفوع', '$' + f.paidUsd, '#6EE7B7') + bhKpi('المتبقي', '$' + f.remainingUsd, 'var(--gold)') +
-    bhKpi('بزنسات مسمّاة', '<span dir="ltr">' + named + ' / ' + paid + '</span>', '#fff') + bhKpi('تعمل في سوقك', live, '#10B981') + '</div>' +
+    bhKpi('بزنسات مسمّاة', '<span dir="ltr">' + named + ' / ' + paid + '</span>', '#fff') + bhKpi('بزنسات معتمدة', live, '#10B981') + '</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-top:12px;"><span>تقدّم تمويل الامتياز</span><span>' + pct + '%</span></div>' +
     bhBar(pct, '#34D399') +
     (done ? '<div style="text-align:center;font-size:14px;color:#6EE7B7;margin-bottom:12px;">اكتملت المقاعد الـ120 ✓ لا توجد تسوية إضافية.</div>'
