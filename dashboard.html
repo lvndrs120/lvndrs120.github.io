@@ -2107,7 +2107,7 @@ function renderSubscriptionChooser(items) {
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
     const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
-    return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
+    return `<button data-sub-idx="${i}" ${['expired', 'cancelled', 'revoked', 'rejected'].indexOf(String(it.stage || '')) !== -1 ? 'disabled aria-disabled="true"' : ''} style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
         <span style="font-size:11px;color:${lab[1]};">${lab[0]}</span>
@@ -4924,7 +4924,7 @@ function renderSubscriptionChooser(items) {
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
     const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
-    return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
+    return `<button data-sub-idx="${i}" ${['expired', 'cancelled', 'revoked', 'rejected'].indexOf(String(it.stage || '')) !== -1 ? 'disabled aria-disabled="true"' : ''} style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
         <span style="font-size:11px;color:${lab[1]};">${lab[0]}</span>
@@ -7737,7 +7737,7 @@ function renderSubscriptionChooser(items) {
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
     const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
-    return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
+    return `<button data-sub-idx="${i}" ${['expired', 'cancelled', 'revoked', 'rejected'].indexOf(String(it.stage || '')) !== -1 ? 'disabled aria-disabled="true"' : ''} style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
         <span style="font-size:11px;color:${lab[1]};">${lab[0]}</span>
@@ -10554,7 +10554,7 @@ function renderSubscriptionChooser(items) {
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
     const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
-    return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
+    return `<button data-sub-idx="${i}" ${['expired', 'cancelled', 'revoked', 'rejected'].indexOf(String(it.stage || '')) !== -1 ? 'disabled aria-disabled="true"' : ''} style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
         <span style="font-size:11px;color:${lab[1]};">${lab[0]}</span>
