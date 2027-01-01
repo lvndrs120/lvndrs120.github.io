@@ -234,8 +234,9 @@ async function loadMarkets(){
     if(registry&&registry.ok){
       const bySheet=new Map((registry.items||[]).filter(x=>x.sheetId).map(x=>[x.sheetId,x]));
       S.markets=S.markets.map(m=>{const x=bySheet.get(m.sheetId);return Object.assign(m,x?{
-        tier:x.tier,slotNo:x.slotNo,appId:x.appId,membershipActive:!!x.membershipActive,
-        membershipState:String(x.membershipState||''),membershipEndAt:String(x.membershipEndAt||'')
+        tier:x.tier,slotNo:x.slotNo,appId:x.appId,backendUrl:String(x.backendUrl||''),
+        membershipActive:!!x.membershipActive,membershipState:String(x.membershipState||''),
+        membershipEndAt:String(x.membershipEndAt||'')
       }:{});});
     }
     S.trial=!S.ent&&S.markets.length===0;
@@ -421,9 +422,24 @@ async function openMarket(i){
   try{
     const cv=await getVals(m.sheetId,'Config!A1:F1'),cr=cv[0]||[];try{m.plans=JSON.parse(cr[5]||'{}')||{}}catch(e){m.plans={}}m.home=/^https:\/\/[a-z0-9-]{1,39}\.github\.io\/[a-z0-9._-]{1,100}\/$/.test(cr[2]||'')?cr[2]:'';m.apkHosted=/^https:\/\/github\.com\/[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}\/raw\/main\/apk\/[A-Za-z0-9._-]{1,80}\.apk$/.test(cr[3]||'')?cr[3]:'';const cfg=JSON.parse(cr[0]||'null');m.acc=MKRX.test(cr[4]||'')?cr[4]:'';m.img=/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]{10,80}&sz=w\d{3,4}$/.test(cr[1]||'')?cr[1]:'';
     if(!cfg){$('app').innerHTML='<div class="card"><div class="msg err" style="display:block">إعداد هذا المؤشر لم يكتمل.</div><button class="btn" style="margin-top:10px" onclick="resumeMarket('+i+')">إكمال الإعداد</button><button class="btn sec" onclick="renderHome()">رجوع</button></div>';return}
-    m.cfg=cfg;const rg=await api('mkt_register',{backendUrl:cfg.url,name:cfg.name,sheetId:m.sheetId,tier:cfg.tier},true);
-    if(!rg||rg.error||!rg.sec)throw new Error((rg&&rg.message)||((rg&&rg.error)||'MARKET_REGISTRATION_UNCONFIRMED'));
-    m.appId=rg.appId||m.appId;m.tier=rg.tier||cfg.tier;m.slotNo=rg.slotNo||m.slotNo;
+    m.cfg=cfg;
+    let rg=null;
+    if(m.membershipActive===false){
+      // Expiry removes entitlement, not ownership. Reuse the already-registered
+      // identity/secret so the owner can still open and recover the retained market.
+      const registeredId=await mktId(cfg.url);
+      if((m.appId&&m.appId!==registeredId)||(m.backendUrl&&m.backendUrl!==cfg.url))
+        throw new Error('MARKET_REGISTRATION_IDENTITY_CONFLICT');
+      const savedSecret=(await getVals(m.sheetId,'Config!G1:G1'))[0]&&
+        (await getVals(m.sheetId,'Config!G1:G1'))[0][0]||'';
+      if(!/^[A-Fa-f0-9]{32}$/.test(String(savedSecret||'')))
+        throw new Error('MARKET_OWNER_SECRET_UNAVAILABLE');
+      rg={appId:registeredId,sec:String(savedSecret),tier:m.tier||cfg.tier,slotNo:m.slotNo||0,retainedAfterExpiry:true};
+    }else{
+      rg=await api('mkt_register',{backendUrl:cfg.url,name:cfg.name,sheetId:m.sheetId,tier:cfg.tier},true);
+      if(!rg||rg.error||!rg.sec)throw new Error((rg&&rg.message)||((rg&&rg.error)||'MARKET_REGISTRATION_UNCONFIRMED'));
+    }
+    m.appId=rg.appId||m.appId;m.tier=rg.tier||m.tier||cfg.tier;m.slotNo=rg.slotNo||m.slotNo;
     let cur='';try{cur=(await getVals(m.sheetId,'Config!G1:G1'))[0][0]||''}catch(e){}
     if(cur!==rg.sec)await putVals(m.sheetId,'Config!G1',[[rg.sec]]);
     try{m.biz=(await getVals(m.sheetId,'BusinessSheets!A2:B200')).map(r=>[r[1]||'',r[0]||''])}catch(e){m.biz=[]}
