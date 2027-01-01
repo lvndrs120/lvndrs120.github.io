@@ -2292,7 +2292,7 @@ async function showSubscribeGate(forcePicker) {
         try { if (JSON.stringify(fr) !== JSON.stringify(subs) && document.getElementById('subscribeGateModal').style.display === 'block' && document.querySelector('[data-sub-idx]')) renderSubscriptionChooser(fr.items || []); } catch (e) {}
       });
     }
-    if (subs.items.length >= 2 || (forcePicker === true && (subs.items.length >= 1 || currentRole === 'participant'))) return renderSubscriptionChooser(subs.items);
+    if (subs.items.length >= 2 || subs.items.some(x => ['expired', 'cancelled', 'revoked', 'rejected'].indexOf(String(x.stage || '')) !== -1) || (forcePicker === true && (subs.items.length >= 1 || currentRole === 'participant'))) return renderSubscriptionChooser(subs.items);
     const q = subs.items.length === 1
       ? '&tier=' + encodeURIComponent(subs.items[0].tier) + '&country=' + encodeURIComponent(subs.items[0].country || '')
       : '';
