@@ -1328,7 +1328,12 @@ async function loadFundingForms() {
       try {
         const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'decide_funding_form', sheetId: rows[+b.dataset.fd].sheetId, decision: b.dataset.d, token: AUTH_TOKEN }) });
         const d = await res.json();
-        if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
+        if (d.error) {
+          showToast(d.error === 'AGREEMENT_INCOMPLETE'
+            ? 'لا يمكن اعتماد اتفاقية غير مكتملة. الخانات المطلوبة: ' + (d.missing || []).join('، ')
+            : 'خطأ: ' + d.error);
+          b.disabled = false; return;
+        }
         const ac = d.activated;
         showToast(ac && ac.activated ? '✓ تم — وفُعّلت العضوية' : (ac && ac.error ? '✓ قُبل النموذج، لكن: ' + ac.error : '✓ تم'));
         loadFundingForms(); loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist();
