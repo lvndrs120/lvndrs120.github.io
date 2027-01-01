@@ -210,8 +210,9 @@ async function boot(){
   if(j.error){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(j.error)+'</div><button class="btn sec" onclick="boot()">إعادة المحاولة</button></div>';return}
   const act=((j.items)||[]).filter(i=>i.stage==='active'&&LIMITS[i.tier]);
   S.tiers=act.map(i=>i.tier);S.ent=act.length>0;S.trial=!S.ent;
-  if(S.createTier&&S.tiers.indexOf(S.createTier)<0){const tierLabel=S.createTier==='tycoon'?'تايكون المجال':(S.createTier==='tycoon_sector'?'تايكون القطاع':'الفرانشايز');$('app').innerHTML='<div class="card"><div class="msg err" style="display:block">هذه الصفحة تتطلب عضوية '+tierLabel+' فعّالة في الحساب الذي سجلت الدخول به.</div><a class="btn sec" href="index.html?home=1#p/movement">إدارة الاشتراك</a><button class="btn sec" onclick="boot()">إعادة فحص العضوية</button></div>';return}
-  S.allowed=S.ent?act.reduce((a,i)=>a+LIMITS[i.tier],0):1;
+  // An expired membership must not erase the owner's route to existing markets.
+  // The central registry supplies their retained tier/seat data after Google connects.
+  S.allowed=S.ent?act.reduce((a,i)=>a+LIMITS[i.tier],0):0;
   renderHome();
 }
 function saveCount(){try{const k=String(EMAIL).toLowerCase();localStorage.setItem('lavndr_mkt_'+k,JSON.stringify({n:S.markets.length,t:Date.now()}));localStorage.setItem('lavndr_mktl_'+k,JSON.stringify(S.markets.map(m=>({sheetId:m.sheetId,name:m.name}))))}catch(e){}}
@@ -232,13 +233,19 @@ async function loadMarkets(){
     const registry=await api('mkt_market_slots');
     if(registry&&registry.ok){
       const bySheet=new Map((registry.items||[]).filter(x=>x.sheetId).map(x=>[x.sheetId,x]));
-      S.markets=S.markets.map(m=>{const x=bySheet.get(m.sheetId);return Object.assign(m,x?{tier:x.tier,slotNo:x.slotNo,appId:x.appId}:{});});
+      S.markets=S.markets.map(m=>{const x=bySheet.get(m.sheetId);return Object.assign(m,x?{
+        tier:x.tier,slotNo:x.slotNo,appId:x.appId,membershipActive:!!x.membershipActive,
+        membershipState:String(x.membershipState||''),membershipEndAt:String(x.membershipEndAt||'')
+      }:{});});
     }
+    S.trial=!S.ent&&S.markets.length===0;
     S.listed=true;saveCount();renderHome();showMsg('m0','تم التحديث: '+S.markets.length+' مؤشر في حسابك','info')
   }catch(e){showMsg('m0',googleApiErrorText(e))}
 }
 function drawHome(h){
-  const types=S.createTier?[S.createTier]:(['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0).length?['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0):(S.trial?['trial']:[]));
+  const knownTypes=['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0||S.markets.some(m=>m&&m.tier===t));
+  const types=S.createTier?[S.createTier]:(PAGE_MODE==='apps'?['tycoon','tycoon_sector','franchise'].filter(t=>S.tiers.indexOf(t)>=0):
+    (knownTypes.length?knownTypes:(S.trial?['trial']:[])));
   h+='<div class="card"><b>'+(PAGE_MODE==='apps'?'اختر المؤشر لبناء تطبيقاته':'مقر إدارة مؤشرات الفرانشايز وتايكون')+'</b><div class="small" style="line-height:1.9;margin-top:6px">'+(PAGE_MODE==='apps'?'تظهر هنا المؤشرات القائمة فقط. افتح مساحة البناء الخاصة بالمؤشر المطلوب؛ ولا تُنشأ المؤشرات أو تُدار من هذه الصفحة.':'اختر بطاقة المقعد المطلوب. كل بطاقة تمثل مؤشراً مستقلاً، وتفتح لوحة بنائه وإدارته الخاصة. سعة كل مؤشر 120 بزنساً.')+'</div><a class="link" href="#" onclick="loadMarkets();return false">تحديث القائمة من حساب Google</a><div id="m0" class="msg"></div></div>';
   if(PAGE_MODE!=='apps'&&['franchise','tycoon','tycoon_sector'].includes(PAGE_TIER)){
     h+='<div class="card"><h2>بوابة بناء تطبيقات الطلبات</h2><div class="small" style="line-height:1.9;margin:8px 0">أنشئ تطبيقات طلبات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم. هذا المسار مستقل عن مقاعد المؤشر الخاص؛ فالمقاعد تحدد سعة إدراج البزنسات في المؤشر، ولا تحدد عدد التطبيقات التي يمكنك بناؤها.</div><a class="btn sec" href="builder.html?path='+encodeURIComponent(PAGE_TIER)+'">فتح بوابة بناء التطبيقات</a></div>';
@@ -249,7 +256,10 @@ function drawHome(h){
   types.forEach(t=>{
     const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
     const title=t==='tycoon'?'تايكون المجال — 20 مؤشراً':(t==='tycoon_sector'?'تايكون القطاع — 400 سوق':(t==='trial'?'مؤشر تجريبي واحد — 24 ساعة':'فرانشايز'));
-    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div><div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>';
+    const tierActive=S.tiers.indexOf(t)>=0;
+    h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div>'+
+      (tierActive?'<div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>':
+      '<div class="small" style="margin:8px 0 12px;color:#D9A441">العضوية غير فعّالة حالياً. مؤشراتك وبياناتها ومقاعدها محفوظة؛ جدد الاشتراك لاستعادة صلاحيات البناء والإضافة. يمكنك فتح مؤشراتك القائمة.</div>');
     items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1));
     const bySlot=new Map();
     items.forEach(x=>{const n=Number(x.m.slotNo)||0;if(n>=1&&n<=cap&&!bySlot.has(n))bySlot.set(n,x)});
@@ -268,7 +278,7 @@ function drawHome(h){
         }else{
           h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · إدارة المؤشر وإضافة البزنسات · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنساً مرتبطاً</div></div>';
         }
-      }else if(PAGE_MODE!=='apps'){
+      }else if(PAGE_MODE!=='apps'&&tierActive){
         h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(&quot;'+t+'&quot;):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
       }
     }
@@ -284,7 +294,9 @@ function drawHome(h){
 }
 function renderNew(tier){
   if(tier)S.createTier=tier;
-  const t=S.createTier||mkTier(),label=t==='tycoon'?'تايكون المجال':(t==='tycoon_sector'?'تايكون القطاع':'الفرانشايز');
+  const t=S.createTier||mkTier();
+  if(S.tiers.indexOf(t)<0){S.createTier='';alert('انتهت صلاحية هذه العضوية أو لا توجد عضوية فعّالة. المؤشرات القائمة محفوظة، لكن إنشاء مؤشر جديد يتطلب تجديد الاشتراك.');renderHome();return;}
+  const label=t==='tycoon'?'تايكون المجال':(t==='tycoon_sector'?'تايكون القطاع':'الفرانشايز');
   $('app').innerHTML='<h1>إنشاء مؤشر — '+label+'</h1><p class="sub">سيُربط المؤشر بمقعد من نوع '+label+' ولا يمكن نقله إلى نوع آخر.</p><div class="card"><label>اسم المؤشر</label><input id="mname" maxlength="60" placeholder="مثال: سوق المطاعم"><div class="small" style="margin-top:12px">لون المؤشر:</div>'+mkSwatches(S.newAcc,'pickNewAcc')+'<div class="small" style="margin-top:8px">يُنشأ المؤشر في حسابك: '+esc(EMAIL)+'</div><button class="btn" style="margin-top:12px" onclick="createMarket()">إنشاء</button><button class="btn sec" onclick="renderHome()">رجوع</button><div id="m1" class="msg"></div></div>';
 }
 const MK_COLORS=['#C9A84C','#10B981','#38BDF8','#F472B6','#FB923C','#A78BFA'];
