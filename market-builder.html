@@ -748,14 +748,32 @@ async function addBiz(){
     const result=results.length?results[results.length-1]:null;
     if(!verified||!verified.ok||!result||!result.valid||Number(verified.invalidCount||0)>0)
       throw new Error((result&&!result.valid&&result.error)||(results.find(x=>!x.valid)||{}).error||verified.error||'تعذّر التحقق من ملكية التطبيقات واكتمال بنائها');
+    const bound=await api('mkt_link_business_sources',{appId:appId,sheetIds:linked.concat([sid])},true);
+    if(!bound||!bound.ok)throw new Error((bound&&bound.error)||'تعذّر تثبيت ارتباط البزنس بالمؤشر');
     (m.biz=m.biz||[]).push([result.name||name,sid,new Date().toISOString().slice(0,10)]);
-    try{await writeBiz()}catch(writeError){m.biz.pop();throw writeError}
+    try{await writeBiz()}catch(writeError){
+      m.biz.pop();
+      try{await api('mkt_unlink_business_source',{appId:appId,sheetId:sid},true)}catch(rollbackError){}
+      throw writeError
+    }
     renderMarket();
   }catch(e){showMsg('m2',e.message||'تعذّرت الإضافة')}
 }
 async function rmBiz(i){
   const m=S.cur;if(!confirm('حذف هذا البزنس من المؤشر؟'))return;
-  m.biz.splice(i,1);try{await writeBiz();renderMarket()}catch(e){alert(e.message||'تعذّر الحذف')}
+  const row=m.biz[i],sid=String(row&&row[1]||'').trim(),appId=m.apkId||await mktId(m.cfg.url);
+  if(!row||!sid)return;
+  m.biz.splice(i,1);
+  try{
+    await writeBiz();
+    const released=await api('mkt_unlink_business_source',{appId:appId,sheetId:sid},true);
+    if(!released||!released.ok)throw new Error((released&&released.error)||'تعذّر تحرير ارتباط البزنس في السجل المركزي');
+    renderMarket()
+  }catch(e){
+    m.biz.splice(i,0,row);
+    try{await writeBiz()}catch(rollbackError){}
+    alert(e.message||'تعذّر الحذف')
+  }
 }
 
 
