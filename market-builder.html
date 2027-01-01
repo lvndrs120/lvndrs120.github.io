@@ -260,7 +260,7 @@ function drawHome(h){
     const tierActive=S.tiers.indexOf(t)>=0;
     h+='<section class="card"><h2>'+title+'</h2><div class="small">المقاعد المستخدمة: '+items.length+' / '+cap+' · السعة الكلية: '+(cap*120).toLocaleString('en-US')+' بزنس</div>'+
       (tierActive?'<div class="small" style="margin:8px 0 12px">اختر بطاقة موجودة لفتحها، أو بطاقة شاغرة لإنشاء مؤشر في المقعد التالي المتاح.</div>':
-      '<div class="small" style="margin:8px 0 12px;color:#D9A441">العضوية غير فعّالة حالياً. مؤشراتك وبياناتها ومقاعدها محفوظة؛ جدد الاشتراك لاستعادة صلاحيات البناء والإضافة. يمكنك فتح مؤشراتك القائمة.</div>');
+      '<div class="small" style="margin:8px 0 12px;color:#D9A441">العضوية غير فعّالة حالياً أو انتهت. مؤشراتك وبياناتها ومقاعدها محفوظة ويمكنك فتح مؤشراتك القائمة، لكن لا يمكن تجديد هذه الباقة أو إعادة تفعيلها، ولا إنشاء مؤشرات جديدة بها.</div>');
     items.sort((a,b)=>(a.m.slotNo||a.i+1)-(b.m.slotNo||b.i+1));
     const bySlot=new Map();
     items.forEach(x=>{const n=Number(x.m.slotNo)||0;if(n>=1&&n<=cap&&!bySlot.has(n))bySlot.set(n,x)});
