@@ -1229,12 +1229,15 @@ async function loadSubscriptions() {
     if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه اشتراكات بانتظار المراجعة</div>'; bulkBar('subsList'); return; }
     el.innerHTML = rows.map(r => {
       const review = r.state === 'review';
+      const franchiseDetail = r.tier === 'franchise_installment'
+        ? (r.paymentType === 'balance' ? 'الرصيد الختامي' : 'دفعة تفتح ' + Number(r.seatsUnlocked || 0) + ' مقعد')
+        : '';
       return `
       <div class="row">
         ${review ? '' : `<input type="checkbox" class="sel" value="${r.row}">`}
         <div class="info">
           <div class="email">${esc(r.email)}</div>
-          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · $${esc(r.amount)} · ${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
+          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · ${esc(r.amount)} · ${franchiseDetail ? esc(franchiseDetail) + ' · ' : ''}${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
         </div>
         <div class="btns">
           ${review ? `<button class="approve" onclick="decideSub(${r.row}, 'approved', this)">اعتماد</button>
