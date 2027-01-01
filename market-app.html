@@ -1462,7 +1462,7 @@ function getMySubs(force) {
   window.fetch = function (u, o) {
     const p = _of(u, o);
     try {
-      if (o && o.method === 'POST' && typeof o.body === 'string' && /"action"\s*:\s*"(subscribe|verify_subscription|subscription_prepay|prepay_now|franchise_pay|accept_terms|builder_add_business)"/.test(o.body)) {
+      if (o && o.method === 'POST' && typeof o.body === 'string' && /"action"\s*:\s*"(subscribe|verify_subscription|subscription_prepay|prepay_now|franchise_pay|franchise_pay_confirm|accept_terms|builder_add_business)"/.test(o.body)) {
         invalidateSubs(); p.then(invalidateSubs, invalidateSubs);
       }
     } catch (e) {}
@@ -3042,10 +3042,15 @@ async function submitSubscribeOtp() {
   msgEl.textContent = 'جاري التأكيد...';
   const cb = document.getElementById('subConfirmBtn'); if (cb) { cb.disabled = true; cb.style.opacity = '0.6'; }
   try {
+    const isFranchisePayment = currentSubCtx.tier === 'franchise';
     const res = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'verify_subscription', otp, txnRef, tier: currentSubCtx.tier, country: currentSubCtx.country, token: AUTH_TOKEN })
+      body: JSON.stringify({
+        action: isFranchisePayment ? 'franchise_pay_confirm' : 'verify_subscription',
+        otp: otp, code: otp, txnRef: txnRef,
+        tier: currentSubCtx.tier, country: currentSubCtx.country, token: AUTH_TOKEN
+      })
     });
     const data = await res.json();
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
