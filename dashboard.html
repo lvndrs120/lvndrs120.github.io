@@ -1223,9 +1223,14 @@ function bhPlaceholder(tier, label) {
   return '<div id="bh_' + tier + '" class="glass" style="scroll-margin-top:70px;padding:30px 16px;border-radius:18px;margin-bottom:14px;text-align:center;color:var(--text-dim);font-size:13px;">' + label + '</div>';
 }
 function bhMarketCard() {
-  return '<a href="market-builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);">' +
-    '<div style="font-size:28px;">📈</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">مؤشر سوقك</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند.</div></a>';
+  return '<a href="market-builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:10px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);">' +
+    '<div style="font-size:28px;">📈</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">إدارة مؤشرات السوق</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
+}
+function bhAppBuilderCard() {
+  return '<a href="market-builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
 }
 async function renderBuilderHub(fresh) {
   const box = document.getElementById('builderHubBody');
@@ -1246,17 +1251,20 @@ async function renderBuilderHub(fresh) {
         '<div style="font-size:32px;">' + (meta.badge || '✅') + '</div>' +
         '<div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + esc(tierNameAr(i.tier)) + (i.country ? ' — ' + esc(i.country) : '') + '</div>' +
         '<div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة' + (i.endDate ? ' · حتى ' + esc(bhEnd(i.endDate)) : '') + '</div>' +
-        ((i.tier === 'tycoon' || i.tier === 'tycoon_sector') ? '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (i.tier === 'tycoon' ? 20 : 400) + '</b> مؤشر سوق مستقل، وفي كل مؤشر حتى 120 بزنساً وبراند. تُنشأ وتُدار من «مؤشر سوقك».<br>وتبني أيضاً حتى <b>' + (i.tier === 'tycoon' ? 20 : 400) + '</b> تطبيق طلبات لبزنساتك من «ابنِ تطبيق طلباتك».</div>' : '') +
+        ((i.tier === 'tycoon' || i.tier === 'tycoon_sector') ? '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (i.tier === 'tycoon' ? 20 : 400) + '</b> مؤشر سوق مستقل، وفي كل مؤشر حتى 120 بزنساً وبراند. تُنشأ وتُدار من «مؤشر سوقك».<br>ولكل مؤشر مساحة بناء تطبيقات مستقلة بسعة <b>120 تطبيقاً</b>؛ أي أن إجمالي السعة <b>' + ((i.tier === 'tycoon' ? 20 : 400) * 120).toLocaleString('en-US') + '</b> تطبيق، دون منح المؤشر نفسه صلاحية البناء.</div>' : '') +
         gateFormsBox(i.tier, true) +
         '<a href="' + gateHelpWhatsAppUrl(i.tier) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;color:var(--text-faint);">تحتاج مساعدة؟</a></div>');
     });
-    // بناء التطبيقات: لأعضاء OMS والريسلر والفرانشايز (والإدارة)
-    if (has('oms_services') || has('oms_products') || has('reseller') || has('franchise') || has('tycoon') || has('tycoon_sector') || currentRole === 'admin') {
+    // مساحة البناء العامة تبقى لمسارات OMS وReseller فقط؛ لا تُمنح لمشترك المؤشر.
+    if (has('oms_services') || has('oms_products') || has('reseller') || currentRole === 'admin') {
       parts.unshift('<a href="builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);">' +
         '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">ابنِ تطبيق طلباتك</div>' +
-        '<div style="font-size:12px;color:var(--text-dim);">متجر ويب وتطبيق أندرويد باسم بزنسك — تجربة يوم كاملة</div></a>');
+        '<div style="font-size:12px;color:var(--text-dim);">مساحة البناء العامة الخاصة بعضوية OMS أو Reseller</div></a>');
     }
-    if (has('franchise') || has('tycoon') || has('tycoon_sector')) parts.unshift(bhMarketCard());
+    if (has('franchise') || has('tycoon') || has('tycoon_sector')) {
+      parts.unshift(bhAppBuilderCard());
+      parts.unshift(bhMarketCard());
+    }
     box.innerHTML = parts.join('') || '<div class="glass" style="padding:24px;text-align:center;color:var(--text-dim);font-size:13px;">لا توجد عضوية فعّالة بعد.</div>';
     bhAnchor();
   };
@@ -2504,11 +2512,14 @@ function renderGatePath(pathKey) {
 }
 
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
-function gateBuildBtn() {
-  return '<a href="builder.html" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 ابنِ تطبيقاتك</a>';
+function gateBuildBtn(tier) {
+  const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
+  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier):'builder.html';
+  const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
+  return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
 }
 function gateFormsBox(tier, noBuild) {
-  if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn() + gateFormsBox(tier, true);
+  if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn(tier) + gateFormsBox(tier, true);
   if (tier === 'franchise') return `<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;">
       <b style="color:var(--gold);">📑 اتفاقية امتياز لاڤندرز</b><br>
       <a href="franchise-agreement.pdf" target="_blank" rel="noopener" style="color:var(--text-dim);">📝 نسخة PDF من الاتفاقية</a>
