@@ -622,7 +622,7 @@ function renderMarket(){
   h+='<div class="card"><h2>تحديث الخلفية</h2><div class="small" style="line-height:1.9;margin-bottom:8px">إن ظهر خطأ عند فتح رابط البطاقة، اضغط هنا لتثبيت آخر نسخة من كود المؤشر في حسابك (يبقى الرابط نفسه).</div><button class="btn sec" onclick="updateBackend()">تحديث الخلفية</button><div id="m3" class="msg"></div></div>';
   h+='<div class="card"><h2>حذف المؤشر</h2><div class="small" style="line-height:1.9;margin-bottom:8px">يُوقف رابط البطاقة ويُنقل شيت المؤشر وكوده إلى سلة Drive في حسابك (تستطيع استعادتهما منها). لا يمسّ شيتات البزنسات ولا متاجرها. بعد الحذف يتحرر مقعد من حدّك.</div><label>اكتب اسم المؤشر للتأكيد</label><input id="dname" maxlength="60"><button class="btn bad" id="dbtn" style="margin-top:10px" onclick="delMarket()">حذف المؤشر</button><div id="m6" class="msg"></div></div>';
   h+='<div class="card"><h2>الشيت الكامل</h2><a class="link" href="https://docs.google.com/spreadsheets/d/'+esc(m.sheetId)+'" target="_blank" rel="noopener">فتح الشيت في حسابك</a></div>';
-  h+='<button class="btn sec" onclick="renderHome()">رجوع</button>';
+  h+='<button class="btn sec" onclick="renderHome()">العودة إلى مقر إدارة المؤشرات والتطبيقات</button>';
   $('app').innerHTML=h;
 }
 async function mktTrialUI(){
