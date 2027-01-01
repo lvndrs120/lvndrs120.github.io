@@ -243,9 +243,12 @@ async function boot(){
   const marketId=new URLSearchParams(location.search).get('marketId')||'';
   const selectedPath=new URLSearchParams(location.search).get('path')||'';
   if(selectedPath==='market'&&!/^MKT-[0-9A-F]{8}$/.test(marketId)){
-    $('app').innerHTML='<div class="card"><div class="msg err">معرّف السوق غير صحيح. افتح منشئ التطبيقات من داخل السوق المطلوب.</div><a class="btn sec" href="market-builder.html">العودة إلى الأسواق</a></div>';return;
+    $('app').innerHTML='<div class="card"><div class="msg err">معرّف السوق غير صحيح.</div><a class="btn sec" href="market-builder.html">العودة إلى الأسواق</a></div>';return;
   }
-  const j=await api('appb_my_builds',marketId?{marketId}:{});
+  if(selectedPath==='market'||marketId){
+    $('app').innerHTML='<div class="card"><div class="msg info">المؤشر الخاص مخصص لإدارة السوق وإضافة البزنسات، وليس لإنشاء تطبيقات الطلبات. استخدم بوابة البناء في مؤشر Lvndrs120 الأم.</div><a class="btn sec" href="builder.html">العودة إلى مسار البناء</a><a class="btn sec" href="market-builder.html">إدارة المؤشرات الخاصة</a></div>';return;
+  }
+  const j=await api('appb_my_builds',{});
   if(j.error){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(j.error)+'</div><button class="btn sec" onclick="boot()">إعادة المحاولة</button></div>';return}
   S.rules=j.rules||S.rules;S.ents=j.entitlements||[];S.builds=j.builds||[];SHEETREQ=j.sheetRequests||{};SHAREWITH=j.shareWith||'';
   const pendingId=lsGet('ghTransferApp'),pendingAt=Number(lsGet('ghTransferAt')||0);
