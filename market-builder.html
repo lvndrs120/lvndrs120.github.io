@@ -424,7 +424,7 @@ async function openMarket(i){
     if(!cfg){$('app').innerHTML='<div class="card"><div class="msg err" style="display:block">إعداد هذا المؤشر لم يكتمل.</div><button class="btn" style="margin-top:10px" onclick="resumeMarket('+i+')">إكمال الإعداد</button><button class="btn sec" onclick="renderHome()">رجوع</button></div>';return}
     m.cfg=cfg;
     let rg=null;
-    if(m.membershipActive===false){
+    if(m.membershipActive===false&&m.membershipState!=='trial'){
       // Expiry removes entitlement, not ownership. Reuse the already-registered
       // identity/secret so the owner can still open and recover the retained market.
       const registeredId=await mktId(cfg.url);
