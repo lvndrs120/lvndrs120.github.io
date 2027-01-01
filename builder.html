@@ -257,13 +257,7 @@ async function boot(){
   // The member chooses the build workspace explicitly; never infer a path from
   // whichever entitlement happens to appear first in appb_my_builds.
   // OMS, Reseller and each individual market have isolated app-builder workspaces.
-  const appPathSlots={
-    oms:['oms_services','oms_products'],
-    reseller:['reseller'],
-    franchise:['franchise'],
-    franchise_platform:['franchise'],
-    market:['market']
-  };
+  const appPathSlots={oms:['oms_services','oms_products'],reseller:['reseller'],franchise:['franchise'],franchise_platform:['franchise'],tycoon:['tycoon'],tycoon_sector:['tycoon_sector']};
   if(appPathSlots[selectedPath]){
     const allowed=appPathSlots[selectedPath];
     S.ents=S.ents.filter(e=>e&&allowed.includes(String(e.slot||'')));
@@ -278,11 +272,17 @@ async function boot(){
       if(active.some(x=>['oms_services','oms_products'].includes(String(x.tier||''))))paths.push({id:'oms',title:'OMS — بناء التطبيقات',desc:'تطبيق واحد للخدمات أو المنتجات',url:'builder.html?path=oms'});
       if(active.some(x=>String(x.tier||'')==='reseller'))paths.push({id:'reseller',title:'Reseller — بناء التطبيقات',desc:'حتى 8 تطبيقات لإعادة البيع',url:'builder.html?path=reseller'});
       if(active.some(x=>String(x.tier||'')==='franchise')){
-        paths.push({id:'franchise_market',title:'Franchise — إدارة المؤشر الخاص',desc:'إدارة مؤشر الامتياز المستقل فقط؛ لا تُبنى التطبيقات من هذه اللوحة.',url:'market-builder.html?tier=franchise'});
-        paths.push({id:'franchise_apps',title:'Franchise — بوابة بناء التطبيقات',desc:'اختر مؤشر المنصة أو مؤشر الامتياز الخاص. حصة واحدة مشتركة تصل إلى 120 تطبيقاً.',url:'market-builder.html?tier=franchise&view=apps'});
+        paths.push({id:'franchise',title:'Franchise — بناء تطبيقات الطلبات',desc:'أنشئ تطبيقات للبزنسات من مسار البناء في مؤشر Lvndrs120، ثم أضفها إلى مؤشرك الخاص.',url:'builder.html?path=franchise'});
+        paths.push({id:'franchise_market',title:'Franchise — إدارة المؤشر الخاص',desc:'إدارة المؤشر وإضافة البزنسات المعتمدة إليه؛ لا تُنشأ التطبيقات من داخله.',url:'market-builder.html?tier=franchise'});
       }
-      if(active.some(x=>String(x.tier||'')==='tycoon'))paths.push({id:'tycoon',title:'Tycoon — مقر إدارة الأسواق والتطبيقات',desc:'20 مؤشراً مستقلاً، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon'});
-      if(active.some(x=>String(x.tier||'')==='tycoon_sector'))paths.push({id:'tycoon_sector',title:'Tycoon Sector — مقر إدارة الأسواق والتطبيقات',desc:'400 مؤشر مستقل، ولكل مؤشر مساحة بناء منفصلة بسعة 120 تطبيقاً',url:'market-builder.html?tier=tycoon_sector'});
+      if(active.some(x=>String(x.tier||'')==='tycoon')){
+        paths.push({id:'tycoon',title:'Tycoon — بناء تطبيقات الطلبات',desc:'أنشئ تطبيقات للبزنسات من مسار البناء في مؤشر Lvndrs120، ثم أضفها إلى مؤشراتك الخاصة.',url:'builder.html?path=tycoon'});
+        paths.push({id:'tycoon_markets',title:'Tycoon — إدارة المؤشرات الخاصة',desc:'إدارة مؤشراتك وإضافة البزنسات إليها؛ لا تُنشأ التطبيقات من داخل المؤشرات الخاصة.',url:'market-builder.html?tier=tycoon'});
+      }
+      if(active.some(x=>String(x.tier||'')==='tycoon_sector')){
+        paths.push({id:'tycoon_sector',title:'Tycoon Sector — بناء تطبيقات الطلبات',desc:'أنشئ تطبيقات للبزنسات من مسار البناء في مؤشر Lvndrs120، ثم أضفها إلى مؤشرك الخاص.',url:'builder.html?path=tycoon_sector'});
+        paths.push({id:'tycoon_sector_markets',title:'Tycoon Sector — إدارة المؤشرات الخاصة',desc:'إدارة مؤشراتك وإضافة البزنسات إليها؛ لا تُنشأ التطبيقات من داخل المؤشرات الخاصة.',url:'market-builder.html?tier=tycoon_sector'});
+      }
       if(paths.length){renderPathChooser(paths);return;}
     }
   }
@@ -308,13 +308,10 @@ function renderList(){
   const marketId=new URLSearchParams(location.search).get('marketId')||'';
   const qs=new URLSearchParams(location.search),marketTier=qs.get('tier')||'';
   const marketLabel=marketTier==='franchise'?'الفرانشايز':(marketTier==='tycoon'?'تايكون المجال':(marketTier==='tycoon_sector'?'تايكون القطاع':'السوق'));
-  const franchisePlatformPath=selectedPath==='franchise_platform'||selectedPath==='franchise';
-  let h='<h1>'+(marketId?'بناء تطبيقات '+marketLabel:(franchisePlatformPath?'بناء تطبيقات الفرانشايز لمؤشر المنصة':'بناء التطبيقات'))+'</h1><p class="sub">'+(marketId?'مساحة بناء مستقلة لهذا السوق، مرتبطة بعضوية '+marketLabel+'. '+(marketTier==='franchise'?'حصة الـ120 مشتركة بين مؤشر المنصة ومؤشر الفرانشايز الخاص.':'يمكنك إنشاء حتى 120 تطبيقاً لهذا المؤشر وحده.'):(franchisePlatformPath?'هذه التطبيقات ستتبع مؤشر Lvndrs120 العام، لا مؤشر الفرانشايز الخاص. وتُحتسب ضمن حصة الـ120 تطبيقاً المشتركة بين الوجهتين.':'أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك.'))+'</p>'+privCard();
-  if(marketId){const quota=S.ents.find(e=>e.slot==='market'),capacity=marketTier==='franchise'?(quota?Number(quota.capacity):0):120;h+='<div class="card"><b>حصة التطبيقات لهذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / '+capacity+'. '+(marketTier==='franchise'?'من المقاعد المدفوعة؛ وهي حصة مشتركة بين مؤشر المنصة ومؤشر الفرانشايز الخاص، بحد أقصى 120.':'هذه الحصة مستقلة عن أي اشتراك أو سوق آخر.')+'</div><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى مقر '+marketLabel+'</a></div>';}
-  if(franchisePlatformPath){
-    const quota=S.ents.find(e=>e.slot==='franchise');
-    h+='<div class="card"><b>حصة تطبيقات الفرانشايز المشتركة</b><div class="small" style="margin:6px 0 10px">المستخدم: '+(quota?Number(quota.used):S.builds.length)+' / '+(quota?Number(quota.capacity):0)+' مقعداً مدفوعاً. الحصة الإجمالية القصوى 120 تطبيقاً، وهي مشتركة بين مؤشر المنصة والمؤشر الخاص.</div><a class="btn sec" href="market-builder.html?tier=franchise&view=apps">العودة إلى بوابة بناء التطبيقات</a></div>';
-  }
+  const selectedPath=new URLSearchParams(location.search).get('path')||'';
+  const buildTier=['franchise','tycoon','tycoon_sector'].includes(selectedPath)?selectedPath:'';
+  let h='<h1>'+(marketId?'بناء تطبيقات '+marketLabel:(buildTier?'بناء تطبيقات الطلبات — '+(buildTier==='franchise'?'Franchise':(buildTier==='tycoon'?'Tycoon':'Tycoon Sector')):'بناء التطبيقات'))+'</h1><p class="sub">'+(marketId?'المؤشر الخاص مخصص لإدارة السوق وإضافة البزنسات، وليس لإنشاء التطبيقات. أنشئ التطبيق من مسار البناء في مؤشر Lvndrs120 الأم.':(buildTier?'هذه التطبيقات تُنشأ من مسار البناء في مؤشر Lvndrs120 الأم. بعد اكتمال التطبيق يمكنك إضافته إلى مؤشرك الخاص من لوحة إدارة المؤشر.':'أنشئ تطبيقات الطلبات ضمن الحصة المستقلة المخصصة لاشتراكك.'))+'</p>'+privCard();
+  if(marketId){h+='<div class="card"><div class="msg info">إنشاء التطبيقات من داخل المؤشر الخاص غير متاح.</div><a class="btn sec" href="builder.html?path='+encodeURIComponent(marketTier)+'">الانتقال إلى بناء التطبيقات في المؤشر الأم</a><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى إدارة المؤشر الخاص</a></div>';}
   if(!S.ents.length&&!S.builds.length){
     h+='<div class="card"><div class="msg info">لا توجد حصة بناء تطبيقات متاحة في هذا المسار، أو استُهلكت الحصة بالكامل.</div><a class="btn sec" href="index.html?home=1#p/movement">إدارة الاشتراك</a></div>';
     $('app').innerHTML=h;return;
@@ -339,7 +336,7 @@ function renderEditor(){
   const resumingReservation=!!(b.appId&&!b.backendUrl&&!b.scriptId);
   let h='<h1>'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'تعديل المتجر':'تطبيق جديد'))+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
-  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',franchise:'Franchise — مؤشر المنصة',trial:'التجربة المجانية'};
+  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',franchise:'Franchise — بناء تطبيقات المؤشر الأم',tycoon:'Tycoon — بناء تطبيقات المؤشر الأم',tycoon_sector:'Tycoon Sector — بناء تطبيقات المؤشر الأم',trial:'التجربة المجانية'};
   if(!b.appId&&b._new&&availableSlots.length>1){
     h+='<label>سعة التطبيق التي تريد استخدامها</label><select id="f_slot">'+availableSlots.map(e=>'<option value="'+esc(e.slot)+'"'+(e.slot===b.slot?' selected':'')+'>'+esc(slotLabels[e.slot]||e.slot)+' — '+Number(e.used)+'/'+Number(e.capacity)+'</option>').join('')+'</select>';
   }
