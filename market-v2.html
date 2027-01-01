@@ -1257,22 +1257,27 @@ function bhAddBizHtml(f) {
   const inp = 'width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:10px;margin-top:8px;outline:none;';
   let h = '<div style="margin-top:16px;padding:14px;border:1px solid rgba(201,168,76,.35);border-radius:14px;background:rgba(201,168,76,.05);text-align:right;">' +
     '<div style="font-size:14px;font-weight:800;color:var(--gold);margin-bottom:4px;">➕ أضف بزنساً إلى المؤشر المختار</div>' +
-    '<div style="font-size:11px;color:var(--text-dim);line-height:1.9;margin-bottom:6px;">اربط شيت طلبات البزنس بأحد مقاعدك المدفوعة؛ يراجعه الأدمن ثم يقبله أو يرفضه. يجب أن يطابق اختيار مؤشر المنصة أو سوقك الخاص الوجهة التي بنيت التطبيق لها في بوابة بناء التطبيقات.</div>';
+    '<div style="font-size:11px;color:var(--text-dim);line-height:1.9;margin-bottom:6px;">اربط شيت طلبات البزنس بأحد مقاعدك المدفوعة؛ يراجعه الأدمن ثم يقبله أو يرفضه. يجب أن يطابق اختيار مؤشر المنصة أو مؤشر الامتياز الخاص الوجهة التي بنيت التطبيق لها في بوابة بناء التطبيقات.</div>';
   if (pend.length) h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:6px;">⏳ قيد المراجعة: ' + pend.map(function (r) { return esc(r.name) + ' (مقعد ' + r.idx + ')'; }).join('، ') + '</div>';
   if (!free.length) return h + '<div style="font-size:12px;color:var(--text-faint);">لا مقعد مدفوع شاغر لإضافة بزنس — ادفع الدفعة التالية لفتح مقعد.</div></div>';
   h += '<select id="bzIdx" style="' + inp + '">' + free.map(function (i) { return '<option value="' + i + '">مقعد ' + i + '</option>'; }).join('') + '</select>' +
     '<input id="bzName" maxlength="80" placeholder="اسم البزنس / البراند" style="' + inp + '">' +
     '<input id="bzSheet" placeholder="رابط شيت الطلبات أو معرّفه" style="' + inp + 'direction:ltr;text-align:left;">';
-  const hasPrivateMarket=!!(f.markets&&f.markets.length===1);
   if (f.platformFull) {
-    if(!hasPrivateMarket){
-      h+='<div style="font-size:11.5px;color:#FCD34D;line-height:1.9;margin-top:10px;">مؤشر المنصة مكتمل. أنشئ مؤشر الفرانشايز الخاص أولاً حتى تتمكن من إضافة البزنسات إليه.</div><a href="market-builder.html?tier=franchise" style="display:block;margin-top:8px;color:var(--gold);font-size:12px;">إنشاء مؤشر الفرانشايز ←</a></div>';
+    if (!f.markets || !f.markets.length) {
+      h += '<div style="font-size:11.5px;color:#FCD34D;line-height:1.9;margin-top:10px;">مؤشر المنصة مكتمل. أنشئ مؤشر الفرانشايز الخاص بك أولاً، ثم أعد إضافة البزنس.</div><a href="market-builder.html?tier=franchise" style="display:block;margin-top:8px;color:var(--gold);font-size:12px;">إنشاء مؤشر الفرانشايز ←</a></div>';
       return h;
     }
-    h += '<input type="hidden" id="bzDefaultPlacement" value="private"><div style="font-size:11.5px;color:#6EE7B7;line-height:1.9;margin-top:10px;">مؤشر لاڤندرز مكتمل (' + (f.platformTotal || 120) + ' بزنس) — سيُضاف هذا البزنس إلى مؤشر الفرانشايز الخاص.</div>';
+    h += '<input type="hidden" id="bzDefaultPlacement" value="private"><div style="font-size:11.5px;color:#6EE7B7;line-height:1.9;margin-top:10px;">مؤشر لاڤندرز مكتمل (' + (f.platformTotal || 120) + ' بزنس) — سيُضاف هذا البزنس إلى مؤشر الامتياز الخاص' + (f.markets.length === 1 ? ' (مؤشرك «' + esc(f.markets[0].name) + '»)' : '') + '.</div>';
   } else {
     h += '<div style="font-size:11.5px;color:var(--text-dim);line-height:1.9;margin-top:10px;">مؤشر لاڤندرز لم يكتمل بعد (' + (f.platformCount || 0) + ' / ' + (f.platformTotal || 120) + '). اختر:</div>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:8px;cursor:pointer;"><input type="radio" name="bzPl" value="platform" checked onchange="bhPl()" style="margin-top:3px;"><span>ضمّه إلى مؤشر لاڤندرز على المنصة <small style="color:var(--text-faint);">(وفق ضوابط اتفاقية الانضمام · رسم دخول المؤشر 
+      '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:8px;cursor:pointer;"><input type="radio" name="bzPl" value="platform" checked onchange="bhPl()" style="margin-top:3px;"><span>ضمّه إلى مؤشر لاڤندرز على المنصة <small style="color:var(--text-faint);">(وفق ضوابط اتفاقية الانضمام · رسم دخول المؤشر $' + (f.entryFee || 22.58) + ' يراجعه الأدمن)</small></span></label>' +
+      (f.markets&&f.markets.length?'<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:6px;cursor:pointer;"><input type="radio" name="bzPl" value="private" onchange="bhPl()" style="margin-top:3px;"><span>أستكمل مؤشر الامتياز الخاص (يبقى فيه فقط' + (f.markets.length===1?' — «'+esc(f.markets[0].name)+'»': ' — اختر مؤشرك أدناه') + ')</span></label>':'<div style="font-size:11px;color:var(--text-faint);margin-top:8px;">لإتاحة مسار المؤشر الخاص، أنشئه أولاً من مقر إدارة الفرانشايز.</div>') +
+      '<label id="bzAckRow" style="display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:var(--text-dim);margin-top:10px;cursor:pointer;"><input type="checkbox" id="bzAck" style="margin-top:3px;"><span>أُقرّ بأنني اطلعت على ضوابط الانضمام لمؤشر لاڤندرز وألتزم بها، وأفهم أن لاڤندرز ستقرأ من شيت هذا البزنس لكل طلب مقبول: التاريخ والصنف ونوع العملية ورمز الوكيل والمنطقة، لإحصاءات المؤشر المجمّعة، دون أسماء العملاء ولا هواتفهم ولا الأسعار.</span></label>';
+  }
+  if (f.markets && f.markets.length > 1) {
+    h += '<select id="bzMk" style="' + inp + '">' + f.markets.map(function (m) { return '<option value="' + esc(m.id) + '">سوقي: «' + esc(m.name) + '»</option>'; }).join('') + '</select>';
+  }
   return h + '<button onclick="bhSubmitBiz()" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:14px;cursor:pointer;">أرسل للمراجعة</button><div id="bzMsg" style="font-size:12px;color:var(--red);margin-top:8px;"></div></div>';
 }
 function bhPl() { const r = document.querySelector('input[name=bzPl]:checked'), a = document.getElementById('bzAckRow'); if (a && r) a.style.display = r.value === 'platform' ? 'flex' : 'none'; }
@@ -1282,7 +1287,7 @@ async function bhSubmitBiz() {
   if (msg) msg.textContent = 'جاري الإرسال...';
   try {
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') ? g('bzDefaultPlacement').value : ''), ack: !!(ack && ack.checked) }) });
+      body: JSON.stringify({ action: 'builder_add_business', token: AUTH_TOKEN, idx: g('bzIdx'), name: g('bzName'), sheetId: g('bzSheet'), placement: pl ? pl.value : (g('bzDefaultPlacement') ? g('bzDefaultPlacement').value : ''), marketId: g('bzMk'), ack: !!(ack && ack.checked) }) });
     const j = await r.json();
     if (j.error) {
       const friendly={
