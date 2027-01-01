@@ -430,8 +430,8 @@ async function openMarket(i){
       const registeredId=await mktId(cfg.url);
       if((m.appId&&m.appId!==registeredId)||(m.backendUrl&&m.backendUrl!==cfg.url))
         throw new Error('MARKET_REGISTRATION_IDENTITY_CONFLICT');
-      const savedSecret=(await getVals(m.sheetId,'Config!G1:G1'))[0]&&
-        (await getVals(m.sheetId,'Config!G1:G1'))[0][0]||'';
+      const secretValues=await getVals(m.sheetId,'Config!G1:G1');
+      const savedSecret=secretValues[0]&&secretValues[0][0]||'';
       if(!/^[A-Fa-f0-9]{32}$/.test(String(savedSecret||'')))
         throw new Error('MARKET_OWNER_SECRET_UNAVAILABLE');
       rg={appId:registeredId,sec:String(savedSecret),tier:m.tier||cfg.tier,slotNo:m.slotNo||0,retainedAfterExpiry:true};
