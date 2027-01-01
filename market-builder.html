@@ -72,7 +72,7 @@ const LIMITS={franchise:1,tycoon:20,tycoon_sector:400};
 const PREFIX='LAVNDR Market — ';
 let TOKEN='',EMAIL='';try{const ae=Number(localStorage.getItem('appb_auth_expires')||sessionStorage.getItem('appb_auth_expires')||0);if(ae&&Date.now()>=ae){if(window.LvndrAuth)window.LvndrAuth.clear('appb');else{['appb_token','appb_email','appb_auth_expires'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}}else{TOKEN=sessionStorage.getItem('appb_token')||localStorage.getItem('appb_token')||sessionStorage.getItem('lavndr_token')||localStorage.getItem('lavndr_token')||'';EMAIL=sessionStorage.getItem('appb_email')||localStorage.getItem('appb_email')||sessionStorage.getItem('lavndr_email')||localStorage.getItem('lavndr_email')||''}}catch(e){}
 const PAGE_TIER=(new URLSearchParams(location.search).get('tier')||'').toLowerCase();
-const PAGE_MODE=(new URLSearchParams(location.search).get('view')||'').toLowerCase();
+const PAGE_MODE='';
 let S={allowed:0,tiers:[],markets:[],cur:null,marketPages:{},createTier:['tycoon','tycoon_sector','franchise'].includes(PAGE_TIER)?PAGE_TIER:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -266,8 +266,7 @@ function drawHome(h){
         if(PAGE_MODE==='apps'){
           h+='<div class="card build" style="margin-top:10px"><b>تطبيقات المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">'+(t==='franchise'?'مساحة مستقلة · تُحتسب ضمن حصة الفرانشايز المشتركة التي تصل إلى 120 تطبيقاً بحسب المقاعد المدفوعة':'مساحة بناء مستقلة · حتى 120 تطبيقاً لهذا المؤشر')+'</div>'+(m.appId?'<a class="btn sec sm" href="'+esc(appUrl)+'" style="display:inline-block;margin-top:8px">فتح مساحة بناء التطبيقات</a>':'<div class="small">معرّف المؤشر غير متاح؛ حدّث قائمة المؤشرات أولاً.</div>')+'</div>';
         }else{
-          const appEntry=(t!=='trial'&&m.appId)?'<a class="btn sec sm" href="'+esc(appUrl)+'" onclick="event.stopPropagation()">بناء وإدارة تطبيقات هذا السوق</a>':'';
-          h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · إدارة المؤشر · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنساً مرتبطاً</div>'+appEntry+'</div>';
+          h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · إدارة المؤشر وإضافة البزنسات · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنساً مرتبطاً</div></div>';
         }
       }else if(PAGE_MODE!=='apps'){
         h+='<div class="card build" style="margin-top:10px;border-style:dashed;opacity:.88" onclick="S.listed?renderNew(&quot;'+t+'&quot;):loadMarkets()"><b>بطاقة المؤشر '+n+' / '+cap+'</b><div class="small">'+(S.listed?'مقعد شاغر · اضغط لإنشاء المؤشر وفتح واجهة بنائه':'مقعد متاح · اربط Google لعرضه أو إنشائه')+'</div></div>';
