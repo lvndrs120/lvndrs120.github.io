@@ -1256,7 +1256,7 @@ function bhAddBizHtml(f) {
   const pend = reqs.filter(function (r) { return r.status === 'pending'; });
   const inp = 'width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-size:13px;padding:10px;margin-top:8px;outline:none;';
   let h = '<div style="margin-top:16px;padding:14px;border:1px solid rgba(201,168,76,.35);border-radius:14px;background:rgba(201,168,76,.05);text-align:right;">' +
-    '<div style="font-size:14px;font-weight:800;color:var(--gold);margin-bottom:4px;">➕ أضف بزنساً إلى سوقك</div>' +
+    '<div style="font-size:14px;font-weight:800;color:var(--gold);margin-bottom:4px;">➕ أضف بزنساً إلى المؤشر المختار</div>' +
     '<div style="font-size:11px;color:var(--text-dim);line-height:1.9;margin-bottom:6px;">اربط شيت طلبات البزنس بأحد مقاعدك المدفوعة؛ يراجعه الأدمن ثم يقبله أو يرفضه. يجب أن يطابق اختيار مؤشر المنصة أو سوقك الخاص الوجهة التي بنيت التطبيق لها في بوابة بناء التطبيقات.</div>';
   if (pend.length) h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:6px;">⏳ قيد المراجعة: ' + pend.map(function (r) { return esc(r.name) + ' (مقعد ' + r.idx + ')'; }).join('، ') + '</div>';
   if (!free.length) return h + '<div style="font-size:12px;color:var(--text-faint);">لا مقعد مدفوع شاغر لإضافة بزنس — ادفع الدفعة التالية لفتح مقعد.</div></div>';
@@ -1312,9 +1312,9 @@ function bhFranchiseHtml(f) {
   const pend = f.pendingStage === 'awaiting_review' ? '<div style="font-size:12px;color:var(--gold);margin-top:10px;">دفعتك قيد المراجعة ⏳</div>' : '';
   return '<div class="glass" style="padding:20px 16px;margin-bottom:16px;position:relative;overflow:hidden;">' +
     '<div style="text-align:center;"><div class="hero-eyebrow">🏛️ مقر الفرانشايز</div>' +
-    '<div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;">سوقي الموحّد</div>' +
+    '<div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;">مقاعد الامتياز</div>' +
     '<div dir="ltr" style="font-family:\'Playfair Display\',serif;font-size:46px;line-height:1;color:var(--gold);">' + paid + '<span style="font-size:20px;color:var(--text-dim);"> / ' + total + '</span></div>' +
-    '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">مقعداً مدفوعاً — كل مقعد = بزنس/براند بتطبيق طلبات خاص، والـ' + total + ' في مؤشر سوق واحد تملكه</div></div>' +
+    '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">مقعداً مدفوعاً — كل مقعد يخصص لبزنس/براند وتطبيق مستقل، وتختار لكل طلب مؤشر المنصة أو مؤشر الامتياز الخاص.</div></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:16px auto 6px;max-width:300px;direction:ltr;">' + dots + '</div>' +
     '<div style="display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--text-faint);margin-bottom:14px;"><span>■ يعمل</span><span style="color:#C9A84C">■ مُسمّى</span><span style="color:rgba(201,168,76,.6)">■ مدفوع</span><span>■ مقفل</span></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;">' +
@@ -1326,7 +1326,7 @@ function bhFranchiseHtml(f) {
       : '<label for="frPaySeats" style="display:block;font-size:11px;color:var(--text-dim);margin:10px 0 5px;">عدد المقاعد المطلوب فتحها (المتبقي '+(total-paid)+')</label><input id="frPaySeats" type="number" min="1" max="'+(total-paid)+'" step="1" value="'+Math.min(4,total-paid)+'" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.05);color:#fff;margin-bottom:8px;"><div style="font-size:11px;color:var(--text-faint);line-height:1.8;margin-bottom:8px;">90$ تفتح 4 مقاعد، أو 22.58$ للمقعد الواحد أو عدة مقاعد. لا توجد دفعة تسوية بعد اكتمال 120.</div><button onclick="payFranchise()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:6px;">متابعة الدفع</button>') + pend +
     '<div id="subscribeMsg" style="font-size:12px;color:var(--red);"></div>' +
     bhAddBizHtml(f) +
-    '<div style="font-size:12px;color:var(--text-dim);margin:14px 0 8px;">بزنسات سوقك — تُفتح خانة بكل مقعد مدفوع (' + (f.perSeat || 22.58) + '$ للمقعد)</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);margin:14px 0 8px;">مقاعد الامتياز — تُفتح خانة بكل مقعد مدفوع (' + (f.perSeat || 22.58) + '$ للمقعد)</div>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:420px;overflow:auto;">' + rows.join('') + '</div>' +
     gateFormsBox('franchise', true) +
     bhDetails('عن امتياز لاڤندرز', (GATE_OFFERS.franchise || {}).body) + '</div>';
