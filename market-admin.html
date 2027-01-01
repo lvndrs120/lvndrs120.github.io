@@ -1055,7 +1055,11 @@ async function loadMovementRequests() {
       const paymentAction = r.paymentApproved
         ? (r.formStatus === 'received'
           ? '<button class="approve" data-mv="' + i + '" data-d="approved">✓ إكمال التفعيل بعد اعتماد الاتفاقية</button>'
-          : '<span style="font-size:11px;color:var(--gold);">✓ الدفع معتمد — بانتظار اعتماد الاتفاقية</span>')
+          : r.formStatus === 'rejected'
+            ? '<span style="font-size:11px;color:var(--red);">✓ الدفع معتمد — الاتفاقية مرفوضة؛ بانتظار تصحيحها وإعادة إرسالها</span>'
+            : r.formStatus === 'submitted'
+              ? '<span style="font-size:11px;color:var(--gold);">✓ الدفع معتمد — الاتفاقية قيد مراجعة الإدارة</span>'
+              : '<span style="font-size:11px;color:var(--gold);">✓ الدفع معتمد — بانتظار إرسال الاتفاقية</span>')
         : (r.status === 'review' || r.status === 'awaiting_review'
           ? '<button class="approve" data-mv="' + i + '" data-d="approved">✓ اعتماد الدفع</button>'
           : '<span style="font-size:11px;color:var(--text-dim);">بانتظار إرسال الدفع</span>');
