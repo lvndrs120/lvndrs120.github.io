@@ -1509,7 +1509,7 @@ async function loadSubscriptions() {
         ${review ? '' : `<input type="checkbox" class="sel" value="${r.row}">`}
         <div class="info">
           <div class="email">${esc(r.email)}</div>
-          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · $${esc(r.amount)} · ${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
+          <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · ${esc(r.amount)}${r.tier === 'franchise_installment' ? ' · يفتح ' + esc(r.seatsUnlocked || 0) + ' مقاعد' : ''} · ${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
         </div>
         <div class="btns">
           ${review ? `<button class="approve" onclick="decideSub(${r.row}, 'approved', this)">اعتماد</button>
@@ -1535,7 +1535,9 @@ async function decideSub(row, decision, btn) {
     const data = await res.json();
     if (data.code === 401 || data.code === 403) { clearSessionAndReset(data.error); return; }
     if (data.error) { showToast('خطأ: ' + data.error); btn.closest('.row').querySelectorAll('button').forEach(b => b.disabled = false); return; }
-    showToast(decision === 'approved' ? 'تم الاعتماد ✅' : 'تم الرفض');
+    showToast(data.status === 'payment_approved_waiting_agreement'
+      ? 'تم اعتماد الدفع؛ التفعيل ينتظر اعتماد الاتفاقية.'
+      : (decision === 'approved' ? 'تم الاعتماد ✅' : 'تم الرفض'));
     loadSubscriptions();
   } catch(e) {
     showToast('فشل الاتصال');
