@@ -1086,7 +1086,11 @@ async function loadMovementRequests() {
         const d = await res.json();
         if (d.error) { showToast('خطأ: ' + d.error); b.disabled = false; return; }
         showToast(b.dataset.d === 'approved'
-          ? (d.status === 'payment_approved_waiting_agreement' ? '✓ تم اعتماد الدفع — ينتظر اعتماد الاتفاقية' : '✓ تم اعتماد الدفع وتفعيل العضوية')
+          ? (d.agreementStatus === 'rejected'
+            ? '✓ تم اعتماد الدفع — الاتفاقية مرفوضة وتحتاج إلى تصحيح وإعادة إرسال'
+            : d.status === 'payment_approved_waiting_agreement'
+              ? '✓ تم اعتماد الدفع — ينتظر اعتماد الاتفاقية'
+              : '✓ تم اعتماد الدفع وتفعيل العضوية')
           : '✓ رُفض الطلب');
         loadMovementRequests(); loadActiveSubs(); loadOmsMembers(); loadWaitlist(); loadCapacity();
       } catch (e) {
