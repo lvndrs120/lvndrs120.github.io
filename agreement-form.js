@@ -290,7 +290,7 @@
     if (S.submitting) return;
     S.submitting = true;
     var b = document.getElementById('agrSubmit'); if (b) b.disabled = true;
-    function unlock() { S.submitting = false; var btn = document.getElementById('agrSubmit'); if (btn && S.status !== 'submitted' && S.status !== 'received') btn.disabled = false; }
+    function unlock() { S.submitting = false; var btn = document.getElementById('agrSubmit'); if (btn && S.status !== 'submitted' && (S.status !== 'received' || S.editMode)) btn.disabled = false; }
     Promise.all(S.pendingOps.slice()).then(function () { return flush(); }).then(function () {
       if (Object.keys(S.pending).length || S.pendingOps.length) { toast('لم يكتمل حفظ آخر التعديلات أو التوقيع — أعد المحاولة بعد اكتمال الحفظ'); unlock(); return; }
       if (!confirm('إرسال الاتفاقية المعبأة والموقّعة للإدارة؟ بعد الإرسال سيفتح لك إجراء الدفع مباشرة، وستراجع الإدارة الاتفاقية بالتوازي.')) { unlock(); return; }
