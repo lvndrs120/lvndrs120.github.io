@@ -1228,7 +1228,7 @@ function bhMarketCard() {
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
 }
 function bhAppBuilderCard() {
-  return '<a href="market-builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+  return '<a href="market-builder.html?view=apps" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
     '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
 }
@@ -2094,7 +2094,7 @@ function renderSubscriptionChooser(items) {
   const hasGeneralBuilder = items.some(x => x.stage === 'active' && ['oms_services','oms_products','reseller'].indexOf(x.tier) >= 0);
   const hasMarketBuilder = items.some(x => x.stage === 'active' && ['franchise','tycoon','tycoon_sector'].indexOf(x.tier) >= 0);
   const workspaceLinks = (hasGeneralBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات OMS / Reseller</a>' : '') +
-    (hasMarketBuilder ? '<a href="market-builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">🗺️ مقر مؤشراتك ومساحات بناء تطبيقاتها</a>' : '');
+    (hasMarketBuilder ? '<a href="market-builder.html?view=apps" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات مؤشراتك</a>' : '');
   subscribeGateShell(`
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
@@ -2517,7 +2517,7 @@ function renderGatePath(pathKey) {
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
 function gateBuildBtn(tier) {
   const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
-  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier):'builder.html';
+  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier)+'&view=apps':'builder.html';
   const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
   return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
 }
