@@ -310,10 +310,10 @@ function renderList(){
   const marketLabel=marketTier==='franchise'?'الفرانشايز':(marketTier==='tycoon'?'تايكون المجال':(marketTier==='tycoon_sector'?'تايكون القطاع':'السوق'));
   const franchisePlatformPath=selectedPath==='franchise_platform'||selectedPath==='franchise';
   let h='<h1>'+(marketId?'بناء تطبيقات '+marketLabel:(franchisePlatformPath?'بناء تطبيقات الفرانشايز لمؤشر المنصة':'بناء التطبيقات'))+'</h1><p class="sub">'+(marketId?'مساحة بناء مستقلة لهذا السوق، مرتبطة بعضوية '+marketLabel+'. '+(marketTier==='franchise'?'حصة الـ120 مشتركة بين مؤشر المنصة ومؤشر الفرانشايز الخاص.':'يمكنك إنشاء حتى 120 تطبيقاً لهذا المؤشر وحده.'):(franchisePlatformPath?'هذه التطبيقات ستتبع مؤشر Lvndrs120 العام، لا مؤشر الفرانشايز الخاص. وتُحتسب ضمن حصة الـ120 تطبيقاً المشتركة بين الوجهتين.':'أنشئ تطبيقات الطلبات ضمن الحصة المخصصة لهذا الاشتراك.'))+'</p>'+privCard();
-  if(marketId){const quota=S.ents.find(e=>e.slot==='market');h+='<div class="card"><b>حصة التطبيقات لهذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / 120. '+(marketTier==='franchise'?'هذه حصة مشتركة بين تطبيقات مؤشر المنصة ومؤشر الفرانشايز الخاص.':'هذه الحصة مستقلة عن أي اشتراك أو سوق آخر.')+'</div><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى مقر '+marketLabel+'</a></div>';}
+  if(marketId){const quota=S.ents.find(e=>e.slot==='market'),capacity=marketTier==='franchise'?(quota?Number(quota.capacity):0):120;h+='<div class="card"><b>حصة التطبيقات لهذا السوق</b><div class="small">التطبيقات المستخدمة: '+(quota?Number(quota.used):S.builds.length)+' / '+capacity+'. '+(marketTier==='franchise'?'من المقاعد المدفوعة؛ وهي حصة مشتركة بين مؤشر المنصة ومؤشر الفرانشايز الخاص، بحد أقصى 120.':'هذه الحصة مستقلة عن أي اشتراك أو سوق آخر.')+'</div><a class="btn sec" href="market-builder.html?tier='+encodeURIComponent(marketTier)+'">العودة إلى مقر '+marketLabel+'</a></div>';}
   if(franchisePlatformPath){
     const quota=S.ents.find(e=>e.slot==='franchise');
-    h+='<div class="card"><b>حصة تطبيقات الفرانشايز المشتركة</b><div class="small" style="margin:6px 0 10px">المستخدم: '+(quota?Number(quota.used):S.builds.length)+' / 120. كل تطبيق تختار له إما مؤشر المنصة أو مؤشر الفرانشايز الخاص؛ لا توجد حصتان منفصلتان.</div><a class="btn sec" href="market-builder.html?tier=franchise&view=apps">العودة إلى بوابة بناء التطبيقات</a></div>';
+    h+='<div class="card"><b>حصة تطبيقات الفرانشايز المشتركة</b><div class="small" style="margin:6px 0 10px">المستخدم: '+(quota?Number(quota.used):S.builds.length)+' / '+(quota?Number(quota.capacity):0)+' مقعداً مدفوعاً. الحصة الإجمالية القصوى 120 تطبيقاً، وهي مشتركة بين مؤشر المنصة والمؤشر الخاص.</div><a class="btn sec" href="market-builder.html?tier=franchise&view=apps">العودة إلى بوابة بناء التطبيقات</a></div>';
   }
   if(!S.ents.length&&!S.builds.length){
     h+='<div class="card"><div class="msg info">لا توجد حصة بناء تطبيقات متاحة في هذا المسار، أو استُهلكت الحصة بالكامل.</div><a class="btn sec" href="index.html?home=1#p/movement">إدارة الاشتراك</a></div>';
@@ -321,6 +321,7 @@ function renderList(){
   }
   S.builds.forEach(b=>{h+='<div class="card build" onclick="openBuild(\''+esc(b.appId)+'\')"><div><b>'+esc(b.name)+'</b><div class="small">'+(b.kind==='products'?'منتجات':'خدمات')+'</div></div>'+statusPill(b)+'</div>'});
   if(S.ents.some(e=>e.used<e.capacity))h+='<button class="btn" onclick="newBuild()">+ تطبيق جديد</button>';
+  else if(S.ents.length&&S.ents.some(e=>(e.slot==='franchise'||(e.slot==='market'&&e.tier==='franchise'))&&Number(e.capacity)<=0))h+='<div class="msg info">لم تُفتح مقاعد بناء مدفوعة بعد. ادفع مقعداً أو أكثر من لوحة اشتراك الفرانشايز أولاً؛ كل مقعد مدفوع يتيح تطبيقاً واحداً ضمن الحصة المشتركة.</div>';
   else if(S.ents.length)h+='<div class="msg info">استهلكت كل التطبيقات المتاحة في عضويتك.</div>';
   $('app').innerHTML=h;
 }
@@ -338,7 +339,7 @@ function renderEditor(){
   const resumingReservation=!!(b.appId&&!b.backendUrl&&!b.scriptId);
   let h='<h1>'+(resumingReservation?'استكمال إنشاء المتجر':(b.appId?'تعديل المتجر':'تطبيق جديد'))+'</h1><p class="sub">أكمل بيانات المتجر على مراحل واضحة، ثم احفظ التغييرات.</p><div class="card">';
   const availableSlots=S.ents.filter(e=>Number(e.used)<Number(e.capacity));
-  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',trial:'التجربة المجانية'};
+  const slotLabels={oms_services:'OMS خدمات',oms_products:'OMS منتجات',reseller:'Reseller',market:'تطبيقات هذا السوق',franchise:'Franchise — مؤشر المنصة',trial:'التجربة المجانية'};
   if(!b.appId&&b._new&&availableSlots.length>1){
     h+='<label>سعة التطبيق التي تريد استخدامها</label><select id="f_slot">'+availableSlots.map(e=>'<option value="'+esc(e.slot)+'"'+(e.slot===b.slot?' selected':'')+'>'+esc(slotLabels[e.slot]||e.slot)+' — '+Number(e.used)+'/'+Number(e.capacity)+'</option>').join('')+'</select>';
   }
