@@ -1248,9 +1248,9 @@ function bhMarketCard() {
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
 }
 function bhAppBuilderCard() {
-  return '<a href="market-builder.html?view=apps" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
-    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
+  return '<a href="builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات الطلبات</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.</div></a>';
 }
 async function renderBuilderHub(fresh) {
   const box = document.getElementById('builderHubBody');
@@ -1441,7 +1441,7 @@ const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', fra
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<a href="'+href+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></a>';
   return '<div style="margin-top:16px;">' + card('📈', 'إدارة مؤشرات السوق', 'أنشئ وأدر مؤشراتك المستقلة؛ لكل مؤشر لوحة إدارة منفصلة وسعة 120 بزنساً.', 'market-builder.html') +
-    card('📱', 'بناء تطبيقات السوق', 'افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء تطبيقاته المستقلة؛ 120 تطبيقاً لكل مؤشر.', 'market-builder.html?view=apps') +
+    card('📱', 'بناء تطبيقات الطلبات', 'أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.', 'builder.html') +
     '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
     '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>ولكل مؤشر مساحة بناء مستقلة بسعة 120 تطبيقاً (إجمالي 2400 تطبيق).</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
@@ -1470,7 +1470,7 @@ function openDemoView(kind) {
   } else if (kind === 'tycoon') {
     body.innerHTML = bhTycoonDemoHtml();
   } else if (kind === 'franchise') {
-    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بناء تطبيقات مؤشر الفرانشايز','market-builder.html?view=apps']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
+    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بوابة بناء تطبيقات الطلبات','builder.html']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
   const offer = DEMO_OFFER[kind];
   document.getElementById('demoSubBtn').onclick = function () {
@@ -2093,7 +2093,9 @@ async function showSubscribeGate(forcePicker) {
 }
 
 const SUB_STAGE_LABEL = {
-  active: ['✅ فعّال', '#6EE7B7'], awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
+  active: ['✅ فعّال', '#6EE7B7'], expired: ['⛔ منتهٍ — لا تجديد', '#FCA5A5'],
+  cancelled: ['مُلغى', '#FCA5A5'], revoked: ['موقوف', '#FCA5A5'], rejected: ['مرفوض', '#FCA5A5'],
+  awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
   awaiting_otp: ['💳 بانتظار إكمال الدفع', '#FCD34D'], waitlisted: ['📝 في قائمة الانتظار', '#93C5FD']
 };
 function renderSubscriptionChooser(items) {
@@ -2104,7 +2106,7 @@ function renderSubscriptionChooser(items) {
     const meta = TIER_META[it.tier] || {};
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
-    const extra = scopeExtra + (it.stage === 'active' && it.endDate ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">حتى ' + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
+    const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
     return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
@@ -2114,7 +2116,7 @@ function renderSubscriptionChooser(items) {
   const hasGeneralBuilder = items.some(x => x.stage === 'active' && ['oms_services','oms_products','reseller'].indexOf(x.tier) >= 0);
   const hasMarketBuilder = items.some(x => x.stage === 'active' && ['franchise','tycoon','tycoon_sector'].indexOf(x.tier) >= 0);
   const workspaceLinks = (hasGeneralBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات OMS / Reseller</a>' : '') +
-    (hasMarketBuilder ? '<a href="market-builder.html?view=apps" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات مؤشراتك</a>' : '');
+    (hasMarketBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 بوابة بناء تطبيقات الطلبات</a>' : '');
   subscribeGateShell(`
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
@@ -4063,9 +4065,9 @@ function bhMarketCard() {
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
 }
 function bhAppBuilderCard() {
-  return '<a href="market-builder.html?view=apps" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
-    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
+  return '<a href="builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات الطلبات</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.</div></a>';
 }
 async function renderBuilderHub(fresh) {
   const box = document.getElementById('builderHubBody');
@@ -4256,7 +4258,7 @@ const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', fra
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<a href="'+href+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></a>';
   return '<div style="margin-top:16px;">' + card('📈', 'إدارة مؤشرات السوق', 'أنشئ وأدر مؤشراتك المستقلة؛ لكل مؤشر لوحة إدارة منفصلة وسعة 120 بزنساً.', 'market-builder.html') +
-    card('📱', 'بناء تطبيقات السوق', 'افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء تطبيقاته المستقلة؛ 120 تطبيقاً لكل مؤشر.', 'market-builder.html?view=apps') +
+    card('📱', 'بناء تطبيقات الطلبات', 'أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.', 'builder.html') +
     '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
     '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>ولكل مؤشر مساحة بناء مستقلة بسعة 120 تطبيقاً (إجمالي 2400 تطبيق).</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
@@ -4285,7 +4287,7 @@ function openDemoView(kind) {
   } else if (kind === 'tycoon') {
     body.innerHTML = bhTycoonDemoHtml();
   } else if (kind === 'franchise') {
-    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بناء تطبيقات مؤشر الفرانشايز','market-builder.html?view=apps']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
+    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بوابة بناء تطبيقات الطلبات','builder.html']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
   const offer = DEMO_OFFER[kind];
   document.getElementById('demoSubBtn').onclick = function () {
@@ -4908,7 +4910,9 @@ async function showSubscribeGate(forcePicker) {
 }
 
 const SUB_STAGE_LABEL = {
-  active: ['✅ فعّال', '#6EE7B7'], awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
+  active: ['✅ فعّال', '#6EE7B7'], expired: ['⛔ منتهٍ — لا تجديد', '#FCA5A5'],
+  cancelled: ['مُلغى', '#FCA5A5'], revoked: ['موقوف', '#FCA5A5'], rejected: ['مرفوض', '#FCA5A5'],
+  awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
   awaiting_otp: ['💳 بانتظار إكمال الدفع', '#FCD34D'], waitlisted: ['📝 في قائمة الانتظار', '#93C5FD']
 };
 function renderSubscriptionChooser(items) {
@@ -4919,7 +4923,7 @@ function renderSubscriptionChooser(items) {
     const meta = TIER_META[it.tier] || {};
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
-    const extra = scopeExtra + (it.stage === 'active' && it.endDate ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">حتى ' + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
+    const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
     return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
@@ -4929,7 +4933,7 @@ function renderSubscriptionChooser(items) {
   const hasGeneralBuilder = items.some(x => x.stage === 'active' && ['oms_services','oms_products','reseller'].indexOf(x.tier) >= 0);
   const hasMarketBuilder = items.some(x => x.stage === 'active' && ['franchise','tycoon','tycoon_sector'].indexOf(x.tier) >= 0);
   const workspaceLinks = (hasGeneralBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات OMS / Reseller</a>' : '') +
-    (hasMarketBuilder ? '<a href="market-builder.html?view=apps" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات مؤشراتك</a>' : '');
+    (hasMarketBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 بوابة بناء تطبيقات الطلبات</a>' : '');
   subscribeGateShell(`
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
@@ -6874,9 +6878,9 @@ function bhMarketCard() {
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
 }
 function bhAppBuilderCard() {
-  return '<a href="market-builder.html?view=apps" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
-    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
+  return '<a href="builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات الطلبات</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.</div></a>';
 }
 async function renderBuilderHub(fresh) {
   const box = document.getElementById('builderHubBody');
@@ -7067,7 +7071,7 @@ const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', fra
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<a href="'+href+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></a>';
   return '<div style="margin-top:16px;">' + card('📈', 'إدارة مؤشرات السوق', 'أنشئ وأدر مؤشراتك المستقلة؛ لكل مؤشر لوحة إدارة منفصلة وسعة 120 بزنساً.', 'market-builder.html') +
-    card('📱', 'بناء تطبيقات السوق', 'افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء تطبيقاته المستقلة؛ 120 تطبيقاً لكل مؤشر.', 'market-builder.html?view=apps') +
+    card('📱', 'بناء تطبيقات الطلبات', 'أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.', 'builder.html') +
     '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
     '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>ولكل مؤشر مساحة بناء مستقلة بسعة 120 تطبيقاً (إجمالي 2400 تطبيق).</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
@@ -7096,7 +7100,7 @@ function openDemoView(kind) {
   } else if (kind === 'tycoon') {
     body.innerHTML = bhTycoonDemoHtml();
   } else if (kind === 'franchise') {
-    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بناء تطبيقات مؤشر الفرانشايز','market-builder.html?view=apps']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
+    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بوابة بناء تطبيقات الطلبات','builder.html']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
   const offer = DEMO_OFFER[kind];
   document.getElementById('demoSubBtn').onclick = function () {
@@ -7719,7 +7723,9 @@ async function showSubscribeGate(forcePicker) {
 }
 
 const SUB_STAGE_LABEL = {
-  active: ['✅ فعّال', '#6EE7B7'], awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
+  active: ['✅ فعّال', '#6EE7B7'], expired: ['⛔ منتهٍ — لا تجديد', '#FCA5A5'],
+  cancelled: ['مُلغى', '#FCA5A5'], revoked: ['موقوف', '#FCA5A5'], rejected: ['مرفوض', '#FCA5A5'],
+  awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
   awaiting_otp: ['💳 بانتظار إكمال الدفع', '#FCD34D'], waitlisted: ['📝 في قائمة الانتظار', '#93C5FD']
 };
 function renderSubscriptionChooser(items) {
@@ -7730,7 +7736,7 @@ function renderSubscriptionChooser(items) {
     const meta = TIER_META[it.tier] || {};
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
-    const extra = scopeExtra + (it.stage === 'active' && it.endDate ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">حتى ' + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
+    const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
     return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
@@ -7740,7 +7746,7 @@ function renderSubscriptionChooser(items) {
   const hasGeneralBuilder = items.some(x => x.stage === 'active' && ['oms_services','oms_products','reseller'].indexOf(x.tier) >= 0);
   const hasMarketBuilder = items.some(x => x.stage === 'active' && ['franchise','tycoon','tycoon_sector'].indexOf(x.tier) >= 0);
   const workspaceLinks = (hasGeneralBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات OMS / Reseller</a>' : '') +
-    (hasMarketBuilder ? '<a href="market-builder.html?view=apps" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات مؤشراتك</a>' : '');
+    (hasMarketBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 بوابة بناء تطبيقات الطلبات</a>' : '');
   subscribeGateShell(`
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
@@ -9689,9 +9695,9 @@ function bhMarketCard() {
     '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">إنشاء وإدارة المؤشرات المستقلة ضمن مقاعد اشتراكك؛ كل مؤشر له إدارة منفصلة وسعة 120 بزنساً.</div></a>';
 }
 function bhAppBuilderCard() {
-  return '<a href="market-builder.html?view=apps" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
-    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات السوق</div>' +
-    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء التطبيقات الخاصة به. لكل مؤشر حصة مستقلة تصل إلى 120 تطبيقاً.</div></a>';
+  return '<a href="builder.html" class="glass" style="display:block;text-decoration:none;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid rgba(110,231,183,.55);">' +
+    '<div style="font-size:28px;">📱</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">بناء تطبيقات الطلبات</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.</div></a>';
 }
 async function renderBuilderHub(fresh) {
   const box = document.getElementById('builderHubBody');
@@ -9882,7 +9888,7 @@ const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', fra
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<a href="'+href+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></a>';
   return '<div style="margin-top:16px;">' + card('📈', 'إدارة مؤشرات السوق', 'أنشئ وأدر مؤشراتك المستقلة؛ لكل مؤشر لوحة إدارة منفصلة وسعة 120 بزنساً.', 'market-builder.html') +
-    card('📱', 'بناء تطبيقات السوق', 'افتح المؤشر المطلوب ثم انتقل إلى مساحة بناء تطبيقاته المستقلة؛ 120 تطبيقاً لكل مؤشر.', 'market-builder.html?view=apps') +
+    card('📱', 'بناء تطبيقات الطلبات', 'أنشئ تطبيقات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم، ثم أضفها إلى مؤشراتك الخاصة.', 'builder.html') +
     '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
     '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>ولكل مؤشر مساحة بناء مستقلة بسعة 120 تطبيقاً (إجمالي 2400 تطبيق).</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
@@ -9911,7 +9917,7 @@ function openDemoView(kind) {
   } else if (kind === 'tycoon') {
     body.innerHTML = bhTycoonDemoHtml();
   } else if (kind === 'franchise') {
-    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بناء تطبيقات مؤشر الفرانشايز','market-builder.html?view=apps']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
+    body.innerHTML = '<div style="margin-top:16px;">' + [['📈','إدارة مؤشر الفرانشايز','market-builder.html'],['📱','بوابة بناء تطبيقات الطلبات','builder.html']].map(function (c) { return '<a href="'+c[2]+'" class="glass" style="display:block;text-decoration:none;color:inherit;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">لكل مؤشر مساحة مستقلة لإدارة السوق أو بناء تطبيقاته</div></a>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
   const offer = DEMO_OFFER[kind];
   document.getElementById('demoSubBtn').onclick = function () {
@@ -10534,7 +10540,9 @@ async function showSubscribeGate(forcePicker) {
 }
 
 const SUB_STAGE_LABEL = {
-  active: ['✅ فعّال', '#6EE7B7'], awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
+  active: ['✅ فعّال', '#6EE7B7'], expired: ['⛔ منتهٍ — لا تجديد', '#FCA5A5'],
+  cancelled: ['مُلغى', '#FCA5A5'], revoked: ['موقوف', '#FCA5A5'], rejected: ['مرفوض', '#FCA5A5'],
+  awaiting_review: ['⏳ بانتظار مراجعة الأدمن', '#FDBA74'],
   awaiting_otp: ['💳 بانتظار إكمال الدفع', '#FCD34D'], waitlisted: ['📝 في قائمة الانتظار', '#93C5FD']
 };
 function renderSubscriptionChooser(items) {
@@ -10545,7 +10553,7 @@ function renderSubscriptionChooser(items) {
     const meta = TIER_META[it.tier] || {};
     const isTycoon = it.tier === 'tycoon' || it.tier === 'tycoon_sector';
     const scopeExtra = isTycoon && it.country ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">' + (it.tier === 'tycoon' ? 'المجال: ' : 'القطاع الجغرافي: ') + esc(it.country) + ' · وكالة بلا مدة زمنية</div>' : (isTycoon ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">وكالة بلا مدة زمنية</div>' : '');
-    const extra = scopeExtra + (it.stage === 'active' && it.endDate ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">حتى ' + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
+    const extra = scopeExtra + (it.endDate && (it.stage === 'active' || it.stage === 'expired') ? '<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px;">' + (it.stage === 'expired' ? 'انتهى في ' : 'حتى ') + esc(String(it.endDate).slice(0, 10)) + '</div>' : '');
     return `<button data-sub-idx="${i}" style="width:100%;text-align:right;padding:14px;margin-bottom:10px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,0.04);color:var(--text);cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:14px;font-weight:700;">${esc(meta.badge || '')} ${esc(it.tierName || tierNameAr(it.tier))}</span>
@@ -10555,7 +10563,7 @@ function renderSubscriptionChooser(items) {
   const hasGeneralBuilder = items.some(x => x.stage === 'active' && ['oms_services','oms_products','reseller'].indexOf(x.tier) >= 0);
   const hasMarketBuilder = items.some(x => x.stage === 'active' && ['franchise','tycoon','tycoon_sector'].indexOf(x.tier) >= 0);
   const workspaceLinks = (hasGeneralBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات OMS / Reseller</a>' : '') +
-    (hasMarketBuilder ? '<a href="market-builder.html?view=apps" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 مساحة بناء تطبيقات مؤشراتك</a>' : '');
+    (hasMarketBuilder ? '<a href="builder.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--text);font-weight:700;font-size:13px;">📱 بوابة بناء تطبيقات الطلبات</a>' : '');
   subscribeGateShell(`
     <div style="font-size:15px;color:#ccc;margin-bottom:6px;">اشتراكاتك</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px;">اختر الاشتراك الذي تريد الدخول إليه</div>
