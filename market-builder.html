@@ -498,9 +498,13 @@ async function delMarket(){
   const m=S.cur;if(!m||!m.cfg)return;
   const t=($('dname').value||'').trim();
   if(t!==m.name){showMsg('m6','اكتب اسم المؤشر بالضبط للتأكيد');return}
-  $('dbtn').disabled=true;showMsg('m6','جاري الحذف…','info');
+  $('dbtn').disabled=true;showMsg('m6','جاري إيقاف التسجيل المركزي وتحرير المقعد…','info');
   const tr=id=>gf('https://www.googleapis.com/drive/v3/files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
   try{
+    const appId=m.appId||await mktId(m.cfg.url);
+    const retired=await api('mkt_delete',{appId:appId,backendUrl:m.cfg.url},true);
+    if(!retired||!retired.ok)throw new Error((retired&&retired.message)||((retired&&retired.error)||'تعذّر تحرير مقعد المؤشر مركزياً'));
+    showMsg('m6','تم تحرير المقعد؛ جاري نقل ملفات المؤشر إلى سلة Drive…','info');
     try{await gf('https://script.googleapis.com/v1/projects/'+m.cfg.scriptId+'/deployments/'+m.cfg.deploymentId,{method:'DELETE'})}catch(e){}
     try{await tr(m.cfg.scriptId)}catch(e){}
     await tr(m.sheetId);
