@@ -210,16 +210,22 @@ async function boot(){
   if(j.error){$('app').innerHTML='<div class="card"><div class="msg err">'+esc(j.error)+'</div><button class="btn sec" onclick="boot()">إعادة المحاولة</button></div>';return}
   const act=((j.items)||[]).filter(i=>i.stage==='active'&&LIMITS[i.tier]);
   S.tiers=act.map(i=>i.tier);S.ent=act.length>0;S.trial=!S.ent;
+  if(!S.pend)S.pend=loadPendingMarket();
   // An expired membership must not erase the owner's route to existing markets.
   // The central registry supplies their retained tier/seat data after Google connects.
   S.allowed=S.ent?act.reduce((a,i)=>a+LIMITS[i.tier],0):0;
   renderHome();
 }
 function saveCount(){try{const k=String(EMAIL).toLowerCase();localStorage.setItem('lavndr_mkt_'+k,JSON.stringify({n:S.markets.length,t:Date.now()}));localStorage.setItem('lavndr_mktl_'+k,JSON.stringify(S.markets.map(m=>({sheetId:m.sheetId,name:m.name}))))}catch(e){}}
+function pendingMarketKey(){return 'lavndr_mktp_'+String(EMAIL||'').toLowerCase()}
+function savePendingMarket(){try{if(!EMAIL||!S.pend)return;const p=S.pend;localStorage.setItem(pendingMarketKey(),JSON.stringify({name:String(p.name||''),acc:String(p.acc||''),mid:String(p.mid||''),tier:String(p.tier||''),sheetId:String(p.sheetId||''),scriptId:String(p.scriptId||''),deploymentId:String(p.deploymentId||''),url:String(p.url||''),createdAt:String(p.createdAt||new Date().toISOString())}))}catch(e){}}
+function loadPendingMarket(){try{if(!EMAIL)return null;const p=JSON.parse(localStorage.getItem(pendingMarketKey())||'null');if(!p||!['franchise','tycoon','tycoon_sector'].includes(p.tier)||String(p.name||'').trim().length<2||!/^m[0-9a-f]{12}$/i.test(String(p.mid||'')))return null;if(p.sheetId&&!SHEETRX.test(p.sheetId))return null;return p}catch(e){return null}}
+function clearPendingMarket(){try{if(EMAIL)localStorage.removeItem(pendingMarketKey())}catch(e){}}
 function loadCached(){try{const a=JSON.parse(localStorage.getItem('lavndr_mktl_'+String(EMAIL).toLowerCase())||'null');if(Array.isArray(a)){S.markets=a.filter(m=>m&&SHEETRX.test(m.sheetId||''));S.listed=true;return true}}catch(e){}return false}
 function homeHead(){const hubTitle=PAGE_TIER==='franchise'?'مقر الفرانشايز':(PAGE_TIER==='tycoon'?'مقر تايكون المجال':(PAGE_TIER==='tycoon_sector'?'مقر تايكون القطاع':'مقر مؤشرات الفرانشايز وتايكون'));const hubSub='إدارة مؤشراتك المستقلة وإضافة البزنسات إليها. إنشاء تطبيقات الطلبات يتم من بوابة البناء في مؤشر Lvndrs120 الأم، ولا تُنشأ التطبيقات من داخل المؤشر الخاص.';return '<h1>'+hubTitle+'</h1><p class="sub">'+hubSub+'</p>'+(S.trial?'<div class="card" style="border-color:rgba(201,168,76,.5)"><div class="small" style="line-height:2">🕐 <b>تجربة فعلية لمدة 24 ساعة:</b> تُنشئ مؤشراً حقيقياً يعمل كاملاً ويمكنك مشاركته. بعد 24 ساعة يتوقف تلقائياً، ويُفتح بالاشتراك في الفرانشايز أو التايكون. مؤشر تجريبي واحد لكل حساب.</div></div>':'')+privNote()}
 async function renderHome(){
   let h=homeHead();
+  if(S.pend)h+='<div class="card" style="border-color:rgba(201,168,76,.55)"><b>هناك عملية إنشاء مؤشر لم تكتمل</b><div class="small" style="line-height:1.9;margin:8px 0">حُفظت بيانات الاستكمال على هذا الجهاز. يمكنك متابعة نفس المؤشر دون إنشاء هوية جديدة.</div><button class="btn" onclick="runCreate()">استكمال إنشاء المؤشر</button></div>';
   if(!S.listed)loadCached();
   if(!S.listed){
     h+='<div class="card"><b>ربط حساب Google</b><div class="small" style="margin:8px 0 12px;line-height:1.9">تظهر بطاقات المقاعد الآن. لعرض مؤشراتك القائمة أو إنشاء مؤشر جديد، اربط حساب Google مرة واحدة.</div><button class="btn" onclick="loadMarkets()">الاتصال بحسابي في Google</button>'+(window.LavndrApp?'<div class="small" style="margin-top:10px;line-height:1.9">إن لم تفتح نافذة Google داخل التطبيق، أكمل الموافقة من Chrome:</div><input id="clink" dir="ltr" readonly value="https://lvndrs120.github.io/market-builder.html" style="display:none;margin-top:6px" onclick="this.select()"><button class="btn sec" style="margin-top:8px" onclick="chromeLink()">نسخ رابط الصفحة</button><button class="btn sec" style="margin-top:8px" onclick="shareLink()">مشاركة الرابط (لفتحه في Chrome)</button>':'')+'<div id="m0" class="msg"></div></div>';
@@ -378,16 +384,16 @@ async function createMarket(){
   if(name.length<2){showMsg('m1','اكتب اسماً من حرفين على الأقل');return}
   const used=S.markets.filter(m=>m.tier===tier).length,cap=LIMITS[tier]||(tier==='trial'?1:0);
   if(!cap||used>=cap){showMsg('m1','اكتملت مقاعد هذا النوع ('+used+' / '+cap+').');return}
-  S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier};runCreate();
+  S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier,createdAt:new Date().toISOString()};savePendingMarket();runCreate();
 }
-function resumeMarket(i){const m=S.markets[i];if(!m)return;const cfg=m.cfg&&typeof m.cfg==='object'?m.cfg:{};const savedMid=String(cfg.id||cfg.mid||m.mid||'').trim();S.pend={name:String(cfg.name||m.name||'').trim(),sheetId:String(cfg.sheetId||m.sheetId||'').trim(),mid:savedMid||rid(),tier:m.tier||cfg.tier||S.createTier||mkTier(),scriptId:String(cfg.scriptId||m.scriptId||'').trim()};if(!S.pend.name||!S.pend.sheetId){alert('بيانات المؤشر الجزئية لا تكفي للاستكمال الآمن. لم ننشئ مشروعاً جديداً أو نغيّر ارتباطاتك. راجع Config في شيت المؤشر ثم أعد المحاولة.');return}runCreate()}
+function resumeMarket(i){const m=S.markets[i];if(!m)return;const cfg=m.cfg&&typeof m.cfg==='object'?m.cfg:{};const savedMid=String(cfg.id||cfg.mid||m.mid||'').trim();S.pend={name:String(cfg.name||m.name||'').trim(),sheetId:String(cfg.sheetId||m.sheetId||'').trim(),mid:savedMid||rid(),tier:m.tier||cfg.tier||S.createTier||mkTier(),scriptId:String(cfg.scriptId||m.scriptId||'').trim(),deploymentId:String(cfg.deploymentId||'').trim(),url:String(cfg.url||'').trim(),createdAt:String(cfg.created||new Date().toISOString())};if(!S.pend.name||!S.pend.sheetId){alert('بيانات المؤشر الجزئية لا تكفي للاستكمال الآمن. لم ننشئ مشروعاً جديداً أو نغيّر ارتباطاتك. راجع Config في شيت المؤشر ثم أعد المحاولة.');return}savePendingMarket();runCreate()}
 async function runCreate(){
   const P=S.pend;if(!P)return renderHome();
   let n=0;
   try{
     stepsUI(0);await gAuth();n=1;stepsUI(1);
     if(!P.sheetId){const s=await gf('https://sheets.googleapis.com/v4/spreadsheets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({properties:{title:PREFIX+P.name,timeZone:'Africa/Khartoum'},sheets:[{properties:{title:'Config'}}]})});
-    P.sheetId=s.spreadsheetId;}
+    P.sheetId=s.spreadsheetId;savePendingMarket();}
     const sheetId=P.sheetId,name=P.name;
     n=2;stepsUI(2);
     const [c,m]=await Promise.all([api('mkt_core',{},true).then(j=>{if(!j||!j.code)throw new Error((j&&j.error)||'تعذّر تحميل قالب المؤشر');return j.code}),fetch('market-appsscript.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذّر تحميل إعدادات المؤشر');return r.text()})]);
@@ -396,19 +402,24 @@ async function runCreate(){
     const cfg={id:mid,name:name,owner:EMAIL,sheetId:sheetId,orderValue:4.275,max:120,tier:P.tier||S.createTier||mkTier()};
     if(tr){cfg.trialEnds=tr.trialEnds;cfg.unlockHash=tr.unlockHash}
     const json=JSON.stringify(cfg).split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
-    if(!P.scriptId){const pr=await gf('https://script.googleapis.com/v1/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:PREFIX+name})});P.scriptId=pr.scriptId}
+    if(!P.scriptId){const pr=await gf('https://script.googleapis.com/v1/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:PREFIX+name})});P.scriptId=pr.scriptId;savePendingMarket()}
     await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:[{name:'Code',type:'SERVER_JS',source:c.split('__MARKET_JSON__').join(json)},{name:'appsscript',type:'JSON',source:m}]})});
-    const v=await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/versions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:'market '+new Date().toISOString()})});
-    n=3;stepsUI(3);
-    const d=await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/deployments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versionNumber:v.versionNumber,manifestFileName:'appsscript',description:'market'})});
-    const ep=(d.entryPoints||[]).find(e=>e.entryPointType==='WEB_APP');
-    const url=(ep&&ep.webApp&&ep.webApp.url)||('https://script.google.com/macros/s/'+d.deploymentId+'/exec');
+    let url=String(P.url||''),deploymentId=String(P.deploymentId||'');
+    if(!deploymentId||!url){
+      const v=await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/versions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:'market '+new Date().toISOString()})});
+      n=3;stepsUI(3);
+      const d=await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/deployments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versionNumber:v.versionNumber,manifestFileName:'appsscript',description:'market'})});
+      const ep=(d.entryPoints||[]).find(e=>e.entryPointType==='WEB_APP');
+      url=(ep&&ep.webApp&&ep.webApp.url)||('https://script.google.com/macros/s/'+d.deploymentId+'/exec');
+      deploymentId=d.deploymentId;P.url=url;P.deploymentId=deploymentId;savePendingMarket();
+    }
     n=4;stepsUI(4);
-    await putVals(sheetId,'Config!A1',[[JSON.stringify({name:name,scriptId:P.scriptId,deploymentId:d.deploymentId,url:url,created:new Date().toISOString(),mid:mid,trialEnds:tr?tr.trialEnds:0,unlockHash:tr?tr.unlockHash:''})]]);
+    await putVals(sheetId,'Config!A1',[[JSON.stringify({name:name,scriptId:P.scriptId,deploymentId:deploymentId,url:url,created:P.createdAt||new Date().toISOString(),mid:mid,trialEnds:tr?tr.trialEnds:0,unlockHash:tr?tr.unlockHash:''})]]);
     if(MKRX.test(P.acc||''))await putVals(sheetId,'Config!E1',[[P.acc]]);
-    S.newAcc='';S.pend=null;S.markets=await listMarkets();S.listed=true;saveCount();
+    S.newAcc='';S.pend=null;clearPendingMarket();S.markets=await listMarkets();S.listed=true;saveCount();
     const i=S.markets.findIndex(x=>x.sheetId===sheetId);openMarket(i<0?0:i);
   }catch(e){
+    savePendingMarket();
     const msg=googleApiErrorText(e);
     stepsUI(n,'fail',msg,true);
   }
