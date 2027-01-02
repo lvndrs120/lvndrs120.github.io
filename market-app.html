@@ -2344,7 +2344,7 @@ function renderSubscriptionChooser(items) {
   };
 }
 
-// إدارة العضوية: استرداد نقدي (21 يوماً) / حذف الاشتراك / حذف الحساب
+// إدارة العضوية: استرداد نقدي خلال 21 يوماً / إيقاف الاشتراك / إغلاق الحساب
 async function openCancelCenter(fallback) {
   subscribeGateShell('<div style="padding:40px 0;color:var(--text-dim);">جاري التحميل...</div>');
   let items = fallback || [];
@@ -2384,20 +2384,20 @@ function renderCancelCenter(items) {
     document.querySelectorAll('[data-cc]').forEach(x => x.disabled = true);
     b.textContent = 'جاري الإرسال...';
     try {
-      const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'request_cancel', tier: it.tier, country: it.country || '', scope: acc ? 'account' : 'sub', confirm: true, token: AUTH_TOKEN }) });
+      const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'request_cancel', kind: kind, tier: it.tier, country: it.country || '', scope: acc ? 'account' : 'subscription', confirm: true, token: AUTH_TOKEN }) });
       const d = await r.json();
       if (d.error) { ccResultScreen(false, 'لم يتم الطلب', esc(d.error)); return; }
       if (d.done) {
         if (d.accountDeleted) {
-          ccResultScreen(true, 'تم حذف اشتراكك وحسابك', 'حُذفت بياناتك الشخصية. سيُعاد تحميل الصفحة الآن.');
+          ccResultScreen(true, 'تم إرسال طلب إغلاق الحساب', 'حُذفت بياناتك الشخصية. سيُعاد تحميل الصفحة الآن.');
           try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
           setTimeout(() => location.reload(), 2500); return;
         }
         try { _subsCache = null; _subsAt = 0; localStorage.removeItem('mkv2_subs'); } catch (e) {}
-        ccResultScreen(true, 'تم حذف اشتراكك', 'أُوقف اشتراكك فوراً.'); return;
+        ccResultScreen(true, 'تم إرسال طلب إيقاف الاشتراك', 'أُوقف اشتراكك فوراً.'); return;
       }
       try { _subsCache = null; _subsAt = 0; localStorage.removeItem('mkv2_subs'); } catch (e) {}
-      ccResultScreen(true, 'تم إرسال طلبك للإدارة', (d.kind === 'refund' ? 'طلب الاسترداد النقدي' : 'طلب الحذف') + (acc ? ' مع حذف الحساب' : '') + ' وصل للإدارة وهو قيد المراجعة.<br>سيصلك إشعار في الجرس بالنتيجة، ويبقى اشتراكك فعّالاً حتى القرار.' + (d.kind === 'refund' ? '<br>عند القبول يُحوَّل لك المبلغ بالتحويل البنكي.' : ''));
+      ccResultScreen(true, 'تم إرسال طلبك للإدارة', (d.kind === 'refund' ? 'طلب الاسترداد النقدي' : 'طلب إيقاف الاشتراك') + (acc ? ' مع حذف الحساب' : '') + ' وصل للإدارة وهو قيد المراجعة.<br>سيصلك إشعار في الجرس بالنتيجة، ويبقى اشتراكك فعّالاً حتى القرار.' + (d.kind === 'refund' ? '<br>عند القبول يُحوَّل لك المبلغ بالتحويل البنكي.' : ''));
     } catch (e) { ccResultScreen(false, 'تعذّر الاتصال', 'لم يصل طلبك. تحقق من الإنترنت وحاول مجدداً.'); }
   });
 }
