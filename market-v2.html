@@ -1308,10 +1308,12 @@ function bhFranchiseHtml(f) {
     const sl = slotBy[i], c = i > paid ? 'rgba(255,255,255,.08)' : (sl && sl.status === 'live' ? '#10B981' : (sl && sl.name ? '#C9A84C' : 'rgba(201,168,76,.35)'));
     dots += '<i title="' + i + '" style="width:9px;height:9px;border-radius:3px;background:' + c + ';display:block;"></i>';
   }
-  const requestByIdx={};(f.requests||[]).forEach(function(r){
+  const requestByIdx={},platformRequests=(f.requests||[]).filter(function(r){return r.placement==='platform';});
+  (f.requests||[]).filter(function(r){return r.placement!=='platform';}).forEach(function(r){
     const idx=Number(r.idx),prior=requestByIdx[idx],active=['pending','approved','deleting'].indexOf(String(r.status||''))>=0;
     if(!prior||active||['pending','approved','deleting'].indexOf(String(prior.status||''))<0)requestByIdx[idx]=r;
   });
+  const platformHtml=platformRequests.length?'<div style="margin:12px 0;padding:12px;border:1px solid var(--glass-border);border-radius:12px;"><b style="font-size:12px;color:var(--gold);">طلبات مؤشر المنصة — مستقلة عن المقاعد الخاصة</b>'+platformRequests.map(function(r){const st=r.status==='approved'?'معتمد':(r.status==='pending'?'بانتظار الإدارة':(r.status==='rejected'?'مرفوض':r.status));return '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">'+esc(r.name)+' · '+esc(st)+'</div>';}).join('')+'</div>':'';
   const rows = []; const show = Math.min(total, Math.max(paid, 0));
   for (let i = 1; i <= show; i++) {
     const req=requestByIdx[i],market=(f.markets||[]).find(function(m){return req&&m.id===req.marketId;});
@@ -1325,7 +1327,7 @@ function bhFranchiseHtml(f) {
     '<div style="text-align:center;"><div class="hero-eyebrow">🏛️ مقر الفرانشايز</div>' +
     '<div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;">مقاعد الامتياز</div>' +
     '<div dir="ltr" style="font-family:\'Playfair Display\',serif;font-size:46px;line-height:1;color:var(--gold);">' + paid + '<span style="font-size:20px;color:var(--text-dim);"> / ' + total + '</span></div>' +
-    '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">مقعداً مدفوعاً — كل مقعد يخصص لبزنس/براند وتطبيق مستقل، وتختار لكل طلب مؤشر المنصة أو مؤشر الامتياز الخاص.</div></div>' +
+    '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">مقعداً مدفوعاً — كل مقعد يخصص لإدراج بزنس/براند واحد في المؤشر الخاص فقط. حصة بناء التطبيقات مستقلة، وضم البزنس إلى مؤشر المنصة له رسم دخول ومراجعة منفصلان.</div></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:16px auto 6px;max-width:300px;direction:ltr;">' + dots + '</div>' +
     '<div style="display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--text-faint);margin-bottom:14px;"><span>■ معتمد</span><span style="color:#C9A84C">■ مُسمّى</span><span style="color:rgba(201,168,76,.6)">■ مدفوع</span><span>■ مقفل</span></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;">' +
