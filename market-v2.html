@@ -1579,12 +1579,13 @@ function orChatHtml() {
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
 const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
-function bhTycoonDemoHtml() {
+function bhTycoonDemoHtml(tier) {
+  const sector = tier === 'tycoon_sector';
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
     card('📈', 'مؤشر سوقك', 'أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند — يُنشأ فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة.', 'market-builder.html') +
-    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
-    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وتبني حتى <b>20</b> تطبيق طلبات لبزنساتك.</div>' +
+    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + (sector ? 'تايكون القطاع' : 'تايكون المجال') + '</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
+    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (sector ? '400' : '20') + '</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وحصة بناء التطبيقات المستقلة: <b>' + (sector ? '48,000' : '2,400') + '</b> تطبيق طلبات من بوابة البناء في المنصة الأم.</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
 }
 function demoCta() { showNotif(DemoData.BLOCK); }
@@ -1608,8 +1609,8 @@ function openDemoView(kind) {
     else { renderMagmaDirectory(DemoData.magma()); }
   } else if (kind === 'reseller') {
     body.innerHTML = '<div style="margin-top:16px;">' + bhResellerHtml(DemoData.reseller()).replace(/onclick="bhResSubmit\(\d+\)"/g, 'onclick="demoCta()"') + '</div>';
-  } else if (kind === 'tycoon') {
-    body.innerHTML = bhTycoonDemoHtml();
+  } else if (kind === 'tycoon' || kind === 'tycoon_sector') {
+    body.innerHTML = bhTycoonDemoHtml(kind);
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📱','ابنِ تطبيق طلباتك','builder.html'],['📈','ابنِ مؤشر سوقك','market-builder.html']].map(function (c) { return '<div onclick="location.href=\''+c[2]+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">يُبنى فعلياً الآن — النسخة التجريبية تعمل 24 ساعة</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
@@ -1618,7 +1619,7 @@ function openDemoView(kind) {
     closeDemoView();
     document.getElementById('subscribeGateModal').style.display = 'block';
     subscribeGateDismissedByUser = false;
-    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer);
+    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer, kind === 'tycoon_sector' ? 'tycoon_sector' : undefined);
   };
   ov.style.display = 'block'; ov.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
@@ -4263,12 +4264,13 @@ function orChatHtml() {
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
 const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
-function bhTycoonDemoHtml() {
+function bhTycoonDemoHtml(tier) {
+  const sector = tier === 'tycoon_sector';
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
     card('📈', 'مؤشر سوقك', 'أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند — يُنشأ فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة.', 'market-builder.html') +
-    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
-    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وتبني حتى <b>20</b> تطبيق طلبات لبزنساتك.</div>' +
+    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + (sector ? 'تايكون القطاع' : 'تايكون المجال') + '</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
+    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (sector ? '400' : '20') + '</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وحصة بناء التطبيقات المستقلة: <b>' + (sector ? '48,000' : '2,400') + '</b> تطبيق طلبات من بوابة البناء في المنصة الأم.</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
 }
 function demoCta() { showNotif(DemoData.BLOCK); }
@@ -4292,8 +4294,8 @@ function openDemoView(kind) {
     else { renderMagmaDirectory(DemoData.magma()); }
   } else if (kind === 'reseller') {
     body.innerHTML = '<div style="margin-top:16px;">' + bhResellerHtml(DemoData.reseller()).replace(/onclick="bhResSubmit\(\d+\)"/g, 'onclick="demoCta()"') + '</div>';
-  } else if (kind === 'tycoon') {
-    body.innerHTML = bhTycoonDemoHtml();
+  } else if (kind === 'tycoon' || kind === 'tycoon_sector') {
+    body.innerHTML = bhTycoonDemoHtml(kind);
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📱','ابنِ تطبيق طلباتك','builder.html'],['📈','ابنِ مؤشر سوقك','market-builder.html']].map(function (c) { return '<div onclick="location.href=\''+c[2]+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">يُبنى فعلياً الآن — النسخة التجريبية تعمل 24 ساعة</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
@@ -4302,7 +4304,7 @@ function openDemoView(kind) {
     closeDemoView();
     document.getElementById('subscribeGateModal').style.display = 'block';
     subscribeGateDismissedByUser = false;
-    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer);
+    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer, kind === 'tycoon_sector' ? 'tycoon_sector' : undefined);
   };
   ov.style.display = 'block'; ov.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
@@ -6887,12 +6889,13 @@ function orChatHtml() {
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
 const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
-function bhTycoonDemoHtml() {
+function bhTycoonDemoHtml(tier) {
+  const sector = tier === 'tycoon_sector';
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
     card('📈', 'مؤشر سوقك', 'أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند — يُنشأ فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة.', 'market-builder.html') +
-    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
-    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وتبني حتى <b>20</b> تطبيق طلبات لبزنساتك.</div>' +
+    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + (sector ? 'تايكون القطاع' : 'تايكون المجال') + '</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
+    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (sector ? '400' : '20') + '</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وحصة بناء التطبيقات المستقلة: <b>' + (sector ? '48,000' : '2,400') + '</b> تطبيق طلبات من بوابة البناء في المنصة الأم.</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
 }
 function demoCta() { showNotif(DemoData.BLOCK); }
@@ -6916,8 +6919,8 @@ function openDemoView(kind) {
     else { renderMagmaDirectory(DemoData.magma()); }
   } else if (kind === 'reseller') {
     body.innerHTML = '<div style="margin-top:16px;">' + bhResellerHtml(DemoData.reseller()).replace(/onclick="bhResSubmit\(\d+\)"/g, 'onclick="demoCta()"') + '</div>';
-  } else if (kind === 'tycoon') {
-    body.innerHTML = bhTycoonDemoHtml();
+  } else if (kind === 'tycoon' || kind === 'tycoon_sector') {
+    body.innerHTML = bhTycoonDemoHtml(kind);
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📱','ابنِ تطبيق طلباتك','builder.html'],['📈','ابنِ مؤشر سوقك','market-builder.html']].map(function (c) { return '<div onclick="location.href=\''+c[2]+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">يُبنى فعلياً الآن — النسخة التجريبية تعمل 24 ساعة</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
@@ -6926,7 +6929,7 @@ function openDemoView(kind) {
     closeDemoView();
     document.getElementById('subscribeGateModal').style.display = 'block';
     subscribeGateDismissedByUser = false;
-    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer);
+    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer, kind === 'tycoon_sector' ? 'tycoon_sector' : undefined);
   };
   ov.style.display = 'block'; ov.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
@@ -9571,12 +9574,13 @@ function orChatHtml() {
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
 const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
-function bhTycoonDemoHtml() {
+function bhTycoonDemoHtml(tier) {
+  const sector = tier === 'tycoon_sector';
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
     card('📈', 'مؤشر سوقك', 'أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند — يُنشأ فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة.', 'market-builder.html') +
-    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
-    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وتبني حتى <b>20</b> تطبيق طلبات لبزنساتك.</div>' +
+    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + (sector ? 'تايكون القطاع' : 'تايكون المجال') + '</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
+    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (sector ? '400' : '20') + '</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وحصة بناء التطبيقات المستقلة: <b>' + (sector ? '48,000' : '2,400') + '</b> تطبيق طلبات من بوابة البناء في المنصة الأم.</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
 }
 function demoCta() { showNotif(DemoData.BLOCK); }
@@ -9600,8 +9604,8 @@ function openDemoView(kind) {
     else { renderMagmaDirectory(DemoData.magma()); }
   } else if (kind === 'reseller') {
     body.innerHTML = '<div style="margin-top:16px;">' + bhResellerHtml(DemoData.reseller()).replace(/onclick="bhResSubmit\(\d+\)"/g, 'onclick="demoCta()"') + '</div>';
-  } else if (kind === 'tycoon') {
-    body.innerHTML = bhTycoonDemoHtml();
+  } else if (kind === 'tycoon' || kind === 'tycoon_sector') {
+    body.innerHTML = bhTycoonDemoHtml(kind);
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📱','ابنِ تطبيق طلباتك','builder.html'],['📈','ابنِ مؤشر سوقك','market-builder.html']].map(function (c) { return '<div onclick="location.href=\''+c[2]+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">يُبنى فعلياً الآن — النسخة التجريبية تعمل 24 ساعة</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
@@ -9610,7 +9614,7 @@ function openDemoView(kind) {
     closeDemoView();
     document.getElementById('subscribeGateModal').style.display = 'block';
     subscribeGateDismissedByUser = false;
-    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer);
+    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer, kind === 'tycoon_sector' ? 'tycoon_sector' : undefined);
   };
   ov.style.display = 'block'; ov.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
@@ -12195,12 +12199,13 @@ function orChatHtml() {
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
 const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
-function bhTycoonDemoHtml() {
+function bhTycoonDemoHtml(tier) {
+  const sector = tier === 'tycoon_sector';
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
     card('📈', 'مؤشر سوقك', 'أنشئ نسختك المستقلة من LAVNDR120 داخل حسابك في جوجل، وأضف إليها حتى 120 بزنساً وبراند — يُنشأ فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة.', 'market-builder.html') +
-    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">تايكون المجال</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
-    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>20</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وتبني حتى <b>20</b> تطبيق طلبات لبزنساتك.</div>' +
+    '<div class="glass" style="padding:20px 16px;border-radius:18px;margin-bottom:14px;text-align:center;"><div style="font-size:32px;">👑</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:6px 0 4px;">' + (sector ? 'تايكون القطاع' : 'تايكون المجال') + '</div><div style="font-size:12px;color:#6EE7B7;">✅ عضويتك مفعّلة</div>' +
+    '<div style="margin:12px 0 4px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;line-height:2;text-align:right;"><b style="color:var(--gold);">🗺️ مقر التايكون</b><br>مؤشراتك المسموحة: <b>' + (sector ? '400' : '20') + '</b> مؤشر سوق، وفي كل مؤشر حتى 120 بزنساً وبراند.<br>وحصة بناء التطبيقات المستقلة: <b>' + (sector ? '48,000' : '2,400') + '</b> تطبيق طلبات من بوابة البناء في المنصة الأم.</div>' +
     '<div style="margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);text-align:right;font-size:12px;line-height:2;"><b style="color:var(--gold);">📑 صفحة اعتماد التمويل</b><br><button onclick="demoCta()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12.5px;cursor:pointer;width:100%;">✍️ تعبئة وتوقيع الطلب هنا</button></div></div></div>';
 }
 function demoCta() { showNotif(DemoData.BLOCK); }
@@ -12224,8 +12229,8 @@ function openDemoView(kind) {
     else { renderMagmaDirectory(DemoData.magma()); }
   } else if (kind === 'reseller') {
     body.innerHTML = '<div style="margin-top:16px;">' + bhResellerHtml(DemoData.reseller()).replace(/onclick="bhResSubmit\(\d+\)"/g, 'onclick="demoCta()"') + '</div>';
-  } else if (kind === 'tycoon') {
-    body.innerHTML = bhTycoonDemoHtml();
+  } else if (kind === 'tycoon' || kind === 'tycoon_sector') {
+    body.innerHTML = bhTycoonDemoHtml(kind);
   } else if (kind === 'franchise') {
     body.innerHTML = '<div style="margin-top:16px;">' + [['📱','ابنِ تطبيق طلباتك','builder.html'],['📈','ابنِ مؤشر سوقك','market-builder.html']].map(function (c) { return '<div onclick="location.href=\''+c[2]+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:26px;">'+c[0]+'</div><div style="font-size:15px;font-weight:800;color:var(--gold);">'+c[1]+'</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">يُبنى فعلياً الآن — النسخة التجريبية تعمل 24 ساعة</div></div>'; }).join('') + bhFranchiseHtml(DemoData.franchise()).replace(/onclick="(payFranchise|bhSubmitBiz)\(\)"/g, 'onclick="demoCta()"') + '</div>';
   }
@@ -12234,7 +12239,7 @@ function openDemoView(kind) {
     closeDemoView();
     document.getElementById('subscribeGateModal').style.display = 'block';
     subscribeGateDismissedByUser = false;
-    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer);
+    renderGatePath(GATE_OFFERS[offer].path); renderGateOffer(offer, kind === 'tycoon_sector' ? 'tycoon_sector' : undefined);
   };
   ov.style.display = 'block'; ov.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
