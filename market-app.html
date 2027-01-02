@@ -2969,13 +2969,13 @@ function renderFranchiseScreen(fr) {
       <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);margin-bottom:6px;"><span>المقاعد المدفوعة</span><span>${esc(fr.seatsPaid)} / ${esc(fr.totalSeats)}</span></div>
       <div style="height:6px;border-radius:100px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:#34D399;border-radius:100px;"></div></div>
     </div>
-    \${fr.integrityError
+    ${fr.integrityError
       ? '<div style="font-size:12px;color:#ff9aa8;line-height:1.9;">السجل المالي يحتاج مراجعة الإدارة؛ لا يمكن بدء دفعة جديدة حتى تسوية السجل.</div>'
       : (done
         ? '<div style="font-size:14px;color:#6EE7B7;">اكتمل الدفع ✓</div>'
         : (Number(fr.seatsPaid) >= Number(fr.totalSeats)
           ? '<div style="font-size:12px;color:var(--text-dim);line-height:1.9;">اكتملت المقاعد الـ120. لا توجد دفعة ختامية أو تسوية منفصلة بعد المقعد الأخير. إذا لم تظهر حالة الاكتمال، راجع الإدارة لتسوية السجل.</div>'
-          : \`<button onclick="payFranchise()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:16px;cursor:pointer;">ادفع $\${esc(fr.nextAmountUsd)}</button>\`))}
+          : `<button onclick="payFranchise()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6EE7B7,#C9A84C);color:#07241a;font-weight:900;font-size:16px;cursor:pointer;">ادفع ${esc(fr.nextAmountUsd)}</button>`))}
     <div id="subscribeMsg" style="margin-top:12px;font-size:12px;color:var(--red);"></div>
     ${gateRefundNote()}
   `);
