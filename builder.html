@@ -322,7 +322,7 @@ function renderList(){
   S.builds.forEach(b=>{h+='<div class="card build" onclick="openBuild(\''+esc(b.appId)+'\')"><div><b>'+esc(b.name)+'</b><div class="small">'+(b.kind==='products'?'منتجات':'خدمات')+'</div></div>'+statusPill(b)+'</div>'});
   if(S.ents.some(e=>e.used<e.capacity))h+='<button class="btn" onclick="newBuild()">+ تطبيق جديد</button>';
   else if(S.ents.length)h+='<div class="msg info">استهلكت حصة بناء التطبيقات المستقلة المتاحة في هذا الاشتراك. مقاعد المؤشر الخاص مخصصة لإدراج البزنسات ولا تمنح أو تخصم تطبيقات.</div>';
-  else if(S.ents.length)h+='<div class="msg info">استهلكت كل التطبيقات المتاحة في عضويتك.</div>';
+
   $('app').innerHTML=h;
 }
 function openBuild(id){const b=S.builds.find(x=>x.appId===id);if(!b)return;S.cur=b;renderDash()}
