@@ -886,8 +886,8 @@ var MKT = (function () {
   function priceOf(p, t) { var r = ''; ((p && p.tiers) || []).forEach(function (x) { if (x.tier === t) r = String(x.price); }); return r; }
   function ok(o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
   function endStr(m) { return new Date(m.end).toISOString().slice(0, 10); }
-  function startSub(tok, tier) {
-    return Promise.all([api({ action: 'sub_start', s: tok, tier: tier }), plans()]).then(function (z) {
+  function startSub(tok, tier, country) {
+    return Promise.all([api({ action: 'sub_start', s: tok, tier: tier, country: country || '' }), plans()]).then(function (z) {
       var r = z[0], p = z[1]; if (r.error) return r;
       return { stage: 'awaiting_otp', tier: tier, amount: priceOf(p, tier), bank: bankOf(p) };
     });
@@ -942,7 +942,7 @@ var MKT = (function () {
     if (action === 'terms') return api({ action: 'terms', s: tok, tier: q.get('tier') || '' });
     if (action === 'accept_terms') return api({ action: 'accept_terms', s: tok, tier: body.tier || '' });
     if (action === 'subscribe') return api({ action: 'subscribe', s: tok, tier: body.tier, country: body.country || '' });
-    if (action === 'prepay_now' || action === 'subscription_prepay') return startSub(tok, body.tier);
+    if (action === 'prepay_now' || action === 'subscription_prepay') return startSub(tok, body.tier, body.country || '');
     if (action === 'verify_subscription') return api({ action: 'sub_confirm', s: tok, tier: body.tier, otp: body.otp, ref: body.txnRef }).then(function (r) { return r.error ? r : { status: 'awaiting_review', stage: 'awaiting_review' }; });
     if (action === 'magma_directory') return api({ action: 'magma_directory', s: tok });
     if (action === 'magma_mark_viewed') return api({ action: 'magma_mark_viewed', s: tok, sheetId: body && body.sheetId || '' });
