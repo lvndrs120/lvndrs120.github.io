@@ -1233,8 +1233,9 @@ async function loadSubscriptions() {
     if (!rows.length) { el.innerHTML = '<div class="empty">ما فيه اشتراكات بانتظار المراجعة</div>'; bulkBar('subsList'); return; }
     el.innerHTML = rows.map(r => {
       const review = r.state === 'review';
+      const balanceDisabled = review && r.tier === 'franchise_installment' && r.paymentType === 'balance';
       const franchiseDetail = r.tier === 'franchise_installment'
-        ? (r.paymentType === 'balance' ? 'الرصيد الختامي' : 'دفعة تفتح ' + Number(r.seatsUnlocked || 0) + ' مقعد')
+        ? (r.paymentType === 'balance' ? 'طلب تسوية قديم — لا تُعتمد دفعة فرق بعد اكتمال المقاعد' : 'دفعة تفتح ' + Number(r.seatsUnlocked || 0) + ' مقعد')
         : '';
       return `
       <div class="row">
@@ -1244,7 +1245,7 @@ async function loadSubscriptions() {
           <div class="meta">${esc(TIER_LABELS_AR[r.tier] || r.tier)} · ${esc(r.amount)} · ${franchiseDetail ? esc(franchiseDetail) + ' · ' : ''}${review ? 'مرجع: ' + (esc(r.txnRef) || '—') : '💳 بانتظار الدفع'}${r.country ? ' · ' + scopeLabel(r.tier) + ': ' + esc(r.country) : ''}</div>
         </div>
         <div class="btns">
-          ${review ? `<button class="approve" onclick="decideSub(${r.row}, 'approved', this)">اعتماد</button>
+          ${review ? `${balanceDisabled ? `<button class="approve" disabled title="لا توجد دفعة فرق بعد اكتمال المقاعد الـ120">غير قابل للاعتماد</button>` : `<button class="approve" onclick="decideSub(${r.row}, 'approved', this)">اعتماد</button>`}
           <button class="reject" onclick="decideSub(${r.row}, 'rejected', this)">رفض</button>` : `<button class="cancel" data-cancel-row="${r.row}" data-cancel-label="${esc(TIER_LABELS_AR[r.tier] || r.tier)} — ${esc(r.email)}">إلغاء الطلب</button>`}
         </div>
       </div>`;
