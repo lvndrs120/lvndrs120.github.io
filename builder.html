@@ -542,7 +542,7 @@ function renderDash(banner){
   const incompleteReservation=!!(b.appId&&(!b.backendUrl||!b.scriptId||!b.deploymentId||!b.sheetId));
   let h='<h1>'+esc(b.name)+'</h1><p class="sub">'+statusPill(b)+'</p>';
   if(banner)h+='<div class="msg good" style="display:block">'+esc(banner)+'</div>';
-  if(b.marketId){const q=S.ents.find(e=>e.slot==='market'&&String(e.marketId||'')===String(b.marketId));h+='<div class="card"><b>حصة السوق المرتبط</b><div class="small">'+(q?Number(q.used):'—')+' / 120 بزنساً مدرجاً في هذا المؤشر الخاص.</div><a class="btn sec" href="market-builder.html" style="display:inline-block;margin-top:8px">العودة إلى صفحة السوق</a></div>';}
+  if(b.marketId){h+='<div class="card"><b>المؤشر الخاص المرتبط</b><div class="small">هذا التطبيق مرتبط بمؤشر خاص واحد. تُدار سعة البزنسات ومقاعد المؤشر من لوحة المؤشر، ولا تُخصم من حصة بناء التطبيقات.</div><a class="btn sec" href="market-builder.html" style="display:inline-block;margin-top:8px">إدارة المؤشر الخاص</a></div>';}
   if(incompleteReservation)h+='<div class="msg info" style="display:block">حُجز هذا التطبيق، لكن الإنشاء لم يكتمل بعد. استكمل إدخال بيانات المتجر لمتابعة نفس الحجز دون استهلاك سعة جديدة.</div>';
   else if(b.status==='trial')h+='<div class="msg info" style="display:block"><span id="left"></span><br>'+esc(b.note)+'<br>عضويتك تغطي الفتح — اضغط «فتح النسخة القابلة للنشر» بدون أي دفع إضافي.</div>';
   if(!incompleteReservation&&b.status==='expired')h+='<div class="msg err" style="display:block">'+esc(b.note)+'</div>';
