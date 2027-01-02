@@ -1578,7 +1578,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -1624,7 +1624,7 @@ function openDemoView(kind) {
 }
 // فتح المعاينة مباشرة من رابط الصفحة الرئيسية: dashboard.html?demo=oracle|magma|reseller|franchise
 window.addEventListener('load', function () {
-  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon)/);
+  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon|tycoon_sector)/);
   if (m) setTimeout(function () { try { openDemoView(m[1]); } catch (e) {} }, 700);
 });
 function closeDemoView(silent) {
@@ -4262,7 +4262,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -4308,7 +4308,7 @@ function openDemoView(kind) {
 }
 // فتح المعاينة مباشرة من رابط الصفحة الرئيسية: dashboard.html?demo=oracle|magma|reseller|franchise
 window.addEventListener('load', function () {
-  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon)/);
+  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon|tycoon_sector)/);
   if (m) setTimeout(function () { try { openDemoView(m[1]); } catch (e) {} }, 700);
 });
 function closeDemoView(silent) {
@@ -6886,7 +6886,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -6932,7 +6932,7 @@ function openDemoView(kind) {
 }
 // فتح المعاينة مباشرة من رابط الصفحة الرئيسية: dashboard.html?demo=oracle|magma|reseller|franchise
 window.addEventListener('load', function () {
-  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon)/);
+  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon|tycoon_sector)/);
   if (m) setTimeout(function () { try { openDemoView(m[1]); } catch (e) {} }, 700);
 });
 function closeDemoView(silent) {
@@ -9570,7 +9570,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -9616,7 +9616,7 @@ function openDemoView(kind) {
 }
 // فتح المعاينة مباشرة من رابط الصفحة الرئيسية: dashboard.html?demo=oracle|magma|reseller|franchise
 window.addEventListener('load', function () {
-  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon)/);
+  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon|tycoon_sector)/);
   if (m) setTimeout(function () { try { openDemoView(m[1]); } catch (e) {} }, 700);
 });
 function closeDemoView(silent) {
@@ -12194,7 +12194,7 @@ function orChatHtml() {
 }
 // ══ المعاينة التجريبية الكاملة (للزائر): نفس الشاشات الفعلية ببيانات نموذجية، وكل تنفيذ مقفول حتى الاشتراك ══
 let _demoKind = '', _demoMoved = null, _demoFetch = null;
-const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon' };
+const DEMO_OFFER = { oracle: 'vindex', magma: 'magma', reseller: 'reseller', franchise: 'franchise', tycoon: 'tycoon', tycoon_sector: 'tycoon' };
 function bhTycoonDemoHtml() {
   const card = (ic, t, d, href) => '<div onclick="location.href=\''+href+'\'" class="glass" style="cursor:pointer;margin-bottom:14px;padding:18px 16px;border-radius:18px;text-align:center;border:1px solid var(--gold);"><div style="font-size:28px;">' + ic + '</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin:4px 0;">' + t + '</div><div style="font-size:12px;color:var(--text-dim);line-height:1.8;">' + d + '</div></div>';
   return '<div style="margin-top:16px;">' + card('📱', 'ابنِ تطبيق طلباتك', 'متجر ويب وتطبيق أندرويد باسم بزنسك — يُبنى فعلياً الآن، والنسخة التجريبية تعمل 24 ساعة', 'builder.html') +
@@ -12240,7 +12240,7 @@ function openDemoView(kind) {
 }
 // فتح المعاينة مباشرة من رابط الصفحة الرئيسية: dashboard.html?demo=oracle|magma|reseller|franchise
 window.addEventListener('load', function () {
-  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon)/);
+  const m = location.search.match(/[?&]demo=(oracle|magma|reseller|franchise|tycoon|tycoon_sector)/);
   if (m) setTimeout(function () { try { openDemoView(m[1]); } catch (e) {} }, 700);
 });
 function closeDemoView(silent) {
