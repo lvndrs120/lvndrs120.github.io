@@ -321,7 +321,7 @@ function renderList(){
   }
   S.builds.forEach(b=>{h+='<div class="card build" onclick="openBuild(\''+esc(b.appId)+'\')"><div><b>'+esc(b.name)+'</b><div class="small">'+(b.kind==='products'?'منتجات':'خدمات')+'</div></div>'+statusPill(b)+'</div>'});
   if(S.ents.some(e=>e.used<e.capacity))h+='<button class="btn" onclick="newBuild()">+ تطبيق جديد</button>';
-  else if(S.ents.length&&S.ents.some(e=>(e.slot==='franchise'||(e.slot==='market'&&e.tier==='franchise'))&&Number(e.capacity)<=0))h+='<div class="msg info">لم تُفتح مقاعد بناء مدفوعة بعد. ادفع مقعداً أو أكثر من <a href="market-v2.html" style="color:var(--gold)">لوحة اشتراك الفرانشايز</a> أولاً؛ كل مقعد مدفوع يتيح تطبيقاً واحداً ضمن الحصة المشتركة.</div>';
+  else if(S.ents.length)h+='<div class="msg info">استهلكت حصة بناء التطبيقات المستقلة المتاحة في هذا الاشتراك. مقاعد المؤشر الخاص مخصصة لإدراج البزنسات ولا تمنح أو تخصم تطبيقات.</div>';
   else if(S.ents.length)h+='<div class="msg info">استهلكت كل التطبيقات المتاحة في عضويتك.</div>';
   $('app').innerHTML=h;
 }
