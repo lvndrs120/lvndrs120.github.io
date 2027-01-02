@@ -2689,7 +2689,7 @@ function renderPreSubscribedScreen(status) {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:16px;">
       طلبك محفوظ. أكمل الاتفاقية الخاصة بباقة اشتراكك ووقّعها ثم أرسلها للإدارة؛ بعدها ينتقل بك النظام مباشرة إلى خطوة الدفع، بينما تراجع الإدارة الاتفاقية وبيانات الدفع بالتوازي. ويمكنك أيضًا التواصل معنا عبر واتساب.
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <button onclick="prepayNowClient('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:10px;">✍️ أكمل الاتفاقية وانتقل إلى الدفع</button>
     <div id="prepayMsg" style="font-size:12px;color:var(--red);margin-bottom:8px;"></div>
     <a href="${url}" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">متابعة عبر واتساب</a>
@@ -2847,7 +2847,7 @@ async function renderSubscribeOtpScreen(status) {
     ${gateSteps(3)}
     <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(tierName)}</div>
     <div style="font-size:26px;font-weight:900;margin-bottom:14px;">$${esc(status.amount || '')}</div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.8;text-align:right;">
       <b>١.</b> حوّل المبلغ إلى الحساب أدناه.<br>
       <b>٢.</b> أرسلنا رمز التحقق إلى إيميلك — أدخله مع رقم/مرجع المعاملة من إشعار البنك.
@@ -2895,7 +2895,7 @@ function renderSubscribePendingScreen() {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:20px;">
       يتفعّل اشتراكك تلقائيًا بعد اعتماد التحويل، وعادةً خلال ساعات قليلة. لا تحتاج لفعل أي شيء الآن — ويمكنك إغلاق هذه الصفحة والعودة لاحقًا.
     </div>
-    ${gateFormsBox(currentSubCtx.tier)}
+    ${gateFormsBox(currentSubCtx.tier, true)}
     <button onclick="showSubscribeGate()" style="padding:10px 20px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass);color:var(--text-dim);font-size:13px;cursor:pointer;">تحقق من الحالة</button>
     ${gateRefundNote()}
   `);
@@ -2925,7 +2925,7 @@ function renderWaitlistedScreen(status) {
         <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:100px;"></div>
       </div>
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="background:linear-gradient(135deg,rgba(201,168,76,0.14),rgba(110,231,183,0.08));border:1px solid rgba(201,168,76,0.4);border-radius:14px;padding:14px;margin-bottom:14px;">
       <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:4px;">🚀 كن من الأوائل</div>
       <div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أكمل اشتراكك الآن لتأمين مكانك في الباقة قبل اكتمال السوق. تصلك تفاصيل الدفع ورمز التحقق على بريدك، وتحفظ لك المنصة تقدّمك لتكمل متى شئت.</div>
@@ -5499,7 +5499,7 @@ function renderPreSubscribedScreen(status) {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:16px;">
       طلبك محفوظ. أكمل الاتفاقية الخاصة بباقة اشتراكك ووقّعها ثم أرسلها للإدارة؛ بعدها ينتقل بك النظام مباشرة إلى خطوة الدفع، بينما تراجع الإدارة الاتفاقية وبيانات الدفع بالتوازي. ويمكنك أيضًا التواصل معنا عبر واتساب.
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <button onclick="prepayNowClient('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:10px;">✍️ أكمل الاتفاقية وانتقل إلى الدفع</button>
     <div id="prepayMsg" style="font-size:12px;color:var(--red);margin-bottom:8px;"></div>
     <a href="${url}" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">متابعة عبر واتساب</a>
@@ -5657,7 +5657,7 @@ async function renderSubscribeOtpScreen(status) {
     ${gateSteps(3)}
     <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(tierName)}</div>
     <div style="font-size:26px;font-weight:900;margin-bottom:14px;">$${esc(status.amount || '')}</div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.8;text-align:right;">
       <b>١.</b> حوّل المبلغ إلى الحساب أدناه.<br>
       <b>٢.</b> أرسلنا رمز التحقق إلى إيميلك — أدخله مع رقم/مرجع المعاملة من إشعار البنك.
@@ -5705,7 +5705,7 @@ function renderSubscribePendingScreen() {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:20px;">
       يتفعّل اشتراكك تلقائيًا بعد اعتماد التحويل، وعادةً خلال ساعات قليلة. لا تحتاج لفعل أي شيء الآن — ويمكنك إغلاق هذه الصفحة والعودة لاحقًا.
     </div>
-    ${gateFormsBox(currentSubCtx.tier)}
+    ${gateFormsBox(currentSubCtx.tier, true)}
     <button onclick="showSubscribeGate()" style="padding:10px 20px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass);color:var(--text-dim);font-size:13px;cursor:pointer;">تحقق من الحالة</button>
     ${gateRefundNote()}
   `);
@@ -5735,7 +5735,7 @@ function renderWaitlistedScreen(status) {
         <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:100px;"></div>
       </div>
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="background:linear-gradient(135deg,rgba(201,168,76,0.14),rgba(110,231,183,0.08));border:1px solid rgba(201,168,76,0.4);border-radius:14px;padding:14px;margin-bottom:14px;">
       <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:4px;">🚀 كن من الأوائل</div>
       <div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أكمل اشتراكك الآن لتأمين مكانك في الباقة قبل اكتمال السوق. تصلك تفاصيل الدفع ورمز التحقق على بريدك، وتحفظ لك المنصة تقدّمك لتكمل متى شئت.</div>
@@ -8305,7 +8305,7 @@ function renderPreSubscribedScreen(status) {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:16px;">
       طلبك محفوظ. أكمل الاتفاقية الخاصة بباقة اشتراكك ووقّعها ثم أرسلها للإدارة؛ بعدها ينتقل بك النظام مباشرة إلى خطوة الدفع، بينما تراجع الإدارة الاتفاقية وبيانات الدفع بالتوازي. ويمكنك أيضًا التواصل معنا عبر واتساب.
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <button onclick="prepayNowClient('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:10px;">✍️ أكمل الاتفاقية وانتقل إلى الدفع</button>
     <div id="prepayMsg" style="font-size:12px;color:var(--red);margin-bottom:8px;"></div>
     <a href="${url}" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">متابعة عبر واتساب</a>
@@ -8463,7 +8463,7 @@ async function renderSubscribeOtpScreen(status) {
     ${gateSteps(3)}
     <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(tierName)}</div>
     <div style="font-size:26px;font-weight:900;margin-bottom:14px;">$${esc(status.amount || '')}</div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.8;text-align:right;">
       <b>١.</b> حوّل المبلغ إلى الحساب أدناه.<br>
       <b>٢.</b> أرسلنا رمز التحقق إلى إيميلك — أدخله مع رقم/مرجع المعاملة من إشعار البنك.
@@ -8511,7 +8511,7 @@ function renderSubscribePendingScreen() {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:20px;">
       يتفعّل اشتراكك تلقائيًا بعد اعتماد التحويل، وعادةً خلال ساعات قليلة. لا تحتاج لفعل أي شيء الآن — ويمكنك إغلاق هذه الصفحة والعودة لاحقًا.
     </div>
-    ${gateFormsBox(currentSubCtx.tier)}
+    ${gateFormsBox(currentSubCtx.tier, true)}
     <button onclick="showSubscribeGate()" style="padding:10px 20px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass);color:var(--text-dim);font-size:13px;cursor:pointer;">تحقق من الحالة</button>
     ${gateRefundNote()}
   `);
@@ -8541,7 +8541,7 @@ function renderWaitlistedScreen(status) {
         <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:100px;"></div>
       </div>
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="background:linear-gradient(135deg,rgba(201,168,76,0.14),rgba(110,231,183,0.08));border:1px solid rgba(201,168,76,0.4);border-radius:14px;padding:14px;margin-bottom:14px;">
       <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:4px;">🚀 كن من الأوائل</div>
       <div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أكمل اشتراكك الآن لتأمين مكانك في الباقة قبل اكتمال السوق. تصلك تفاصيل الدفع ورمز التحقق على بريدك، وتحفظ لك المنصة تقدّمك لتكمل متى شئت.</div>
@@ -11115,7 +11115,7 @@ function renderPreSubscribedScreen(status) {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:16px;">
       طلبك محفوظ. أكمل الاتفاقية الخاصة بباقة اشتراكك ووقّعها ثم أرسلها للإدارة؛ بعدها ينتقل بك النظام مباشرة إلى خطوة الدفع، بينما تراجع الإدارة الاتفاقية وبيانات الدفع بالتوازي. ويمكنك أيضًا التواصل معنا عبر واتساب.
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <button onclick="prepayNowClient('${esc(status.tier)}','${esc(status.country || '')}')" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A84C,#F0D080);color:#111;font-weight:900;font-size:15px;cursor:pointer;margin-bottom:10px;">✍️ أكمل الاتفاقية وانتقل إلى الدفع</button>
     <div id="prepayMsg" style="font-size:12px;color:var(--red);margin-bottom:8px;"></div>
     <a href="${url}" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">متابعة عبر واتساب</a>
@@ -11273,7 +11273,7 @@ async function renderSubscribeOtpScreen(status) {
     ${gateSteps(3)}
     <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;">${esc(tierName)}</div>
     <div style="font-size:26px;font-weight:900;margin-bottom:14px;">$${esc(status.amount || '')}</div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.8;text-align:right;">
       <b>١.</b> حوّل المبلغ إلى الحساب أدناه.<br>
       <b>٢.</b> أرسلنا رمز التحقق إلى إيميلك — أدخله مع رقم/مرجع المعاملة من إشعار البنك.
@@ -11321,7 +11321,7 @@ function renderSubscribePendingScreen() {
     <div style="font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:20px;">
       يتفعّل اشتراكك تلقائيًا بعد اعتماد التحويل، وعادةً خلال ساعات قليلة. لا تحتاج لفعل أي شيء الآن — ويمكنك إغلاق هذه الصفحة والعودة لاحقًا.
     </div>
-    ${gateFormsBox(currentSubCtx.tier)}
+    ${gateFormsBox(currentSubCtx.tier, true)}
     <button onclick="showSubscribeGate()" style="padding:10px 20px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass);color:var(--text-dim);font-size:13px;cursor:pointer;">تحقق من الحالة</button>
     ${gateRefundNote()}
   `);
@@ -11351,7 +11351,7 @@ function renderWaitlistedScreen(status) {
         <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:100px;"></div>
       </div>
     </div>
-    ${gateFormsBox(status.tier)}
+    ${gateFormsBox(status.tier, true)}
     <div style="background:linear-gradient(135deg,rgba(201,168,76,0.14),rgba(110,231,183,0.08));border:1px solid rgba(201,168,76,0.4);border-radius:14px;padding:14px;margin-bottom:14px;">
       <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:4px;">🚀 كن من الأوائل</div>
       <div style="font-size:12px;color:var(--text-dim);line-height:1.8;">أكمل اشتراكك الآن لتأمين مكانك في الباقة قبل اكتمال السوق. تصلك تفاصيل الدفع ورمز التحقق على بريدك، وتحفظ لك المنصة تقدّمك لتكمل متى شئت.</div>
