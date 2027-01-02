@@ -1390,6 +1390,9 @@ function bhAddBizHtml(f) {
   }
   if (f.markets && f.markets.length > 1) {
     h += '<select id="bzMk" style="display:' + (defaultPlacement === 'private' ? 'block' : 'none') + ';' + inp + '">' + f.markets.map(function (m) { return '<option value="' + esc(m.id) + '">سوقي: «' + esc(m.name) + '»</option>'; }).join('') + '</select>';
+  } else if (f.markets && f.markets.length === 1) {
+    // Preserve the sole private market ID even when no visible selector is needed.
+    h += '<input type="hidden" id="bzMk" value="' + esc(f.markets[0].id) + '">';
   }
   return h + '<button onclick="bhSubmitBiz()" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:14px;cursor:pointer;">أرسل للمراجعة</button><div id="bzMsg" style="font-size:12px;color:var(--red);margin-top:8px;"></div></div>';
 }
