@@ -2530,9 +2530,11 @@ function renderGatePath(pathKey) {
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
 function gateBuildBtn(tier) {
   const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
-  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier)+'&view=apps':'builder.html';
-  const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
-  return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
+  if(!marketTier)return '<a href="builder.html" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 ابنِ تطبيقاتك</a>';
+  const buildUrl='builder.html?path='+encodeURIComponent(tier);
+  const marketUrl='market-builder.html?tier='+encodeURIComponent(tier);
+  return '<a href="'+buildUrl+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 بناء تطبيقات الطلبات من مؤشر Lvndrs120 الأم</a>'+
+    '<a href="'+marketUrl+'" style="display:block;margin:8px 0 0;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:13px;text-align:center;text-decoration:none;">📊 إدارة المؤشرات الخاصة وإضافة البزنسات</a>';
 }
 function gateFormsBox(tier, noBuild) {
   if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn(tier) + gateFormsBox(tier, true);
@@ -5338,9 +5340,11 @@ function renderGatePath(pathKey) {
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
 function gateBuildBtn(tier) {
   const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
-  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier)+'&view=apps':'builder.html';
-  const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
-  return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
+  if(!marketTier)return '<a href="builder.html" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 ابنِ تطبيقاتك</a>';
+  const buildUrl='builder.html?path='+encodeURIComponent(tier);
+  const marketUrl='market-builder.html?tier='+encodeURIComponent(tier);
+  return '<a href="'+buildUrl+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 بناء تطبيقات الطلبات من مؤشر Lvndrs120 الأم</a>'+
+    '<a href="'+marketUrl+'" style="display:block;margin:8px 0 0;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:13px;text-align:center;text-decoration:none;">📊 إدارة المؤشرات الخاصة وإضافة البزنسات</a>';
 }
 function gateFormsBox(tier, noBuild) {
   if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn(tier) + gateFormsBox(tier, true);
@@ -8142,9 +8146,11 @@ function renderGatePath(pathKey) {
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
 function gateBuildBtn(tier) {
   const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
-  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier)+'&view=apps':'builder.html';
-  const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
-  return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
+  if(!marketTier)return '<a href="builder.html" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 ابنِ تطبيقاتك</a>';
+  const buildUrl='builder.html?path='+encodeURIComponent(tier);
+  const marketUrl='market-builder.html?tier='+encodeURIComponent(tier);
+  return '<a href="'+buildUrl+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 بناء تطبيقات الطلبات من مؤشر Lvndrs120 الأم</a>'+
+    '<a href="'+marketUrl+'" style="display:block;margin:8px 0 0;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:13px;text-align:center;text-decoration:none;">📊 إدارة المؤشرات الخاصة وإضافة البزنسات</a>';
 }
 function gateFormsBox(tier, noBuild) {
   if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn(tier) + gateFormsBox(tier, true);
@@ -10950,9 +10956,11 @@ function renderGatePath(pathKey) {
 // ── مستندات الباقة + تعبئتها داخل الصفحة (تظهر في كل شاشات الاشتراك بعد الموافقة) ──
 function gateBuildBtn(tier) {
   const marketTier=['franchise','tycoon','tycoon_sector'].indexOf(String(tier||''))>=0;
-  const url=marketTier?'market-builder.html?tier='+encodeURIComponent(tier)+'&view=apps':'builder.html';
-  const label=marketTier?'افتح مقر المؤشرات والتطبيقات':'ابنِ تطبيقاتك';
-  return '<a href="'+url+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 '+label+'</a>';
+  if(!marketTier)return '<a href="builder.html" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 ابنِ تطبيقاتك</a>';
+  const buildUrl='builder.html?path='+encodeURIComponent(tier);
+  const marketUrl='market-builder.html?tier='+encodeURIComponent(tier);
+  return '<a href="'+buildUrl+'" style="display:block;margin:14px 0 0;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);color:var(--gold);font-weight:800;font-size:13px;text-align:center;text-decoration:none;">📱 بناء تطبيقات الطلبات من مؤشر Lvndrs120 الأم</a>'+
+    '<a href="'+marketUrl+'" style="display:block;margin:8px 0 0;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:13px;text-align:center;text-decoration:none;">📊 إدارة المؤشرات الخاصة وإضافة البزنسات</a>';
 }
 function gateFormsBox(tier, noBuild) {
   if (!noBuild && (tier === 'franchise' || tier === 'tycoon' || tier === 'tycoon_sector')) return gateBuildBtn(tier) + gateFormsBox(tier, true);
