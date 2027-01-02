@@ -1228,7 +1228,7 @@ async function loadCancelReqs() {
     if (!rows.length) { el.innerHTML = '<div class="empty">لا طلبات</div>'; return; }
     el.innerHTML = rows.map((r, i) => `
       <div class="row"><div class="info"><div class="email">${esc(r.email)}</div>
-        <div class="meta">${esc(r.tierName)} · ${r.kind === 'refund' ? '💵 استرداد نقدي (ضمن 21 يوماً)' : 'حذف اشتراك (بعد 21 يوماً، بدون استرداد)'} · ${r.scope === 'account' ? 'مع حذف الحساب' : 'الاشتراك فقط'} · $${esc(r.amount)} · ${esc(r.at ? fmtDate(r.at) : '')} · ${r.status === 'pending' ? '⏳ بانتظارك' : esc(r.status)}${r.txnRef ? ' · مرجع: ' + esc(r.txnRef) : ''}</div></div>
+        <div class="meta">${esc(r.tierName)} · ${r.kind === 'refund' ? '💵 استرداد نقدي (ضمن 21 يوماً)' : 'إيقاف اشتراك (بعد 21 يوماً، بدون استرداد)'} · ${r.scope === 'account' ? 'مع إغلاق الحساب' : 'الاشتراك فقط'} · $${esc(r.amount)} · ${esc(r.at ? fmtDate(r.at) : '')} · ${r.status === 'pending' ? '⏳ بانتظارك' : esc(r.status)}${r.txnRef ? ' · مرجع: ' + esc(r.txnRef) : ''}</div></div>
         ${r.status === 'pending' ? `<div class="btns"><button class="approve" data-ca="${i}">قبول وتنفيذ</button><button class="reject" data-cr="${i}">رفض</button></div>` : ''}</div>`).join('');
     const decide = async (r, decision, b) => {
       let note = prompt(decision === 'approve' ? (r.kind === 'refund' ? 'سيُغلق الاشتراك. حوّل المبلغ $' + r.amount + ' للمشترك يدوياً بعد التنفيذ.\nملاحظة (اختياري):' : 'ملاحظة (اختياري):') : 'سبب الرفض (يصل المشترك):', '');
@@ -1396,7 +1396,7 @@ async function loadFranchises() {
           <span class="meta">بزنسات مضافة:</span>
           <input type="number" min="0" max="120" value="${Number(r.businessesAdded) || 0}" data-email="${esc(r.email)}" style="width:70px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:inherit;">
           <button class="approve" data-save-email="${esc(r.email)}">حفظ</button>
-          <button class="cancel" data-del-fr="${esc(r.email)}" style="margin-inline-start:auto;">🗑️ حذف الاشتراك</button>
+          <button class="cancel" data-del-fr="${esc(r.email)}" style="margin-inline-start:auto;">⏹️ إيقاف وأرشفة العضوية</button>
         </div>
       </div>`).join('');
     el.querySelectorAll('button[data-save-email]').forEach(btn => {
@@ -1419,9 +1419,9 @@ async function loadFranchises() {
     el.querySelectorAll('button[data-del-fr]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const email = btn.getAttribute('data-del-fr');
-        const typed = prompt('⚠️ حذف اشتراك الفرانشايز للمشترك:\n' + email + '\n\nيُغلق اشتراكه ويُحذف سجل دفعاته.\nاكتب كلمة «حذف» للتأكيد:', '');
+        const typed = prompt('⚠️ إيقاف وأرشفة عضوية الفرانشايز للمشترك:\n' + email + '\n\nستُوقف العضوية ويُؤرشف ملفها، مع الاحتفاظ بسجلات الدفعات والحقوق المالية.\nاكتب كلمة «إيقاف» للتأكيد:', '');
         if (typed === null) return;
-        if (typed.trim() !== 'حذف') { showToast('لم يتم الحذف — لم تُكتب كلمة «حذف»'); return; }
+        if (typed.trim() !== 'إيقاف') { showToast('لم يتم الإيقاف — لم تُكتب كلمة «إيقاف»'); return; }
         btn.disabled = true;
         try {
           const res = await fetch(WORKER_URL, {
@@ -1431,7 +1431,7 @@ async function loadFranchises() {
           const d = await res.json();
           if (d.code === 401 || d.code === 403) { clearSessionAndReset(d.error); return; }
           if (d.error) { showToast('خطأ: ' + d.error); btn.disabled = false; return; }
-          showToast('✓ حُذف اشتراك الفرانشايز' + (d.warnings && d.warnings.length ? ' — ' + d.warnings.join(' | ') : ''));
+          showToast('✓ أُوقفت وأُرشفت عضوية الفرانشايز' + (d.warnings && d.warnings.length ? ' — ' + d.warnings.join(' | ') : ''));
           loadFranchises(); try { loadActiveSubs(); loadCapacity(); } catch (e) {}
         } catch (e) { showToast('تعذّر الحذف — تحقق من الاتصال'); btn.disabled = false; }
       });
