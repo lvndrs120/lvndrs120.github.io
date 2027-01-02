@@ -118,8 +118,9 @@ async function api(action,params,post){
 }
 function logout(){TOKEN='';EMAIL='';try{['appb_token','appb_email','appb_auth_expires'].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}catch(e){}showLogin('سجّل دخولك للمتابعة')}
 function showLogin(m){
-  const qs=new URLSearchParams(location.search),tier=qs.get('tier')||'',marketPath=qs.get('path')==='market';
-  const label=tier==='franchise'?'الفرانشايز':(tier==='tycoon'?'تايكون المجال':(tier==='tycoon_sector'?'تايكون القطاع':'السوق'));
+  const qs=new URLSearchParams(location.search),path=qs.get('path')||'',tier=qs.get('tier')||path;
+  const marketPath=['market','franchise_platform','franchise','tycoon','tycoon_sector'].includes(path);
+  const label=['franchise','franchise_platform'].includes(tier)?'الفرانشايز':(tier==='tycoon'?'تايكون المجال':(tier==='tycoon_sector'?'تايكون القطاع':'السوق'));
   const heading=marketPath?'بناء تطبيقات '+label:'بناء تطبيقك';
   document.title=heading+' — لاڤندرز';
   $('app').innerHTML='<div class="card" style="text-align:center"><h1>'+esc(heading)+'</h1><p class="sub">'+esc(m||(marketPath?'سجّل دخولك لفتح مساحة بناء التطبيقات المخصصة لهذا السوق.':'سجّل دخولك بحساب Google'))+'</p><div id="gsi"></div></div>';
