@@ -380,7 +380,7 @@ async function createMarket(){
   if(!cap||used>=cap){showMsg('m1','اكتملت مقاعد هذا النوع ('+used+' / '+cap+').');return}
   S.pend={name:name,acc:S.newAcc||'',mid:rid(),tier:tier};runCreate();
 }
-function resumeMarket(i){const m=S.markets[i];if(!m)return;S.pend={name:m.name,sheetId:m.sheetId,mid:rid(),tier:m.tier||((m.cfg&&m.cfg.tier)||S.createTier||mkTier()),scriptId:m.cfg&&m.cfg.scriptId||''};runCreate()}
+function resumeMarket(i){const m=S.markets[i];if(!m)return;const cfg=m.cfg&&typeof m.cfg==='object'?m.cfg:{};const savedMid=String(cfg.id||cfg.mid||m.mid||'').trim();S.pend={name:String(cfg.name||m.name||'').trim(),sheetId:String(cfg.sheetId||m.sheetId||'').trim(),mid:savedMid||rid(),tier:m.tier||cfg.tier||S.createTier||mkTier(),scriptId:String(cfg.scriptId||m.scriptId||'').trim()};if(!S.pend.name||!S.pend.sheetId){alert('بيانات المؤشر الجزئية لا تكفي للاستكمال الآمن. لم ننشئ مشروعاً جديداً أو نغيّر ارتباطاتك. راجع Config في شيت المؤشر ثم أعد المحاولة.');return}runCreate()}
 async function runCreate(){
   const P=S.pend;if(!P)return renderHome();
   let n=0;
