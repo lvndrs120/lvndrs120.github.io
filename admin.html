@@ -693,7 +693,7 @@ async function sendUserNote() {
 
 // ── 🔔 الإشعارات: كل ما يحتاج مراجعة الأدمن، والضغط على إشعار يوجّهك إلى مكانه
 const NOTIF_DEFS = [
-  { a: 'admin_cancel_requests',       t: 'طلبات استرداد / حذف اشتراك بانتظار قرارك', el: 'cancelReqList', n: d => (d.rows || []).filter(r => r.status === 'pending').length },
+  { a: 'admin_cancel_requests',       t: 'طلبات استرداد / إيقاف اشتراك بانتظار قرارك', el: 'cancelReqList', n: d => (d.rows || []).filter(r => r.status === 'pending').length },
   { a: 'admin_reseller_requests',     t: 'طلبات ريسلر (بيع / تفاوض) بانتظار قرارك', el: 'rsList',   n: d => (d.rows || []).length },
   { a: 'admin_franchise_biz',         t: 'طلبات إضافة بزنس لأسواق الفرانشايز',       el: 'fbList',   n: d => (d.rows || []).length },
   { a: 'admin_movement_requests',     t: 'طلبات المسار الثاني (قبول وتفعيل)',        el: 'mvList',   n: d => (d.rows || []).length },
