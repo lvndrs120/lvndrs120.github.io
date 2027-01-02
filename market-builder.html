@@ -403,8 +403,8 @@ async function runCreate(){
     if(tr){cfg.trialEnds=tr.trialEnds;cfg.unlockHash=tr.unlockHash}
     const json=JSON.stringify(cfg).split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
     if(!P.scriptId){const pr=await gf('https://script.googleapis.com/v1/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:PREFIX+name})});P.scriptId=pr.scriptId;savePendingMarket()}
-    await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:[{name:'Code',type:'SERVER_JS',source:c.split('__MARKET_JSON__').join(json)},{name:'appsscript',type:'JSON',source:m}]})});
     let url=String(P.url||''),deploymentId=String(P.deploymentId||'');
+    if(!deploymentId||!url)await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:[{name:'Code',type:'SERVER_JS',source:c.split('__MARKET_JSON__').join(json)},{name:'appsscript',type:'JSON',source:m}]})});
     if(!deploymentId||!url){
       const v=await gf('https://script.googleapis.com/v1/projects/'+P.scriptId+'/versions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:'market '+new Date().toISOString()})});
       n=3;stepsUI(3);
