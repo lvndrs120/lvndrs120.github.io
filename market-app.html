@@ -1389,7 +1389,7 @@ function bhAddBizHtml(f) {
       '<label id="bzAckRow" style="display:' + (defaultPlacement === 'platform' ? 'flex' : 'none') + ';gap:8px;align-items:flex-start;font-size:11.5px;color:var(--text-dim);margin-top:10px;cursor:pointer;"><input type="checkbox" id="bzAck" style="margin-top:3px;"><span>أُقرّ بأنني اطلعت على ضوابط الانضمام لمؤشر لاڤندرز وألتزم بها، وأفهم أن لاڤندرز ستقرأ من شيت هذا البزنس لكل طلب مقبول: التاريخ والصنف ونوع العملية ورمز الوكيل والمنطقة، لإحصاءات المؤشر المجمّعة، دون أسماء العملاء ولا هواتفهم ولا الأسعار.</span></label>';
   }
   if (f.markets && f.markets.length > 1) {
-    h += '<select id="bzMk" style="' + inp + '">' + f.markets.map(function (m) { return '<option value="' + esc(m.id) + '">سوقي: «' + esc(m.name) + '»</option>'; }).join('') + '</select>';
+    h += '<select id="bzMk" style="display:' + (defaultPlacement === 'private' ? 'block' : 'none') + ';' + inp + '">' + f.markets.map(function (m) { return '<option value="' + esc(m.id) + '">سوقي: «' + esc(m.name) + '»</option>'; }).join('') + '</select>';
   }
   return h + '<button onclick="bhSubmitBiz()" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:14px;cursor:pointer;">أرسل للمراجعة</button><div id="bzMsg" style="font-size:12px;color:var(--red);margin-top:8px;"></div></div>';
 }
@@ -1397,7 +1397,9 @@ function bhPl() {
   const selected = document.querySelector('input[name=bzPl]:checked');
   const ack = document.getElementById('bzAckRow');
   const idx = document.getElementById('bzIdx');
+  const market = document.getElementById('bzMk');
   if (ack && selected) ack.style.display = selected.value === 'platform' ? 'flex' : 'none';
+  if (market && selected) market.style.display = selected.value === 'private' ? 'block' : 'none';
   if (!idx || !selected) return;
   const values = String(selected.value === 'platform' ? idx.dataset.platform || '' : idx.dataset.private || '')
     .split(',').filter(Boolean);
