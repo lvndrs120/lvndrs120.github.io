@@ -2707,7 +2707,7 @@ async function prepayNowClient(tier, country) {
     const d = await res.json();
     if (d.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (d.error === 'AGREEMENT_REQUIRED' || d.error === 'AGREEMENT_REJECTED') { openSubscriptionAgreement(tier, country); return; }
-    if (d.error) { if (m) m.textContent = d.error; return; }
+    if (d.error) { if (m) m.textContent = d.message || d.error; return; }
     if (d.status === 'awaiting_review') return renderSubscribePendingScreen({ tier: tier, amount: d.amount });
     currentSubCtx = { tier: d.tier || tier, country: country || '' };
     renderSubscribeOtpScreen({ tier: d.tier || tier, country: country || '', amount: d.amount, bank: d.bank });
@@ -2948,7 +2948,7 @@ async function prepayNow() {
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(currentSubCtx.tier, () => prepayNow()); return; }
     if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') { reEnable(); openSubscriptionAgreement(currentSubCtx.tier, currentSubCtx.country); return; }
-    if (data.error) { if (msgEl) msgEl.textContent = data.error; reEnable(); return; }
+    if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
     renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount, country: currentSubCtx.country });
@@ -5515,7 +5515,7 @@ async function prepayNowClient(tier, country) {
     const d = await res.json();
     if (d.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (d.error === 'AGREEMENT_REQUIRED' || d.error === 'AGREEMENT_REJECTED') { openSubscriptionAgreement(tier, country); return; }
-    if (d.error) { if (m) m.textContent = d.error; return; }
+    if (d.error) { if (m) m.textContent = d.message || d.error; return; }
     if (d.status === 'awaiting_review') return renderSubscribePendingScreen({ tier: tier, amount: d.amount });
     currentSubCtx = { tier: d.tier || tier, country: country || '' };
     renderSubscribeOtpScreen({ tier: d.tier || tier, country: country || '', amount: d.amount, bank: d.bank });
@@ -5756,7 +5756,7 @@ async function prepayNow() {
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(currentSubCtx.tier, () => prepayNow()); return; }
     if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') { reEnable(); openSubscriptionAgreement(currentSubCtx.tier, currentSubCtx.country); return; }
-    if (data.error) { if (msgEl) msgEl.textContent = data.error; reEnable(); return; }
+    if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
     renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount, country: currentSubCtx.country });
@@ -8319,7 +8319,7 @@ async function prepayNowClient(tier, country) {
     const d = await res.json();
     if (d.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (d.error === 'AGREEMENT_REQUIRED' || d.error === 'AGREEMENT_REJECTED') { openSubscriptionAgreement(tier, country); return; }
-    if (d.error) { if (m) m.textContent = d.error; return; }
+    if (d.error) { if (m) m.textContent = d.message || d.error; return; }
     if (d.status === 'awaiting_review') return renderSubscribePendingScreen({ tier: tier, amount: d.amount });
     currentSubCtx = { tier: d.tier || tier, country: country || '' };
     renderSubscribeOtpScreen({ tier: d.tier || tier, country: country || '', amount: d.amount, bank: d.bank });
@@ -8560,7 +8560,7 @@ async function prepayNow() {
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(currentSubCtx.tier, () => prepayNow()); return; }
     if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') { reEnable(); openSubscriptionAgreement(currentSubCtx.tier, currentSubCtx.country); return; }
-    if (data.error) { if (msgEl) msgEl.textContent = data.error; reEnable(); return; }
+    if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
     renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount, country: currentSubCtx.country });
@@ -11127,7 +11127,7 @@ async function prepayNowClient(tier, country) {
     const d = await res.json();
     if (d.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (d.error === 'AGREEMENT_REQUIRED' || d.error === 'AGREEMENT_REJECTED') { openSubscriptionAgreement(tier, country); return; }
-    if (d.error) { if (m) m.textContent = d.error; return; }
+    if (d.error) { if (m) m.textContent = d.message || d.error; return; }
     if (d.status === 'awaiting_review') return renderSubscribePendingScreen({ tier: tier, amount: d.amount });
     currentSubCtx = { tier: d.tier || tier, country: country || '' };
     renderSubscribeOtpScreen({ tier: d.tier || tier, country: country || '', amount: d.amount, bank: d.bank });
@@ -11368,7 +11368,7 @@ async function prepayNow() {
     if (data.code === 401) { clearSessionAndReset('انتهت الجلسة — سجّل الدخول تاني'); return; }
     if (data.code === 451) { reEnable(); showTermsModal(currentSubCtx.tier, () => prepayNow()); return; }
     if (data.error === 'AGREEMENT_REQUIRED' || data.error === 'AGREEMENT_REJECTED') { reEnable(); openSubscriptionAgreement(currentSubCtx.tier, currentSubCtx.country); return; }
-    if (data.error) { if (msgEl) msgEl.textContent = data.error; reEnable(); return; }
+    if (data.error) { if (msgEl) msgEl.textContent = data.message || data.error; reEnable(); return; }
     if (data.status === 'already_active') { location.reload(); return; }
     if (data.stage === 'awaiting_review') return renderSubscribePendingScreen();
     renderSubscribeOtpScreen({ tier: data.tier, amount: data.amount, country: currentSubCtx.country });
