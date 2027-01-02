@@ -201,7 +201,7 @@ async function callBack(url,params){
 }
 
 // ───── الصفحة الرئيسية ─────
-function privNote(){return '<div class="card" style="border-color:rgba(143,240,200,.35)"><h2 style="margin-top:0;font-size:16px">مؤشرك لك</h2><div class="small" style="line-height:2">• المؤشر يُنشأ داخل <b>حساب جوجل الخاص بك</b> (شيت وخلفية Apps Script). أنت وحدك تتحكم فيه وتحذفه متى شئت.<br>• هو <b>مؤشر مستقل</b>: لا تُدمج بيانات الطلبات أو التحليلات فيه مع مؤشر Lvndrs120 العام. تقتصر خدمات المركز على التحقق من الملكية والاشتراك والاعتمادات، ولا يحتفظ المركز بنسخة من بيانات طلبات المؤشر.<br>• يستوعب حتى 120 تطبيق بزنس، ولا يعرض الرابط العام أسماءهم ولا بيانات عملائهم.<br>• المؤشر يكشف سلوك المستهلك من الطلبات الحقيقية فقط؛ لا يوجد بيع أو شراء أو تداول لحصص، ولا وعود بعوائد.</div></div>'}
+function privNote(){return '<div class="card" style="border-color:rgba(143,240,200,.35)"><h2 style="margin-top:0;font-size:16px">مؤشرك لك</h2><div class="small" style="line-height:2">• المؤشر يُنشأ داخل <b>حساب جوجل الخاص بك</b> (شيت وخلفية Apps Script). أنت وحدك تتحكم فيه وتحذفه متى شئت.<br>• هو <b>مؤشر مستقل</b>: لا تُدمج بيانات الطلبات أو التحليلات فيه مع مؤشر Lvndrs120 العام. تقتصر خدمات المركز على التحقق من الملكية والاشتراك والاعتمادات، ولا يحتفظ المركز بنسخة من بيانات طلبات المؤشر.<br>• يستوعب حتى 120 بزنساً وبراند، ولا يعرض الرابط العام أسماءهم ولا بيانات عملائهم.<br>• المؤشر يكشف سلوك المستهلك من الطلبات الحقيقية فقط؛ لا يوجد بيع أو شراء أو تداول لحصص، ولا وعود بعوائد.</div></div>'}
 async function boot(){
   S.listed=false;S.markets=[];
   if(!TOKEN){showLogin();return}
@@ -252,7 +252,7 @@ function drawHome(h){
     h+='<div class="card"><h2>بوابة بناء تطبيقات الطلبات</h2><div class="small" style="line-height:1.9;margin:8px 0">أنشئ تطبيقات طلبات البزنسات من بوابة البناء في مؤشر Lvndrs120 الأم. هذا المسار مستقل عن مقاعد المؤشر الخاص؛ فالمقاعد تحدد سعة إدراج البزنسات في المؤشر، ولا تحدد عدد التطبيقات التي يمكنك بناؤها.</div><a class="btn sec" href="builder.html?path='+encodeURIComponent(PAGE_TIER)+'">فتح بوابة بناء التطبيقات</a></div>';
   }
   if(PAGE_MODE==='apps'&&PAGE_TIER==='franchise'){
-    h+='<div class="card"><h2>مؤشر المنصة Lvndrs120</h2><div class="small" style="line-height:1.9;margin:8px 0">هذا مسار مستقل للتطبيقات التي تريد ربطها بمؤشر المنصة بدلاً من مؤشر الفرانشايز الخاص. تُحتسب تطبيقاته مع تطبيقات المؤشر الخاص ضمن حصة واحدة تصل إلى 120 تطبيقاً، وتُفتح بحسب المقاعد المدفوعة.</div><a class="btn" href="builder.html?path=franchise_platform&tier=franchise">بناء تطبيقات لمؤشر المنصة</a></div>';
+    h+='<div class="card"><h2>مؤشر المنصة Lvndrs120</h2><div class="small" style="line-height:1.9;margin:8px 0">هذا مسار بناء مستقل من بوابة Lvndrs120 الأم للتطبيقات التي تريد ربطها بمؤشر المنصة بدلاً من مؤشر الفرانشايز الخاص. حصة بناء الفرانشايز تصل إلى 120 تطبيقاً إجمالاً، وهي مستقلة عن مقاعد إدراج البزنسات في المؤشر الخاص.</div><a class="btn" href="builder.html?path=franchise_platform&tier=franchise">بناء تطبيقات لمؤشر المنصة</a></div>';
   }
   types.forEach(t=>{
     const cap=LIMITS[t]||(t==='trial'?1:0),items=S.markets.map((m,i)=>({m,i})).filter(x=>x.m.tier===t);
@@ -275,7 +275,7 @@ function drawHome(h){
         const m=x.m;
         const appUrl='builder.html?path=market&marketId='+encodeURIComponent(m.appId||'')+'&tier='+encodeURIComponent(t);
         if(PAGE_MODE==='apps'){
-          h+='<div class="card build" style="margin-top:10px"><b>تطبيقات المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">'+(t==='franchise'?'مساحة مستقلة · تُحتسب ضمن حصة الفرانشايز المشتركة التي تصل إلى 120 تطبيقاً بحسب المقاعد المدفوعة':'مساحة بناء مستقلة · حتى 120 تطبيقاً لهذا المؤشر')+'</div>'+(m.appId?'<a class="btn sec sm" href="'+esc(appUrl)+'" style="display:inline-block;margin-top:8px">فتح مساحة بناء التطبيقات</a>':'<div class="small">معرّف المؤشر غير متاح؛ حدّث قائمة المؤشرات أولاً.</div>')+'</div>';
+          h+='<div class="card build" style="margin-top:10px"><b>تطبيقات المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">'+(t==='franchise'?'مساحة بناء مستقلة · تُحتسب ضمن حصة الفرانشايز البالغة 120 تطبيقاً، ولا ترتبط بمقاعد المؤشر الخاص':'مساحة المؤشر الخاص لإدارة البزنسات؛ بناء التطبيقات يتم من بوابة المؤشر الأم')+'</div>'+(m.appId?'<a class="btn sec sm" href="'+esc(appUrl)+'" style="display:inline-block;margin-top:8px">فتح مساحة بناء التطبيقات</a>':'<div class="small">معرّف المؤشر غير متاح؛ حدّث قائمة المؤشرات أولاً.</div>')+'</div>';
         }else{
           h+='<div class="card build" style="margin-top:10px" onclick="openMarket('+x.i+')"><b>بطاقة المؤشر '+n+' / '+cap+' — '+esc(m.name)+'</b><div class="small">مؤشر قائم · إدارة المؤشر وإضافة البزنسات · '+((m.biz||[]).filter(r=>r&&r[1]).length||0)+' / 120 بزنساً مرتبطاً</div></div>';
         }
