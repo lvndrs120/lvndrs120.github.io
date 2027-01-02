@@ -1432,7 +1432,9 @@ function bhFranchiseHtml(f) {
   const slotBy = {}; (f.slots || []).forEach(function (s) { slotBy[s.idx] = s; });
   const live = (f.slots || []).filter(function (s) { return s.status === 'live' && s.idx <= paid; }).length;
   const named = (f.slots || []).filter(function (s) { return s.name && s.idx <= paid; }).length;
-  const pct = f.totalUsd > 0 ? Math.min(f.remainingUsd > 0 ? 99 : 100, Math.floor(f.paidUsd / f.totalUsd * 100)) : 0;
+  const paidAmount = Number.isFinite(Number(f.paidUsd)) ? Number(f.paidUsd) : 0;
+  const remainingAmount = Number.isFinite(Number(f.remainingUsd)) ? Number(f.remainingUsd) : Number(f.totalUsd || 2709);
+  const pct = f.totalUsd > 0 ? Math.min(remainingAmount > 0 ? 99 : 100, Math.floor(paidAmount / f.totalUsd * 100)) : 0;
   const done = f.status === 'completed';
   let dots = ''; for (let i = 1; i <= total; i++) {
     const sl = slotBy[i], c = i > paid ? 'rgba(255,255,255,.08)' : (sl && sl.status === 'live' ? '#10B981' : (sl && sl.name ? '#C9A84C' : 'rgba(201,168,76,.35)'));
