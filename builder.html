@@ -134,7 +134,7 @@ async function onCred(resp){
     if(!j.token){showLogin('فشل تسجيل الدخول — حاول مرة أخرى');return}
     TOKEN=j.token;EMAIL=j.email;try{const ex=String(Date.now()+24*60*60*1000);sessionStorage.setItem('appb_token',TOKEN);sessionStorage.setItem('appb_email',EMAIL);sessionStorage.setItem('appb_auth_expires',ex);localStorage.setItem('appb_token',TOKEN);localStorage.setItem('appb_email',EMAIL);localStorage.setItem('appb_auth_expires',ex)}catch(e){}
     // مسار السوق يجب أن يبقى داخل مساحة بناء تطبيقاته المخصصة؛ لا نحوله إلى لوحة الاشتراكات العامة.
-    const qs=new URLSearchParams(location.search),marketWorkspace=(qs.get('path')==='market'&&/^MKT-[0-9A-F]{8}$/.test(qs.get('marketId')||''))||['franchise_platform','franchise'].includes(qs.get('path')||'');
+    const qs=new URLSearchParams(location.search),marketWorkspace=(qs.get('path')==='market'&&/^MKT-[0-9A-F]{8}$/.test(qs.get('marketId')||''))||['franchise_platform','franchise','tycoon','tycoon_sector'].includes(qs.get('path')||'');
     if(!marketWorkspace){
       // المشترك العام يدخل عبر واجهة «اشتراكاتك» في الداشبورد؛ غير ذلك يبقى في صفحة البناء.
       try{
